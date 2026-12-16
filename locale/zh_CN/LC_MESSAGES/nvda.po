@@ -2759,3 +2759,13 @@ msgstr "正在检查 IP {ip} 是否已被使用,请稍候。"
 
 msgid "Nada foi alterado."
 msgstr "未作任何更改。"
+
+msgid ""
+"Este adaptador está com IP estático, e renovar o IP não altera nada. Use "
+"Voltar para IP Dinâmico."
+msgstr "此适配器使用静态 IP,续订 IP 不会有任何改变。请使用“恢复动态 IP”。"
+
+msgid ""
+"Este adaptador está com IP estático, então a renovação do IP foi ignorada. "
+"Use Voltar para IP Dinâmico."
+msgstr "此适配器使用静态 IP,因此已跳过 IP 续订。请使用“恢复动态 IP”。"

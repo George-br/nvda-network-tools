@@ -3474,13 +3474,23 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			wx.CallAfter(self._show, _("DHCP OK"), su.fmt((_("Interface"), iface), (_("Status"), _("IP dinâmico ativado"))))
 		su.run_bg(w)
 
-	def _flush_run(self, steps, title):
+	def _iface_estatica(self, iface):
+		"""True so quando o Windows informa com certeza que a interface esta
+		com IP ESTATICO (DHCP desligado). Valor desconhecido (None, ex.: um
+		idioma do Windows que as regex nao reconhecem) conta como NAO
+		estatica: o aviso so aparece quando ha certeza."""
+		cfg = net.get_ip_config(iface) if iface else None
+		return bool(cfg and cfg.get("iface") == iface and cfg.get("dhcp") is False)
+
+	def _flush_run(self, steps, title, nota=None):
 		"""Roda uma sequencia de comandos de reparo/limpeza (uma etapa
 		unica ou varias em sequencia) e mostra o resultado de cada uma -
 		OK/FALHA sempre pelo CODIGO DE RETORNO do comando, nunca pelo texto
 		da saida (que vem traduzido). Reaproveitado por todos os itens do
 		submenu de Reparo e Limpeza DNS, de uma etapa isolada ate o
-		"Reparo Completo"."""
+		"Reparo Completo".
+
+		nota (opcional): texto de aviso acrescentado ao fim do resultado."""
 		ui.message(_("Executando, aguarde."))
 		def worker():
 			lines = []
@@ -3490,6 +3500,8 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			for (cmd, lbl), (rc, _out) in zip(steps, resultados):
 				status = _("OK") if rc == 0 else _("FALHA")
 				lines.append(f"{status}: {lbl}")
+			if nota:
+				lines.append(su.fmt((_("Aviso"), nota)))
 			wx.CallAfter(self._show, title, "\n".join(lines))
 		su.run_bg(worker)
 
@@ -3523,6 +3535,15 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		# como FALHA, mesmo que a conexao que a pessoa realmente usa (ex.:
 		# Wi-Fi) estivesse perfeitamente saudavel.
 		iface = self._resolve_iface() or net.active_iface()
+		# Num adaptador com IP estatico nao ha endereco do DHCP para liberar
+		# e renovar: o ipconfig falharia sem explicar nada. Avisa e sai
+		# (a saida e "Voltar para IP Dinamico").
+		if self._iface_estatica(iface):
+			self._back_say(_(
+				"Este adaptador está com IP estático, e renovar o IP não altera "
+				"nada. Use Voltar para IP Dinâmico."
+			))
+			return
 		if iface:
 			passos = [
 				(["ipconfig", "/release", iface], _("IP liberado")),
@@ -3586,15 +3607,23 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		else:
 			passo_release = (["ipconfig", "/release"], _("IP liberado"))
 			passo_renew = (["ipconfig", "/renew"], _("Novo IP solicitado"))
-		self._flush_run(
-			[
-				(["ipconfig", "/flushdns"],     _("Cache DNS limpo")),
-				passo_release,
-				passo_renew,
-				(["netsh", "winsock", "reset"], _("Pilha resetada (reinicie o PC)")),
-			],
-			_("Reparo Completo"),
-		)
+		passos = [
+			(["ipconfig", "/flushdns"],     _("Cache DNS limpo")),
+			passo_release,
+			passo_renew,
+			(["netsh", "winsock", "reset"], _("Pilha resetada (reinicie o PC)")),
+		]
+		nota = None
+		if self._iface_estatica(iface):
+			# Com IP estatico so os passos de IP nao se aplicam: o resto do
+			# reparo (cache DNS, Winsock) continua valendo, entao roda sem
+			# eles e avisa no resultado.
+			passos = [passos[0], passos[3]]
+			nota = _(
+				"Este adaptador está com IP estático, então a renovação do IP "
+				"foi ignorada. Use Voltar para IP Dinâmico."
+			)
+		self._flush_run(passos, _("Reparo Completo"), nota)
 
 	# --- Modulo D ---
 

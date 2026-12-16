@@ -2932,3 +2932,17 @@ msgstr ""
 
 msgid "Nada foi alterado."
 msgstr "Rien n'a été modifié."
+
+msgid ""
+"Este adaptador está com IP estático, e renovar o IP não altera nada. Use "
+"Voltar para IP Dinâmico."
+msgstr ""
+"Cet adaptateur a une adresse IP statique, et renouveler l'IP ne change rien."
+" Utilisez « Revenir au DHCP »."
+
+msgid ""
+"Este adaptador está com IP estático, então a renovação do IP foi ignorada. "
+"Use Voltar para IP Dinâmico."
+msgstr ""
+"Cet adaptateur a une adresse IP statique, le renouvellement de l'IP a donc "
+"été ignoré. Utilisez « Revenir au DHCP »."

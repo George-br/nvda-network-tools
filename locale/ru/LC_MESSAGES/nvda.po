@@ -2906,3 +2906,17 @@ msgstr "Проверяю, не используется ли уже IP {ip}, п�
 
 msgid "Nada foi alterado."
 msgstr "Ничего не изменено."
+
+msgid ""
+"Este adaptador está com IP estático, e renovar o IP não altera nada. Use "
+"Voltar para IP Dinâmico."
+msgstr ""
+"У этого адаптера статический IP, и обновление IP ничего не изменит. "
+"Используйте «Вернуться к динамическому IP»."
+
+msgid ""
+"Este adaptador está com IP estático, então a renovação do IP foi ignorada. "
+"Use Voltar para IP Dinâmico."
+msgstr ""
+"У этого адаптера статический IP, поэтому обновление IP пропущено. "
+"Используйте «Вернуться к динамическому IP»."

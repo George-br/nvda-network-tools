@@ -2341,3 +2341,13 @@ msgstr ""
 
 msgid "Nada foi alterado."
 msgstr ""
+
+msgid ""
+"Este adaptador está com IP estático, e renovar o IP não altera nada. Use "
+"Voltar para IP Dinâmico."
+msgstr ""
+
+msgid ""
+"Este adaptador está com IP estático, então a renovação do IP foi ignorada. "
+"Use Voltar para IP Dinâmico."
+msgstr ""

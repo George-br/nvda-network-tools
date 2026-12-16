@@ -175,6 +175,31 @@ cap.clear(); shown.clear(); p._static_ip()
 check("cmd" in cap, "mesmo IP (so o gateway mudou): aplica sem sondar")
 cap["cb"](0, ""); check("IP anterior" not in shown[-1][1], "mesmo IP: sem linha de IP anterior")
 
+print("== plugin: Renovar IP / Reparo Completo com IP estatico")
+rodados = []
+p._flush_run = lambda steps, title, nota=None: rodados.append(([lbl for _c, lbl in steps], title, nota))
+p._resolve_iface = lambda: "Wi-Fi"
+ditos.clear()
+net.get_ip_config = lambda i=None: {"iface": "Wi-Fi", "dhcp": False, "ipv4": "192.168.1.10"}
+p._flush_renew()
+check(not rodados and len(ditos) == 1 and "IP estático" in ditos[0] and "Voltar para IP Dinâmico" in ditos[0], "Renovar IP com IP estatico: avisa e nao roda o ipconfig")
+p._flush_all()
+check(rodados and rodados[-1][0] == ["Cache DNS limpo", "Pilha resetada (reinicie o PC)"] and "renovação do IP foi ignorada" in rodados[-1][2], "Reparo Completo com IP estatico: roda so cache DNS e Winsock e avisa")
+rodados.clear(); ditos.clear()
+net.get_ip_config = lambda i=None: {"iface": "Wi-Fi", "dhcp": True, "ipv4": "192.168.1.10"}
+p._flush_renew(); p._flush_all()
+check(rodados[0][0] == ["IP liberado", "Novo IP solicitado"] and rodados[0][2] is None and len(rodados[1][0]) == 4 and rodados[1][2] is None and not ditos, "IP dinamico: tudo como antes, sem aviso")
+rodados.clear()
+net.get_ip_config = lambda i=None: {"iface": "Wi-Fi", "dhcp": None, "ipv4": "192.168.1.10"}
+p._flush_renew(); net.get_ip_config = lambda i=None: None; p._flush_renew()
+check(len(rodados) == 2 and not ditos, "modo desconhecido ou sem leitura: nao avisa, roda como antes")
+del p._flush_run
+# _flush_run: a nota aparece como linha de Aviso no resultado
+NT.net.get_ip_config = lambda i=None: None
+shown.clear(); NT.su.run_rc = lambda cmd, t=30, admin=False: (0, "")
+p._flush_run([(["a"], "Etapa A")], "Titulo", "Texto da nota")
+check(shown[-1][1] == "OK: Etapa A\nAviso: Texto da nota", "nota vira a linha Aviso no fim do resultado")
+
 print("== plugin: validadores dos dialogos (capturados)")
 def capture(nome, *, cls_kw="validate"):
     box = {}

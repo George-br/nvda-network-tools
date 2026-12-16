@@ -2881,3 +2881,17 @@ msgstr "Checking whether the IP {ip} is already in use, please wait."
 
 msgid "Nada foi alterado."
 msgstr "Nothing was changed."
+
+msgid ""
+"Este adaptador está com IP estático, e renovar o IP não altera nada. Use "
+"Voltar para IP Dinâmico."
+msgstr ""
+"This adapter has a static IP, and renewing the IP changes nothing. Use "
+"Revert to Dynamic IP."
+
+msgid ""
+"Este adaptador está com IP estático, então a renovação do IP foi ignorada. "
+"Use Voltar para IP Dinâmico."
+msgstr ""
+"This adapter has a static IP, so the IP renewal was skipped. Use Revert to "
+"Dynamic IP."

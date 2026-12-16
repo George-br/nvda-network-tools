@@ -2918,3 +2918,17 @@ msgstr "Comprobando si la IP {ip} ya está en uso, espere."
 
 msgid "Nada foi alterado."
 msgstr "No se ha modificado nada."
+
+msgid ""
+"Este adaptador está com IP estático, e renovar o IP não altera nada. Use "
+"Voltar para IP Dinâmico."
+msgstr ""
+"Este adaptador tiene una IP estática, y renovar la IP no cambia nada. Usa "
+"Volver a IP Dinámica."
+
+msgid ""
+"Este adaptador está com IP estático, então a renovação do IP foi ignorada. "
+"Use Voltar para IP Dinâmico."
+msgstr ""
+"Este adaptador tiene una IP estática, así que se omitió la renovación de la "
+"IP. Usa Volver a IP Dinámica."
