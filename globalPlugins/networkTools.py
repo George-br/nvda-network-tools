@@ -3032,10 +3032,10 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			self._scan_cab = cab
 			self._scan_items = itens
 			self._scan_idx = 0
-			wx.CallAfter(self._show_scan_list, True)
+			wx.CallAfter(self._show_scan_list)
 		su.run_bg(worker)
 
-	def _show_scan_list(self, primeira=False):
+	def _show_scan_list(self):
 		"""Mostra os dispositivos da ultima varredura numa lista com acoes
 		diretas sobre o item selecionado. E tambem o destino de _back()
 		depois de cada acao (self._return_menu), para o usuario continuar
@@ -3046,10 +3046,13 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		if not itens:
 			self._back()
 			return
-		if primeira:
-			ui.message(self._scan_cab.split("\n")[0])
+		# O total vai no TITULO da janela (como no traceroute e no firewall):
+		# o leitor de tela le o titulo ao abrir a janela, entao o total e
+		# sempre ouvido. Falar o total com ui.message logo antes de abrir a
+		# janela nao funcionava - a troca de foco cortava a fala.
+		titulo = _("Dispositivos na Rede") + " - " + self._scan_cab.split("\n")[0]
 		gui.mainFrame.prePopup()
-		with dlg.ListResultDialog(gui.mainFrame, _("Dispositivos na Rede"),
+		with dlg.ListResultDialog(gui.mainFrame, titulo,
 				self._scan_cab, [i["line"] for i in itens],
 				self._scan_acoes_para, self._scan_on_acao,
 				initial_index=getattr(self, "_scan_idx", 0)) as d:

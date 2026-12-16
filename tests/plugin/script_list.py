@@ -96,10 +96,10 @@ p._discover_devices = lambda: (["192.168.1.1", "192.168.1.20"], {"192.168.1.1": 
 p._oui_cache_path = lambda: "x"
 NT.net.mac_vendor = lambda mac, oui_cache_path=None: "Acme"
 shown = []
-p._show_scan_list = lambda primeira=False: shown.append(primeira)
+p._show_scan_list = lambda: shown.append(True)
 p._scan_rede = (NT.ipaddress.IPv4Network("192.168.1.0/24"), None, False)
 p._scan()
-check(shown == [True], "_scan abre a lista (primeira=True)")
+check(shown == [True], "_scan abre a lista")
 check([i["ip"] for i in p._scan_items] == ["192.168.1.1", "192.168.1.20"], "itens na ordem da varredura")
 check(p._scan_items[0]["line"] == "192.168.1.1  (aa:bb:cc:00:11:22 - Acme)" and p._scan_items[0]["vendor"] == "Acme", "linha com MAC e fabricante igual a de antes")
 check(p._scan_items[1]["line"] == "192.168.1.20" and p._scan_items[1]["mac"] is None, "linha so com IP quando nao ha MAC")
@@ -179,11 +179,11 @@ class FakeList:
     def __exit__(s, *a): return False
     def ShowModal(s): return NT.wx.ID_OK if FakeList.modo == "acao" else NT.wx.ID_CANCEL
 NT.dlg.ListResultDialog = FakeList
-msgs.clear(); p2._show_scan_list(True)
-check(msgs[-1] == "Total: 1" and back == [1] and p2._return_menu == p2._show_scan_menu, "Escape: fala o total na 1a vez e volta ao submenu da varredura")
-check(FakeList.ultimo[0] == "Dispositivos na Rede" and FakeList.ultimo[2] == ["10.0.0.1"], "titulo e itens passados ao dialogo")
+msgs.clear(); p2._show_scan_list()
+check(not msgs and back == [1] and p2._return_menu == p2._show_scan_menu, "Escape: volta ao submenu da varredura, sem falar o total antes da janela")
+check(FakeList.ultimo[0] == "Dispositivos na Rede - Total: 1" and FakeList.ultimo[2] == ["10.0.0.1"], "total no titulo (lido ao abrir a janela) e itens passados ao dialogo")
 back.clear(); msgs.clear(); p2._show_scan_list()
-check(not msgs and back == [1], "reabrir nao fala o total de novo")
+check(not msgs and back == [1], "reabrir tambem nao fala o total antes da janela")
 FakeList.modo = "acao"; back.clear(); exec_ = []
 p2._scan_executa = lambda i, a: exec_.append((i, a))
 p2._show_scan_list()
