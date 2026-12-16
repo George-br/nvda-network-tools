@@ -2742,3 +2742,20 @@ msgid ""
 "administrador para liberar esse endereço."
 msgstr ""
 "与 IEEE 服务器 (standards-oui.ieee.org) 的连接被拒绝或被阻止，可能是防火墙或网络过滤器所致。请让管理员放行该地址。"
+
+msgid "IP anterior"
+msgstr "之前的 IP"
+
+msgid "IP já em uso"
+msgstr "IP 已被使用"
+
+msgid ""
+"O IP {ip} já respondeu na rede: {aparelho}. Usar o mesmo IP pode causar "
+"conflito e derrubar a conexão dele ou a sua. Aplicar mesmo assim?"
+msgstr "IP {ip} 已在网络上有响应:{aparelho}。使用相同的 IP 可能造成冲突,并使对方或您的连接中断。仍要应用吗?"
+
+msgid "Verificando se o IP {ip} já está em uso, aguarde."
+msgstr "正在检查 IP {ip} 是否已被使用,请稍候。"
+
+msgid "Nada foi alterado."
+msgstr "未作任何更改。"

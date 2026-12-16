@@ -129,6 +129,52 @@ rc_map = {"address": (0, ""), "dns": (1, "dns falhou")}
 shown.clear(); p._dhcp()
 check(shown[-1][0] == "say" and "dns falhou" in shown[-1][1], "dhcp: falha no 2o comando e relatada")
 
+print("== plugin: IP em uso (ARP) antes de aplicar o IP fixo")
+def cfg(ip, dhcp, gw="192.168.1.1"):
+    return {"iface": "Wi-Fi", "dhcp": dhcp, "ipv4": ip, "mask": "255.255.255.0", "gateway": gw}
+def seq(*cfgs):
+    it = list(cfgs)
+    return lambda i=None: it.pop(0) if len(it) > 1 else it[0]
+def sem_arp(ip, timeout=0.5):
+    raise AssertionError("nao deveria sondar o ARP")
+NT.su.send_arp = sem_arp
+
+# IP fora da rede atual: aplica direto, sem sondar
+net.get_ip_config = seq(cfg("1.1.1.1", True, "1.1.1.254"))
+cap.clear(); shown.clear(); p._static_ip()
+check("cmd" in cap, "IP fora da rede atual: aplica direto, sem sondar o ARP")
+cap["cb"](0, ""); txt = shown[-1][1]
+check("IP anterior: 1.1.1.1" in txt and "Máscara: 255.255.255.0" in txt and "Antes" not in txt and "Verificação" not in txt, "resultado: so o IP anterior, sem linhas extras")
+
+# dentro da rede, ninguem responde: aplica em silencio (2 tentativas)
+tent = []
+NT.su.send_arp = lambda ip, timeout=0.5: tent.append(ip) or None
+net.get_ip_config = seq(cfg("192.168.1.20", True))
+cap.clear(); shown.clear(); p._static_ip()
+check(tent == ["192.168.1.10", "192.168.1.10"] and "cmd" in cap, "mesma rede, sem resposta: 2 tentativas e aplica")
+cap["cb"](0, ""); check("IP anterior: 192.168.1.20" in shown[-1][1] and "respondeu" not in shown[-1][1], "sem resposta: nenhuma mensagem sobre a checagem")
+
+# alguem responde: pergunta (padrao Nao); recusar nao muda nada
+NT.su.send_arp = lambda ip, timeout=0.5: "aa:bb:cc:dd:ee:ff"
+NT.net.mac_vendor = lambda mac, oui_cache_path=None: "Fab Ltda"
+p._oui_cache_path = lambda: None
+perg = []; resposta = [False]
+p._confirm = lambda t, m, padrao_nao=False: perg.append((t, m, padrao_nao)) or resposta[0]
+ditos = []; p._back_say = lambda t: ditos.append(t)
+cap.clear(); shown.clear(); p._static_ip()
+check(perg and perg[0][0] == "IP já em uso" and "aa:bb:cc:dd:ee:ff - Fab Ltda" in perg[0][1] and perg[0][2] is True, "IP em uso: pergunta com MAC e fabricante, botao padrao Nao")
+check("cmd" not in cap and ditos == ["Nada foi alterado."], "IP em uso: recusar nao aplica nada")
+resposta[0] = True
+cap.clear(); shown.clear(); p._static_ip()
+check("cmd" in cap, "IP em uso: confirmar aplica")
+
+# mesmo IP, so o gateway mudou: nao ha outro aparelho a conferir
+NT.su.send_arp = sem_arp
+net.get_ip_config = seq(cfg("192.168.1.10", False, "192.168.1.254"))
+cap.clear(); shown.clear(); p._static_ip()
+check("cmd" in cap, "mesmo IP (so o gateway mudou): aplica sem sondar")
+cap["cb"](0, ""); check("IP anterior" not in shown[-1][1], "mesmo IP: sem linha de IP anterior")
+
 print("== plugin: validadores dos dialogos (capturados)")
 def capture(nome, *, cls_kw="validate"):
     box = {}

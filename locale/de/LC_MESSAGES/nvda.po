@@ -2908,3 +2908,23 @@ msgstr ""
 "Die Verbindung zum IEEE-Server (standards-oui.ieee.org) wurde abgelehnt oder"
 " blockiert, wahrscheinlich durch eine Firewall oder einen Netzwerkfilter. "
 "Bitten Sie den Administrator, diese Adresse freizugeben."
+
+msgid "IP anterior"
+msgstr "Vorherige IP"
+
+msgid "IP já em uso"
+msgstr "IP bereits in Verwendung"
+
+msgid ""
+"O IP {ip} já respondeu na rede: {aparelho}. Usar o mesmo IP pode causar "
+"conflito e derrubar a conexão dele ou a sua. Aplicar mesmo assim?"
+msgstr ""
+"Die IP {ip} hat im Netzwerk bereits geantwortet: {aparelho}. Dieselbe IP zu "
+"verwenden kann einen Konflikt verursachen und dessen Verbindung oder Ihre "
+"unterbrechen. Trotzdem anwenden?"
+
+msgid "Verificando se o IP {ip} já está em uso, aguarde."
+msgstr "Es wird geprüft, ob die IP {ip} bereits verwendet wird, bitte warten."
+
+msgid "Nada foi alterado."
+msgstr "Es wurde nichts geändert."

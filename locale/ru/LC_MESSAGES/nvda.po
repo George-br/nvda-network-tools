@@ -2887,3 +2887,22 @@ msgstr ""
 "Соединение с сервером IEEE (standards-oui.ieee.org) отклонено или "
 "заблокировано, вероятно, брандмауэром или сетевым фильтром. Попросите "
 "администратора разрешить этот адрес."
+
+msgid "IP anterior"
+msgstr "Предыдущий IP"
+
+msgid "IP já em uso"
+msgstr "IP уже используется"
+
+msgid ""
+"O IP {ip} já respondeu na rede: {aparelho}. Usar o mesmo IP pode causar "
+"conflito e derrubar a conexão dele ou a sua. Aplicar mesmo assim?"
+msgstr ""
+"IP {ip} уже ответил в сети: {aparelho}. Использование того же IP может "
+"вызвать конфликт и разорвать его соединение или ваше. Всё равно применить?"
+
+msgid "Verificando se o IP {ip} já está em uso, aguarde."
+msgstr "Проверяю, не используется ли уже IP {ip}, подождите."
+
+msgid "Nada foi alterado."
+msgstr "Ничего не изменено."

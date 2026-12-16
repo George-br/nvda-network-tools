@@ -3396,13 +3396,49 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 				and d.get("ipv4") == ip and d.get("mask") == mask and d.get("gateway") == gw):
 			self._back_say(_("Este adaptador já está configurado com este IP estático."))
 			return
+		ip_antes = (d or cfg_atual or {}).get("ipv4")
+		rede = net.ipv4_network(ip_antes or "", mask)
+		if not ip_antes or ip == ip_antes or rede is None or ipaddress.IPv4Address(ip) not in rede:
+			# Mesmo IP de antes (so mudou mascara/gateway) ou IP fora da rede
+			# em que a interface esta AGORA (o ARP so alcanca a sub-rede
+			# local): nao ha como conferir se outro aparelho usa o IP.
+			self._static_ip_aplica(iface, ip, mask, gw, ip_antes)
+			return
+		ui.message(_("Verificando se o IP {ip} já está em uso, aguarde.").format(ip=ip))
+		def sonda():
+			# Duas tentativas: um aparelho em economia de energia pode nao
+			# responder ao primeiro ARP.
+			mac = su.send_arp(ip, timeout=1.5) or su.send_arp(ip, timeout=1.5)
+			wx.CallAfter(self._static_ip_apos_arp, iface, ip, mask, gw, ip_antes, mac)
+		su.run_bg(sonda)
+
+	def _static_ip_apos_arp(self, iface, ip, mask, gw, ip_antes, mac):
+		"""Resultado da checagem de IP em uso: se alguem respondeu, pergunta
+		(botao padrao "Nao") antes de aplicar; se ninguem respondeu, aplica
+		em silencio (isso nao prova que o IP esteja livre - um aparelho
+		desligado, em economia de energia ou com firewall pode nao responder
+		ao ARP - por isso a checagem so avisa quando acha alguem)."""
+		if mac:
+			fab = net.mac_vendor(mac, oui_cache_path=self._oui_cache_path())
+			aparelho = f"{mac} - {fab}" if fab else mac
+			if not self._confirm(_("IP já em uso"), _(
+				"O IP {ip} já respondeu na rede: {aparelho}. Usar o mesmo IP "
+				"pode causar conflito e derrubar a conexão dele ou a sua. "
+				"Aplicar mesmo assim?"
+			).format(ip=ip, aparelho=aparelho), padrao_nao=True):
+				self._back_say(_("Nada foi alterado."))
+				return
+		self._static_ip_aplica(iface, ip, mask, gw, ip_antes)
+
+	def _static_ip_aplica(self, iface, ip, mask, gw, ip_antes):
 		ui.message(_("Aplicando {ip}, aguarde.").format(ip=ip))
 		def cb(rc, out):
 			# Sucesso pelo CODIGO DE SAIDA do netsh, nao pelo texto (que vem
 			# traduzido: "Ok." / "Aceptar." / "Ok." ...).
 			if rc == 0:
 				wx.CallAfter(self._show, _("IP Estático OK"), su.fmt(
-					(_("Interface"), iface), (_("IP"), ip), (_("Máscara"), mask), (_("Gateway"), gw)
+					(_("Interface"), iface), (_("IP"), ip), (_("Máscara"), mask), (_("Gateway"), gw),
+					(_("IP anterior"), ip_antes if ip_antes != ip else None)
 				))
 			else:
 				wx.CallAfter(self._say, _("Erro: {detail}").format(detail=out.strip()[:150]))
@@ -3681,14 +3717,18 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		else:
 			self._back()
 
-	def _confirm(self, title, message):
+	def _confirm(self, title, message, padrao_nao=False):
 		"""Confirmacao extra (Sim/Nao), usada so onde uma acao aumenta o
 		risco de exposicao da maquina (abrir porta) - diferente do padrao
 		"requer Administrador" ja usado em todo o resto do complemento, que
 		so impede execucao acidental sem privilegio, nao pede confirmacao
-		de intencao."""
+		de intencao. `padrao_nao`: o botao inicial passa a ser "Nao" (Enter
+		sem querer nao confirma)."""
 		gui.mainFrame.prePopup()
-		box = wx.MessageDialog(gui.mainFrame, message, title, wx.YES_NO | wx.ICON_WARNING)
+		estilo = wx.YES_NO | wx.ICON_WARNING
+		if padrao_nao:
+			estilo |= wx.NO_DEFAULT
+		box = wx.MessageDialog(gui.mainFrame, message, title, estilo)
 		ret = box.ShowModal()
 		box.Destroy()
 		gui.mainFrame.postPopup()

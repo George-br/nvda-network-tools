@@ -2862,3 +2862,22 @@ msgstr ""
 "The connection to the IEEE server (standards-oui.ieee.org) was refused or "
 "blocked, probably by a firewall or network filter. Ask the administrator to "
 "allow that address."
+
+msgid "IP anterior"
+msgstr "Previous IP"
+
+msgid "IP já em uso"
+msgstr "IP address already in use"
+
+msgid ""
+"O IP {ip} já respondeu na rede: {aparelho}. Usar o mesmo IP pode causar "
+"conflito e derrubar a conexão dele ou a sua. Aplicar mesmo assim?"
+msgstr ""
+"The IP {ip} already answered on the network: {aparelho}. Using the same IP "
+"may cause a conflict and drop its connection or yours. Apply anyway?"
+
+msgid "Verificando se o IP {ip} já está em uso, aguarde."
+msgstr "Checking whether the IP {ip} is already in use, please wait."
+
+msgid "Nada foi alterado."
+msgstr "Nothing was changed."

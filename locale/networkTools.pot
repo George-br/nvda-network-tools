@@ -2324,3 +2324,20 @@ msgid ""
 "bloqueada, provavelmente por um firewall ou filtro da rede. Peça ao "
 "administrador para liberar esse endereço."
 msgstr ""
+
+msgid "IP anterior"
+msgstr ""
+
+msgid "IP já em uso"
+msgstr ""
+
+msgid ""
+"O IP {ip} já respondeu na rede: {aparelho}. Usar o mesmo IP pode causar "
+"conflito e derrubar a conexão dele ou a sua. Aplicar mesmo assim?"
+msgstr ""
+
+msgid "Verificando se o IP {ip} já está em uso, aguarde."
+msgstr ""
+
+msgid "Nada foi alterado."
+msgstr ""

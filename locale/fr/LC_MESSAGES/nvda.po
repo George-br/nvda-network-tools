@@ -2910,3 +2910,25 @@ msgstr ""
 "La connexion au serveur de l'IEEE (standards-oui.ieee.org) a été refusée ou "
 "bloquée, probablement par un pare-feu ou un filtre réseau. Demandez à "
 "l'administrateur d'autoriser cette adresse."
+
+msgid "IP anterior"
+msgstr "Adresse IP précédente"
+
+msgid "IP já em uso"
+msgstr "Adresse IP déjà utilisée"
+
+msgid ""
+"O IP {ip} já respondeu na rede: {aparelho}. Usar o mesmo IP pode causar "
+"conflito e derrubar a conexão dele ou a sua. Aplicar mesmo assim?"
+msgstr ""
+"L'adresse IP {ip} a déjà répondu sur le réseau : {aparelho}. Utiliser la "
+"même adresse peut provoquer un conflit et couper sa connexion ou la vôtre. "
+"Appliquer quand même ?"
+
+msgid "Verificando se o IP {ip} já está em uso, aguarde."
+msgstr ""
+"Vérification en cours : l'adresse IP {ip} est-elle déjà utilisée ? Veuillez "
+"patienter."
+
+msgid "Nada foi alterado."
+msgstr "Rien n'a été modifié."
