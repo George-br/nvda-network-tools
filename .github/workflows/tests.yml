@@ -1,0 +1,50 @@
+# Testes automaticos do Network Tools.
+# Roda sozinho no GitHub a cada push nas branches abaixo e a cada Pull Request:
+# instala o Python, roda todos os testes e monta o pacote .nvda-addon.
+name: Testes
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  testes:
+    name: Testes no ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      # Se um sistema falhar, o outro continua e mostra o resultado dele.
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    env:
+      # Texto em UTF-8 em qualquer sistema (acentos nas mensagens e nos .po).
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+    steps:
+      - name: Baixar o codigo
+        uses: actions/checkout@v4
+
+      - name: Instalar o Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Instalar o polib (confere os catalogos de traducao)
+        run: python -m pip install polib
+
+      - name: Rodar os testes
+        run: python -m unittest discover -s tests -v
+
+      - name: Montar o pacote .nvda-addon
+        run: python build.py --suffix ci
+
+      - name: Guardar o pacote gerado
+        # So num dos sistemas, para nao guardar duas copias iguais.
+        if: matrix.os == 'windows-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pacote-nvda-addon
+          path: networkTools-*.nvda-addon
+          if-no-files-found: error

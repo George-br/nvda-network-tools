@@ -59,7 +59,7 @@ Small, focused changes are easiest to review. A few rules the project follows:
 - Every `.py` module that uses `_()` must call `addonHandler.initTranslation()` at its top.
 - Any new or changed user-visible string needs a translation in all seven catalogs.
 - The entry file `globalPlugins/networkTools.py` must stay a flat module; the logic lives in `networkToolsLib/`.
-- Run the checks before sending: `python -m unittest discover -s tests`. They run outside NVDA with stubs and check, among other things, that the translation catalogs are complete.
+- Run the checks before sending: `python -m unittest discover -s tests`. To build the package yourself, run `python build.py` (it runs the checks first; use `--suffix name` for a test build). They run outside NVDA with stubs and check, among other things, that the translation catalogs are complete.
 - Actions that change the system must require Administrator permission and must never run without the user choosing them.
 - Never disable TLS certificate verification, and never commit keys, passwords or personal data.
 
@@ -128,7 +128,7 @@ Mudanças pequenas e focadas são mais fáceis de revisar. Algumas regras do pro
 - Todo módulo `.py` que usa `_()` deve chamar `addonHandler.initTranslation()` no topo.
 - Todo texto novo ou alterado que o usuário vê precisa de tradução nos sete catálogos.
 - O arquivo de entrada `globalPlugins/networkTools.py` deve continuar sendo um módulo único e plano; a lógica fica em `networkToolsLib/`.
-- Rode as verificações antes de enviar: `python -m unittest discover -s tests`. Elas rodam fora do NVDA, com simuladores, e conferem, entre outras coisas, se os catálogos de tradução estão completos.
+- Rode as verificações antes de enviar: `python -m unittest discover -s tests`. Para gerar o pacote, rode `python build.py` (ele faz as verificações antes; use `--suffix nome` para um pacote de teste). Elas rodam fora do NVDA, com simuladores, e conferem, entre outras coisas, se os catálogos de tradução estão completos.
 - Ações que alteram o sistema devem exigir permissão de Administrador e nunca rodar sem o usuário escolher.
 - Nunca desative a verificação de certificado TLS e nunca envie chaves, senhas ou dados pessoais.
 
