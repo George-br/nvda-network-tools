@@ -1,9 +1,8 @@
 # -*- coding: utf-8 -*-
 # Sessao do Monitor de Conexao: o laco de verificacao e a vigia de mudanca de
-# rede, que ficavam como funcoes aninhadas dentro de _monitor_start() em
-# globalPlugins/networkTools.py (centenas de linhas compartilhando variaveis
-# por "nonlocal"). Agora o estado do laco vive em atributos desta classe e
-# cada etapa e um metodo.
+# rede. O estado do laco vive em atributos da classe de sessao e cada etapa
+# e um metodo. _monitor_start() em globalPlugins/networkTools.py cria a
+# sessao e inicia as threads.
 #
 # `plugin` e o GlobalPlugin: o estado por rede (_mon_networks, ...) e os
 # auxiliares do Monitor (_ev_abre, _monitor_latencia...) continuam la.
@@ -157,7 +156,7 @@ class MonitorSession:
 		self.intervalo = intervalo
 
 	def run(self):
-		"""Corpo da thread do Monitor (o antigo loop() de _monitor_start): checa a
+		"""Corpo da thread do Monitor (laco de verificacao): checa a
 		rede de tempos em tempos ate a sessao ser desligada ou substituida."""
 		self.proxima_deteccao = time.time() + _MONITOR_REDETECT_SECONDS
 		self.was_up = None

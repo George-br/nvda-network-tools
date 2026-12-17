@@ -1656,8 +1656,8 @@ def find_best_dns(candidates=None, extra_ip=None, domain="example.com", timeout=
 	candidatos, a maioria dos quais nem chegaria perto do topo mesmo.
 
 	Se samples<=1, pula a fase 2 inteira e devolve so o resultado da
-	fase 1 (comportamento identico ao de antes desta funcao ganhar
-	fases, pra quem nao quer pagar o tempo extra).
+	fase 1 (um unico teste por servidor, pra quem nao quer pagar o
+	tempo extra).
 
 	candidates: lista de IPs a testar; default DEFAULT_DNS_CANDIDATES (a
 	lista curada acima). extra_ip: um IP adicional para incluir no teste

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# Network Tools para NVDA v9
+# Network Tools para NVDA - ponto de entrada (classe GlobalPlugin)
 # Atalho: NVDA+Shift+R
 # Estrutura: PONTO DE ENTRADA unico em globalPlugins/ (sem subpasta,
 # sem __init__.py aqui dentro) - padrao confirmado pelo Developer Guide
@@ -56,13 +56,11 @@ from scriptHandler import script
 addonHandler.initTranslation()
 # A documentacao oficial da NVDA e explicita: initTranslation() deve ser
 # chamado no topo de CADA modulo Python do addon que usa _() - nao uma
-# vez so aqui. Os outros arquivos do addon (dialogs.py, netinfo.py,
-# settingsPanel.py, sysutils.py) tem cada um a propria chamada; uma
-# teoria anterior (capturar so uma copia do builtin em cada modulo) se
-# provou incorreta na pratica, confirmado ao vivo pelo usuario num teste
-# com a NVDA em espanhol - o painel de Configuracoes continuava
-# aparecendo em portugues ate cada modulo passar a chamar
-# initTranslation() por conta propria.
+# vez so aqui. Cada modulo de networkToolsLib/ que usa _() (dialogs,
+# menuitems, monitor, netinfo, settingsPanel, sysutils) tem a propria
+# chamada. Copiar so o builtin em cada modulo nao funciona: testado com
+# a NVDA em espanhol, o painel de Configuracoes continuava em portugues
+# ate cada modulo chamar initTranslation() por conta propria.
 
 from networkToolsLib import regexes as rx
 from networkToolsLib import sysutils as su
@@ -175,13 +173,12 @@ _DNS_MENU = [
 # ---------------------------------------------------------------------------
 # Submenu Reparo e Limpeza DNS
 # ---------------------------------------------------------------------------
-# Cada etapa que antes rodava sempre junta, sem escolha, agora tem seu
-# proprio item - o usuario decide exatamente o que rodar. "Reparo
-# Completo" continua existindo pra quem so quer o botao de sempre, e roda
-# a mesma sequencia de 4 passos que o antigo item unico "(Admin)" ja
-# rodava (flushdns + release + renew + winsock reset) - os dois itens
-# novos (registrar DNS, resetar TCP/IP) ficam de fora do "Completo" de
-# proposito, pra nao mudar o que esse botao ja fazia antes.
+# Cada etapa tem seu proprio item - o usuario decide exatamente o que
+# rodar. "Reparo Completo" e o botao unico pra quem so quer o de sempre:
+# roda a sequencia de 4 passos (flushdns + release + renew + winsock
+# reset). Registrar DNS e resetar TCP/IP ficam de fora do "Completo" de
+# proposito, para o botao continuar rodando so esses 4 passos. Com IP estatico, o Reparo Completo
+# pula release/renew (ver _flush_all).
 _FLUSH_MENU = [
 	# translators: item do submenu de reparo - limpa o cache DNS local (requer admin)
 	("flush_dns",      _("Limpar Cache DNS (Admin)")),
@@ -204,9 +201,8 @@ _FLUSH_MENU = [
 # networkToolsLib/pshell.py para o porque disso ficar isolado) - expoe
 # informacao que o netsh genuinamente nao tem (MTU, metrica de rota,
 # contadores de erro/descarte de pacotes por adaptador). Acao direta, sem
-# submenu (o teste de porta TCP que morava aqui foi removido - virou uma
-# opcao dentro do proprio Ping Inteligente, usando socket puro em vez de
-# PowerShell, ja que fazia a mesma coisa por dois caminhos diferentes). So
+# submenu (o teste de porta TCP fica no Ping Inteligente, que usa socket
+# puro, sem PowerShell). So
 # consulta, nenhuma acao aqui muda configuracao do sistema, entao nao
 # exige Administrador - so exige o PowerShell estar disponivel, checado na
 # hora (com aviso claro se nao estiver).
@@ -1353,7 +1349,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 					dns_atual = net.parse_ipcfg(out)["dns"]
 			primario_atual = dns_atual[0] if dns_atual else None
 
-			# A lista de candidatos agora e UNICA e gerenciavel pelo
+			# A lista de candidatos e UNICA e gerenciavel pelo
 			# usuario (ver _dns_manage) - na primeira vez que roda, ja vem
 			# semeada com os provedores publicos conhecidos; dai em
 			# diante e so o que o usuario definiu, sem nenhuma lista fixa
@@ -2451,7 +2447,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			# IMPORTANTE: usamos Popen + leitura linha a linha em vez de
 			# su.run()/subprocess.run(). O subprocess.run so devolve o texto
 			# depois que o tracert termina por completo, entao os bipes
-			# antigos disparavam todos de uma vez, em rajada, junto com a
+			# disparariam todos de uma vez, em rajada, junto com a
 			# abertura do dialogo de resultado — e por isso pareciam nao
 			# soar. Lendo linha a linha, cada bipe soa no momento em que
 			# aquele salto realmente responde, com o mesmo espacamento
@@ -2669,8 +2665,8 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			wx.CallAfter(self._say, _("Não foi possível detectar a rede local."))
 			return None, None
 		# A mascara vem ANTES de varrer: define quantos enderecos existem e
-		# quais devem ser testados. (Antes era sempre um /24, o que errava
-		# em redes /16, /23, /25 etc.)
+		# quais devem ser testados (um /24 fixo erraria em redes /16, /23,
+		# /25 etc.).
 		netw = net.local_ipv4_network(lip)
 		if netw is None:
 			su.log.warning("Network Tools: subnet mask not available for %s, assuming /24", lip)
@@ -3299,11 +3295,9 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		su.http_async(net.GEO_URL.format(ip=ip, lang=lang), cb)
 
 	def _speedtest(self):
-		# A escolha de tamanho, que antes era perguntada TODA vez via
-		# MenuDialog, agora vem direto de Preferencias > Configuracoes >
-		# Network Tools (padrao de fabrica: "medium") - o proposito de
-		# expor esse valor nas Configuracoes e justamente parar de
-		# perguntar de novo a cada execucao. Se o valor salvo nao bater
+		# A escolha de tamanho vem direto de Preferencias > Configuracoes >
+		# Network Tools (padrao de fabrica: "medium"), sem perguntar a cada
+		# execucao. Se o valor salvo nao bater
 		# com nenhum preset conhecido (config corrompido, por exemplo),
 		# cai no "medium" em vez de falhar.
 		preset_id = config.conf["networkTools"]["speedtestDefaultSize"]
@@ -3644,7 +3638,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			]
 		else:
 			# Reserva: se nao foi possivel identificar nenhuma interface,
-			# cai no comportamento antigo (todos os adaptadores) em vez de
+			# cai no comportamento sem filtro (todos os adaptadores) em vez de
 			# simplesmente desistir.
 			passos = [
 				(["ipconfig", "/release"], _("IP liberado")),
@@ -3684,11 +3678,9 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		)
 
 	def _flush_all(self):
-		# Mesma sequencia de 4 passos que o antigo item unico "Reparo e
-		# Limpeza DNS (Admin)" ja rodava, preservada aqui para quem so
-		# quer o botao de sempre. De proposito NAO inclui os dois itens
-		# novos (registrar DNS, resetar TCP/IP) - ver comentario em
-		# _FLUSH_MENU.
+		# Sequencia de 4 passos (flushdns + release + renew + winsock reset)
+		# para quem so quer o botao de sempre. De proposito NAO inclui
+		# registrar DNS nem resetar TCP/IP - ver comentario em _FLUSH_MENU.
 		#
 		# release/renew miram na interface ativa - mesmo motivo do
 		# comentario em _flush_renew (evitar que um adaptador

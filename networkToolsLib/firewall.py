@@ -458,8 +458,8 @@ def _porta_bate_localport(especificacao, porta, any_word=""):
 	rx.ANY_WORDS e o parametro any_word, a traducao que a propria maquina
 	usa). Qualquer OUTRO texto nao numerico ("RPC Dynamic Ports",
 	"IPHTTPS", "Teredo Port"...) e uma porta especial do Windows: nao diz
-	nada sobre a porta pedida, entao NAO conta como cobertura (antes era
-	tratado como "todas as portas" e gerava falso "permitido")."""
+	nada sobre a porta pedida, entao NAO conta como cobertura (tratar como
+	"todas as portas" geraria falso "permitido")."""
 	texto = (especificacao or "").strip()
 	if not texto:
 		return False
