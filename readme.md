@@ -46,9 +46,13 @@ This README intentionally keeps things brief — the add-on ships with a complet
 - Core features work with zero external dependencies — only **Advanced Adapter Diagnostics** requires PowerShell to be available on the system
 - An internet connection is needed for the **Speed Test**, **Find Best DNS**, and the optional **full MAC-vendor database download**; everything else works fully offline on the local network
 
+## Contributing
+
+Help is welcome and you do not need to be a programmer: testing, bug reports with details, ideas, and translation reviews (especially German, Russian, and Simplified Chinese by native speakers) all make a real difference. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report a bug well, how to correct or add a translation, and the project's code rules (English and Portuguese). Rating the add-on in the NVDA Add-on Store and telling colleagues about it also helps.
+
 ## License
 
-Distributed under the **GNU General Public License v2 (or later)**. See [LICENSE](LICENSE) for the full text.
+Distributed under the **GNU General Public License v2**. See [LICENSE](LICENSE) for the full text.
 
 ## Author
 
