@@ -719,5 +719,162 @@ class MenuItemsTests(unittest.TestCase):
 			self.assertIn(esperado, ids)
 
 
+class WebCheckTests(unittest.TestCase):
+	"""net.web_check() contra servidores locais (127.0.0.1): nada de internet."""
+
+	@classmethod
+	def setUpClass(cls):
+		import http.server
+		import socketserver
+
+		class H(http.server.BaseHTTPRequestHandler):
+			def log_message(self, *a):
+				pass
+
+			def do_GET(self):
+				if self.path == "/a":
+					self.send_response(301)
+					self.send_header("Location", "/b")
+				elif self.path == "/loop":
+					self.send_response(302)
+					self.send_header("Location", "/loop")
+				elif self.path == "/404":
+					self.send_response(404)
+				elif self.path == "/b":
+					self.send_response(200)
+				else:
+					self.send_response(503)
+				self.end_headers()
+
+		cls.H = H
+		cls.srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), H)
+		cls.srv.daemon_threads = True
+		cls.port = cls.srv.server_address[1]
+		threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+
+	@classmethod
+	def tearDownClass(cls):
+		cls.srv.shutdown()
+		cls.srv.server_close()
+
+	def _url(self, caminho):
+		return "http://127.0.0.1:%d%s" % (self.port, caminho)
+
+	def test_direct_200(self):
+		d = net.web_check(self._url("/b"))
+		self.assertIsNone(d["error_kind"])
+		self.assertEqual(d["status"], 200)
+		self.assertEqual(d["ip"], "127.0.0.1")
+		self.assertEqual([c["status"] for c in d["chain"]], [200])
+		self.assertIsNone(d["cert"])
+		self.assertIsNotNone(d["total_ms"])
+
+	def test_follows_redirect_and_records_chain(self):
+		d = net.web_check(self._url("/a"))
+		self.assertEqual(d["status"], 200)
+		self.assertEqual([c["status"] for c in d["chain"]], [301, 200])
+		self.assertTrue(d["final_url"].endswith("/b"))
+
+	def test_error_status_is_a_response_not_a_failure(self):
+		for caminho, codigo in (("/404", 404), ("/qualquer", 503)):
+			d = net.web_check(self._url(caminho))
+			self.assertIsNone(d["error_kind"])
+			self.assertEqual(d["status"], codigo)
+
+	def test_redirect_loop_is_stopped(self):
+		d = net.web_check(self._url("/loop"))
+		self.assertEqual(d["error_kind"], "redirects")
+		self.assertEqual(len(d["chain"]), net.WEB_MAX_REDIRECTS + 1)
+
+	def test_refused_dns_and_bad_url(self):
+		self.assertEqual(net.web_check("http://127.0.0.1:1/")["error_kind"], "refused")
+		self.assertEqual(net.web_check("http://nao-existe.invalid/")["error_kind"], "dns")
+		self.assertEqual(net.web_check("http://")["error_kind"], "url")
+		self.assertEqual(net.web_check("ftp://127.0.0.1/")["error_kind"], "url")
+
+	def test_certificate_error_kinds_come_from_verify_code(self):
+		import ssl as _ssl
+		for code, esperado in ((10, "cert_expired"), (62, "cert_name"), (18, "cert_untrusted"),
+				(20, "cert_untrusted"), (7, "cert_other")):
+			erro = _ssl.SSLCertVerificationError(1, "x")
+			erro.verify_code = code
+			erro.verify_message = "m"
+			# o nome precisa resolver: usa o IP local
+			with mock.patch("http.client.HTTPSConnection.connect", side_effect=erro):
+				d = net.web_check("https://127.0.0.1:%d/" % self.port)
+			self.assertEqual(d["error_kind"], esperado, code)
+
+	def test_timeout_is_reported(self):
+		with mock.patch("http.client.HTTPConnection.connect", side_effect=TimeoutError()):
+			self.assertEqual(net.web_check(self._url("/b"))["error_kind"], "timeout")
+
+
+class WebCheckTlsTests(unittest.TestCase):
+	"""HTTPS de verdade contra um servidor local com certificado proprio."""
+
+	@classmethod
+	def setUpClass(cls):
+		import shutil
+		import ssl as _ssl
+		import subprocess
+		import http.server
+		import socketserver
+		if not shutil.which("openssl"):
+			raise unittest.SkipTest("openssl nao encontrado")
+		cls.tmp = tempfile.mkdtemp()
+		cls.cert = os.path.join(cls.tmp, "c.pem")
+		cls.key = os.path.join(cls.tmp, "k.pem")
+		subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", cls.key,
+			"-out", cls.cert, "-days", "3", "-subj", "/CN=Teste Local/O=Org",
+			"-addext", "subjectAltName=IP:127.0.0.1"], check=True, capture_output=True)
+
+		class H(http.server.BaseHTTPRequestHandler):
+			def log_message(self, *a):
+				pass
+
+			def do_GET(self):
+				self.send_response(200)
+				self.end_headers()
+
+		cls.srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), H)
+		cls.srv.daemon_threads = True
+		ctx = _ssl.SSLContext(_ssl.PROTOCOL_TLS_SERVER)
+		ctx.load_cert_chain(cls.cert, cls.key)
+		cls.srv.socket = ctx.wrap_socket(cls.srv.socket, server_side=True)
+		cls.port = cls.srv.server_address[1]
+		threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+
+	@classmethod
+	def tearDownClass(cls):
+		cls.srv.shutdown()
+		cls.srv.server_close()
+
+	def _confia(self):
+		import ssl as _ssl
+		ctx = _ssl.create_default_context()
+		ctx.load_verify_locations(self.cert)
+		return mock.patch("networkToolsLib.netinfo.ssl.create_default_context", return_value=ctx)
+
+	def test_unknown_issuer_is_never_ignored(self):
+		d = net.web_check("https://127.0.0.1:%d/" % self.port)
+		self.assertEqual(d["error_kind"], "cert_untrusted")
+		self.assertIsNone(d["status"])
+
+	def test_trusted_certificate_gives_status_and_cert_info(self):
+		with self._confia():
+			d = net.web_check("https://127.0.0.1:%d/" % self.port)
+		self.assertIsNone(d["error_kind"])
+		self.assertEqual(d["status"], 200)
+		self.assertEqual(d["cert"]["subject"], "Teste Local")
+		self.assertEqual(d["cert"]["issuer"], "Teste Local")
+		self.assertIn(d["cert"]["days_left"], (2, 3))
+		self.assertRegex(d["cert"]["not_after"], r"^\d{4}-\d{2}-\d{2}$")
+
+	def test_name_mismatch_is_reported(self):
+		with self._confia():
+			d = net.web_check("https://localhost:%d/" % self.port)
+		self.assertEqual(d["error_kind"], "cert_name")
+
+
 if __name__ == "__main__":
 	unittest.main()

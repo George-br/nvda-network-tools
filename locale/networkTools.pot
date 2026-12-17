@@ -611,9 +611,6 @@ msgstr ""
 msgid "Endereço de destino:"
 msgstr ""
 
-msgid "Endereço ou IP para pingar:"
-msgstr ""
-
 msgid "Endereço ou host inválido: {host}"
 msgstr ""
 
@@ -2378,4 +2375,105 @@ msgstr ""
 msgid ""
 "A faixa tem {n} endereços e a varredura pode levar cerca de {tempo}. "
 "Continuar?"
+msgstr ""
+
+msgid "Acesso negado"
+msgstr ""
+
+msgid "Certificado emitido para"
+msgstr ""
+
+msgid "Certificado emitido por"
+msgstr ""
+
+msgid "Certificado válido até"
+msgstr ""
+
+msgid "Conexão recusada por {host}."
+msgstr ""
+
+msgid "Código de resposta"
+msgstr ""
+
+msgid "Endereço final"
+msgstr ""
+
+msgid "Endereço inválido: {host}"
+msgstr ""
+
+msgid ""
+"Endereço ou IP para pingar, ou URL (http:// ou https://) para testar o site:"
+msgstr ""
+
+msgid "Endereço testado"
+msgstr ""
+
+msgid "Erro do cliente"
+msgstr ""
+
+msgid "Erro do servidor"
+msgstr ""
+
+msgid "Falha ao conectar em {host}."
+msgstr ""
+
+msgid "Falha na conexão segura (TLS) com {host}."
+msgstr ""
+
+msgid ""
+"Não foi possível resolver o nome {host}. Verifique o endereço ou o DNS."
+msgstr ""
+
+msgid "Não foi possível validar o certificado do site."
+msgstr ""
+
+msgid "O certificado do site está vencido."
+msgstr ""
+
+msgid "O certificado não vale para este endereço."
+msgstr ""
+
+msgid "O certificado não é de um emissor confiável."
+msgstr ""
+
+msgid "O certificado vence em {n} dias."
+msgstr ""
+
+msgid "O servidor respondeu, mas com um erro."
+msgstr ""
+
+msgid "O site respondeu normalmente."
+msgstr ""
+
+msgid "Página não encontrada"
+msgstr ""
+
+msgid "Redirecionamento"
+msgstr ""
+
+msgid "Redirecionamentos"
+msgstr ""
+
+msgid "Redirecionamentos demais (mais de {n}); o site pode estar em laço."
+msgstr ""
+
+msgid "Sucesso"
+msgstr ""
+
+msgid "Tempo do DNS"
+msgstr ""
+
+msgid "Tempo esgotado: {host} não respondeu a tempo."
+msgstr ""
+
+msgid "Tempo total"
+msgstr ""
+
+msgid "Testando {url}, aguarde."
+msgstr ""
+
+msgid "Teste Web - {host}"
+msgstr ""
+
+msgid "{status} para {url}"
 msgstr ""

@@ -449,10 +449,6 @@ msgstr "Не удалось получить публичный IP."
 msgid "Ping"
 msgstr "Пинг"
 
-#: globalPlugins/networkTools.py:572
-msgid "Endereço ou IP para pingar:"
-msgstr "Адрес или IP для пинга:"
-
 #: globalPlugins/networkTools.py:577
 #, python-brace-format
 msgid "Ping para {host}, aguarde."
@@ -2952,3 +2948,105 @@ msgid ""
 msgstr ""
 "В диапазоне {n} адресов, сканирование может занять около {tempo}. "
 "Продолжить?"
+
+msgid "Acesso negado"
+msgstr "Доступ запрещён"
+
+msgid "Certificado emitido para"
+msgstr "Для кого выдан сертификат"
+
+msgid "Certificado emitido por"
+msgstr "Кем выдан сертификат"
+
+msgid "Certificado válido até"
+msgstr "Сертификат действителен до"
+
+msgid "Conexão recusada por {host}."
+msgstr "Соединение отклонено хостом {host}."
+
+msgid "Código de resposta"
+msgstr "Код ответа"
+
+msgid "Endereço final"
+msgstr "Конечный адрес"
+
+msgid "Endereço inválido: {host}"
+msgstr "Недопустимый адрес: {host}"
+
+msgid ""
+"Endereço ou IP para pingar, ou URL (http:// ou https://) para testar o site:"
+msgstr ""
+"Адрес или IP для пинга либо URL (http:// или https://) для проверки сайта:"
+
+msgid "Endereço testado"
+msgstr "Проверяемый адрес"
+
+msgid "Erro do cliente"
+msgstr "Ошибка клиента"
+
+msgid "Erro do servidor"
+msgstr "Ошибка сервера"
+
+msgid "Falha ao conectar em {host}."
+msgstr "Не удалось подключиться к {host}."
+
+msgid "Falha na conexão segura (TLS) com {host}."
+msgstr "Не удалось установить защищённое соединение (TLS) с {host}."
+
+msgid ""
+"Não foi possível resolver o nome {host}. Verifique o endereço ou o DNS."
+msgstr "Не удалось разрешить имя {host}. Проверьте адрес или DNS."
+
+msgid "Não foi possível validar o certificado do site."
+msgstr "Не удалось проверить сертификат сайта."
+
+msgid "O certificado do site está vencido."
+msgstr "Срок действия сертификата сайта истёк."
+
+msgid "O certificado não vale para este endereço."
+msgstr "Сертификат недействителен для этого адреса."
+
+msgid "O certificado não é de um emissor confiável."
+msgstr "Сертификат выдан недоверенным центром сертификации."
+
+msgid "O certificado vence em {n} dias."
+msgstr "Сертификат истекает через {n} дн."
+
+msgid "O servidor respondeu, mas com um erro."
+msgstr "Сервер ответил, но с ошибкой."
+
+msgid "O site respondeu normalmente."
+msgstr "Сайт ответил нормально."
+
+msgid "Página não encontrada"
+msgstr "Страница не найдена"
+
+msgid "Redirecionamento"
+msgstr "Перенаправление"
+
+msgid "Redirecionamentos"
+msgstr "Перенаправления"
+
+msgid "Redirecionamentos demais (mais de {n}); o site pode estar em laço."
+msgstr "Слишком много перенаправлений (более {n}); возможно, сайт зациклен."
+
+msgid "Sucesso"
+msgstr "Успех"
+
+msgid "Tempo do DNS"
+msgstr "Время DNS"
+
+msgid "Tempo esgotado: {host} não respondeu a tempo."
+msgstr "Тайм-аут: {host} не ответил вовремя."
+
+msgid "Tempo total"
+msgstr "Общее время"
+
+msgid "Testando {url}, aguarde."
+msgstr "Проверка {url}, подождите."
+
+msgid "Teste Web - {host}"
+msgstr "Веб-проверка - {host}"
+
+msgid "{status} para {url}"
+msgstr "{status} на {url}"

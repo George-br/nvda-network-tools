@@ -244,6 +244,57 @@ NT.su.run_bg = lambda fn, *a, **k: fn()
 real_scan(p, (NT.ipaddress.IPv4Address("10.0.0.1"), NT.ipaddress.IPv4Address("10.0.0.5")))
 check(dita == ["Nenhum dispositivo encontrado."], "varredura sem achados volta ao menu falando a mensagem")
 
+print("== plugin: _ping encaminha URL para o teste web e o resto para o ping")
+NT.config.conf["networkTools"]["pingDefaultCount"] = 4
+_pr_antes = p.__dict__.get("_ping_run")
+chamadas = []; validadores = []
+p._web_test = lambda u: chamadas.append(("web", u)); p._ping_run = lambda *a: chamadas.append(("ping",) + a)
+def pergunta(resposta):
+    def f(titulo, rot1, padrao, rot2, rot3=None, validate=None):
+        validadores.append(validate); return resposta
+    return f
+p._ask_target_param = pergunta(("  https://exemplo.com/x ", "", "")); p._ping()
+check(chamadas == [("web", "https://exemplo.com/x")], "_ping: URL vai para o teste web (sem ping)")
+chamadas.clear(); p._ask_target_param = pergunta(("8.8.4.4", "2", "")); p._ping()
+check(chamadas and chamadas[0][0] == "ping" and chamadas[0][1] == "8.8.4.4", "_ping: IP continua pingando")
+chamadas.clear(); p._ask_target_param = pergunta(("https://exemplo.com", "", "")); p._ping(); v = validadores[-1]
+check(v({"alvo": "http://", "param": "", "param2": ""}) == ("Endereço ou host inválido: http://", "alvo"), "_ping: URL sem host e recusada na validacao")
+check(v({"alvo": "https://exemplo.com", "param": "", "param2": ""}) is None, "_ping: URL boa passa na validacao")
+del p._web_test; del p._ask_target_param
+if _pr_antes is None: del p._ping_run
+else: p._ping_run = _pr_antes
+
+print("== plugin: Ping Inteligente em modo web (URL)")
+check(p._eh_url_web("https://exemplo.com/x") and p._eh_url_web("  HTTP://a.b") and not p._eh_url_web("8.8.8.8") and not p._eh_url_web("exemplo.com") and not p._eh_url_web(None), "so http:// ou https:// aciona o modo web")
+def web(d, url="https://exemplo.com/"):
+    shown.clear(); real_web = net.web_check; net.web_check = lambda u, timeout=10: d
+    try: p._web_test(url)
+    finally: net.web_check = real_web
+    return shown[-1] if shown else None
+base = {"url": "https://exemplo.com/", "final_url": "https://www.exemplo.com/", "host": "www.exemplo.com", "ip": "93.184.216.34",
+        "dns_ms": 12, "total_ms": 240, "error_kind": None, "status": 200,
+        "chain": [{"url": "https://exemplo.com/", "status": 301, "ms": 80}, {"url": "https://www.exemplo.com/", "status": 200, "ms": 90}],
+        "cert": {"subject": "exemplo.com", "issuer": "CA Teste", "not_after": "2027-01-10", "days_left": 24}}
+t, txt = web(base)
+check(t == "Teste Web - www.exemplo.com", "web: titulo com o host final")
+check("Resultado: O site respondeu normalmente." in txt and "Código de resposta: 200 - Sucesso" in txt, "web: resultado e codigo com a classe")
+check("Redirecionamentos: 301 para https://www.exemplo.com/" in txt and "Endereço final: https://www.exemplo.com/" in txt, "web: mostra a cadeia de redirecionamento e o endereco final")
+check("IP de destino: 93.184.216.34" in txt and "Tempo do DNS: 12 ms" in txt and "Tempo total: 240 ms" in txt, "web: IP e tempos")
+check("Certificado válido até: 2027-01-10" in txt and "Certificado emitido por: CA Teste" in txt and "Aviso" not in txt, "web: certificado sem aviso com 24 dias")
+t, txt = web(dict(base, cert=dict(base["cert"], days_left=5)))
+check("Aviso: O certificado vence em 5 dias." in txt, "web: avisa quando o certificado vence em ate 14 dias")
+t, txt = web(dict(base, status=404, chain=[{"url": "https://exemplo.com/", "status": 404, "ms": 50}], final_url="https://exemplo.com/"))
+check("Código de resposta: 404 - Página não encontrada" in txt and "O servidor respondeu, mas com um erro." in txt and "Endereço final" not in txt, "web: 404 e sem endereco final repetido")
+t, txt = web(dict(base, status=503, chain=base["chain"][:1]))
+check("503 - Erro do servidor" in txt, "web: 5xx = erro do servidor")
+for kind, trecho in (("dns", "Não foi possível resolver o nome www.exemplo.com"), ("timeout", "Tempo esgotado"), ("refused", "Conexão recusada"),
+        ("cert_expired", "vencido"), ("cert_name", "não vale para este endereço"), ("cert_untrusted", "emissor confiável"),
+        ("cert_other", "validar o certificado"), ("tls", "conexão segura"), ("conn", "Falha ao conectar"), ("redirects", "mais de 5")):
+    t, txt = web({"url": "https://exemplo.com/", "final_url": "https://exemplo.com/", "host": "www.exemplo.com", "chain": [], "status": None,
+                  "ip": None, "dns_ms": None, "total_ms": 30, "cert": None, "error_kind": kind})
+    check(trecho in txt.split("\n")[1] and "Código de resposta" not in txt, "web: falha '%s' explicada em Resultado" % kind)
+
+
 print("== plugin: validadores dos dialogos (capturados)")
 def capture(nome, *, cls_kw="validate"):
     box = {}

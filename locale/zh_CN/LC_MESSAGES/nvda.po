@@ -435,10 +435,6 @@ msgstr "无法获取公网 IP。"
 msgid "Ping"
 msgstr "Ping"
 
-#: globalPlugins/networkTools.py:572
-msgid "Endereço ou IP para pingar:"
-msgstr "要 ping 的地址或 IP:"
-
 #: globalPlugins/networkTools.py:577
 #, python-brace-format
 msgid "Ping para {host}, aguarde."
@@ -2797,3 +2793,104 @@ msgid ""
 "A faixa tem {n} endereços e a varredura pode levar cerca de {tempo}. "
 "Continuar?"
 msgstr "该范围有 {n} 个地址，扫描可能需要约 {tempo}。要继续吗？"
+
+msgid "Acesso negado"
+msgstr "访问被拒绝"
+
+msgid "Certificado emitido para"
+msgstr "证书颁发给"
+
+msgid "Certificado emitido por"
+msgstr "证书颁发者"
+
+msgid "Certificado válido até"
+msgstr "证书有效期至"
+
+msgid "Conexão recusada por {host}."
+msgstr "{host} 拒绝了连接。"
+
+msgid "Código de resposta"
+msgstr "响应代码"
+
+msgid "Endereço final"
+msgstr "最终地址"
+
+msgid "Endereço inválido: {host}"
+msgstr "地址无效：{host}"
+
+msgid ""
+"Endereço ou IP para pingar, ou URL (http:// ou https://) para testar o site:"
+msgstr "要 ping 的地址或 IP，或用于测试网站的 URL（http:// 或 https://）："
+
+msgid "Endereço testado"
+msgstr "测试的地址"
+
+msgid "Erro do cliente"
+msgstr "客户端错误"
+
+msgid "Erro do servidor"
+msgstr "服务器错误"
+
+msgid "Falha ao conectar em {host}."
+msgstr "无法连接到 {host}。"
+
+msgid "Falha na conexão segura (TLS) com {host}."
+msgstr "与 {host} 的安全连接（TLS）失败。"
+
+msgid ""
+"Não foi possível resolver o nome {host}. Verifique o endereço ou o DNS."
+msgstr "无法解析名称 {host}。请检查地址或 DNS。"
+
+msgid "Não foi possível validar o certificado do site."
+msgstr "无法验证网站的证书。"
+
+msgid "O certificado do site está vencido."
+msgstr "网站的证书已过期。"
+
+msgid "O certificado não vale para este endereço."
+msgstr "该证书对此地址无效。"
+
+msgid "O certificado não é de um emissor confiável."
+msgstr "该证书不是由受信任的颁发者签发的。"
+
+msgid "O certificado vence em {n} dias."
+msgstr "证书将在 {n} 天后到期。"
+
+msgid "O servidor respondeu, mas com um erro."
+msgstr "服务器已响应，但返回了错误。"
+
+msgid "O site respondeu normalmente."
+msgstr "网站响应正常。"
+
+msgid "Página não encontrada"
+msgstr "找不到页面"
+
+msgid "Redirecionamento"
+msgstr "重定向"
+
+msgid "Redirecionamentos"
+msgstr "重定向过程"
+
+msgid "Redirecionamentos demais (mais de {n}); o site pode estar em laço."
+msgstr "重定向次数过多（超过 {n} 次）；网站可能陷入循环。"
+
+msgid "Sucesso"
+msgstr "成功"
+
+msgid "Tempo do DNS"
+msgstr "DNS 耗时"
+
+msgid "Tempo esgotado: {host} não respondeu a tempo."
+msgstr "超时：{host} 未及时响应。"
+
+msgid "Tempo total"
+msgstr "总耗时"
+
+msgid "Testando {url}, aguarde."
+msgstr "正在测试 {url}，请稍候。"
+
+msgid "Teste Web - {host}"
+msgstr "网页测试 - {host}"
+
+msgid "{status} para {url}"
+msgstr "{status} 重定向到 {url}"

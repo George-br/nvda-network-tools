@@ -451,10 +451,6 @@ msgstr "Die öffentliche IP konnte nicht ermittelt werden."
 msgid "Ping"
 msgstr "Ping"
 
-#: globalPlugins/networkTools.py:572
-msgid "Endereço ou IP para pingar:"
-msgstr "Adresse oder IP zum Anpingen:"
-
 #: globalPlugins/networkTools.py:577
 #, python-brace-format
 msgid "Ping para {host}, aguarde."
@@ -2974,3 +2970,110 @@ msgid ""
 msgstr ""
 "Der Bereich hat {n} Adressen, und der Scan kann etwa {tempo} dauern. "
 "Fortfahren?"
+
+msgid "Acesso negado"
+msgstr "Zugriff verweigert"
+
+msgid "Certificado emitido para"
+msgstr "Zertifikat ausgestellt für"
+
+msgid "Certificado emitido por"
+msgstr "Zertifikat ausgestellt von"
+
+msgid "Certificado válido até"
+msgstr "Zertifikat gültig bis"
+
+msgid "Conexão recusada por {host}."
+msgstr "Verbindung von {host} abgelehnt."
+
+msgid "Código de resposta"
+msgstr "Antwortcode"
+
+msgid "Endereço final"
+msgstr "Endgültige Adresse"
+
+msgid "Endereço inválido: {host}"
+msgstr "Ungültige Adresse: {host}"
+
+msgid ""
+"Endereço ou IP para pingar, ou URL (http:// ou https://) para testar o site:"
+msgstr ""
+"Adresse oder IP zum Anpingen oder URL (http:// oder https://) zum Testen der"
+" Website:"
+
+msgid "Endereço testado"
+msgstr "Getestete Adresse"
+
+msgid "Erro do cliente"
+msgstr "Clientfehler"
+
+msgid "Erro do servidor"
+msgstr "Serverfehler"
+
+msgid "Falha ao conectar em {host}."
+msgstr "Verbindung mit {host} fehlgeschlagen."
+
+msgid "Falha na conexão segura (TLS) com {host}."
+msgstr "Sichere Verbindung (TLS) mit {host} fehlgeschlagen."
+
+msgid ""
+"Não foi possível resolver o nome {host}. Verifique o endereço ou o DNS."
+msgstr ""
+"Der Name {host} konnte nicht aufgelöst werden. Prüfen Sie die Adresse oder "
+"den DNS."
+
+msgid "Não foi possível validar o certificado do site."
+msgstr "Das Zertifikat der Website konnte nicht überprüft werden."
+
+msgid "O certificado do site está vencido."
+msgstr "Das Zertifikat der Website ist abgelaufen."
+
+msgid "O certificado não vale para este endereço."
+msgstr "Das Zertifikat gilt nicht für diese Adresse."
+
+msgid "O certificado não é de um emissor confiável."
+msgstr "Das Zertifikat stammt nicht von einem vertrauenswürdigen Aussteller."
+
+msgid "O certificado vence em {n} dias."
+msgstr "Das Zertifikat läuft in {n} Tagen ab."
+
+msgid "O servidor respondeu, mas com um erro."
+msgstr "Der Server hat geantwortet, aber mit einem Fehler."
+
+msgid "O site respondeu normalmente."
+msgstr "Die Website hat normal geantwortet."
+
+msgid "Página não encontrada"
+msgstr "Seite nicht gefunden"
+
+msgid "Redirecionamento"
+msgstr "Weiterleitung"
+
+msgid "Redirecionamentos"
+msgstr "Weiterleitungen"
+
+msgid "Redirecionamentos demais (mais de {n}); o site pode estar em laço."
+msgstr ""
+"Zu viele Weiterleitungen (mehr als {n}); die Website steckt möglicherweise "
+"in einer Schleife."
+
+msgid "Sucesso"
+msgstr "Erfolg"
+
+msgid "Tempo do DNS"
+msgstr "DNS-Zeit"
+
+msgid "Tempo esgotado: {host} não respondeu a tempo."
+msgstr "Zeitüberschreitung: {host} hat nicht rechtzeitig geantwortet."
+
+msgid "Tempo total"
+msgstr "Gesamtzeit"
+
+msgid "Testando {url}, aguarde."
+msgstr "{url} wird getestet, bitte warten."
+
+msgid "Teste Web - {host}"
+msgstr "Webtest - {host}"
+
+msgid "{status} para {url}"
+msgstr "{status} nach {url}"

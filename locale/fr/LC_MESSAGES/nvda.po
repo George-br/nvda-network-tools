@@ -450,10 +450,6 @@ msgstr "Impossible d'obtenir l'IP publique."
 msgid "Ping"
 msgstr "Ping"
 
-#: globalPlugins/networkTools.py:572
-msgid "Endereço ou IP para pingar:"
-msgstr "Adresse ou IP à pinguer :"
-
 #: globalPlugins/networkTools.py:577
 #, python-brace-format
 msgid "Ping para {host}, aguarde."
@@ -2978,3 +2974,106 @@ msgid ""
 msgstr ""
 "La plage contient {n} adresses et l'analyse peut prendre environ {tempo}. "
 "Continuer ?"
+
+msgid "Acesso negado"
+msgstr "Accès refusé"
+
+msgid "Certificado emitido para"
+msgstr "Certificat émis pour"
+
+msgid "Certificado emitido por"
+msgstr "Certificat émis par"
+
+msgid "Certificado válido até"
+msgstr "Certificat valable jusqu'au"
+
+msgid "Conexão recusada por {host}."
+msgstr "Connexion refusée par {host}."
+
+msgid "Código de resposta"
+msgstr "Code de réponse"
+
+msgid "Endereço final"
+msgstr "Adresse finale"
+
+msgid "Endereço inválido: {host}"
+msgstr "Adresse non valide : {host}"
+
+msgid ""
+"Endereço ou IP para pingar, ou URL (http:// ou https://) para testar o site:"
+msgstr ""
+"Adresse ou IP à pinguer, ou URL (http:// ou https://) pour tester le site :"
+
+msgid "Endereço testado"
+msgstr "Adresse testée"
+
+msgid "Erro do cliente"
+msgstr "Erreur client"
+
+msgid "Erro do servidor"
+msgstr "Erreur serveur"
+
+msgid "Falha ao conectar em {host}."
+msgstr "Échec de la connexion à {host}."
+
+msgid "Falha na conexão segura (TLS) com {host}."
+msgstr "Échec de la connexion sécurisée (TLS) avec {host}."
+
+msgid ""
+"Não foi possível resolver o nome {host}. Verifique o endereço ou o DNS."
+msgstr "Impossible de résoudre le nom {host}. Vérifiez l'adresse ou le DNS."
+
+msgid "Não foi possível validar o certificado do site."
+msgstr "Impossible de valider le certificat du site."
+
+msgid "O certificado do site está vencido."
+msgstr "Le certificat du site a expiré."
+
+msgid "O certificado não vale para este endereço."
+msgstr "Le certificat n'est pas valable pour cette adresse."
+
+msgid "O certificado não é de um emissor confiável."
+msgstr "Le certificat ne provient pas d'un émetteur de confiance."
+
+msgid "O certificado vence em {n} dias."
+msgstr "Le certificat expire dans {n} jours."
+
+msgid "O servidor respondeu, mas com um erro."
+msgstr "Le serveur a répondu, mais avec une erreur."
+
+msgid "O site respondeu normalmente."
+msgstr "Le site a répondu normalement."
+
+msgid "Página não encontrada"
+msgstr "Page introuvable"
+
+msgid "Redirecionamento"
+msgstr "Redirection"
+
+msgid "Redirecionamentos"
+msgstr "Redirections"
+
+msgid "Redirecionamentos demais (mais de {n}); o site pode estar em laço."
+msgstr ""
+"Trop de redirections (plus de {n}) ; le site est peut-être dans une boucle."
+
+msgid "Sucesso"
+msgstr "Succès"
+
+msgid "Tempo do DNS"
+msgstr "Durée du DNS"
+
+msgid "Tempo esgotado: {host} não respondeu a tempo."
+msgstr "Délai dépassé : {host} n'a pas répondu à temps."
+
+msgid "Tempo total"
+msgstr "Durée totale"
+
+msgid "Testando {url}, aguarde."
+msgstr "Test de {url}, veuillez patienter."
+
+msgid "Teste Web - {host}"
+msgstr "Test web - {host}"
+
+msgid "{status} para {url}"
+msgstr "{status} vers {url}"

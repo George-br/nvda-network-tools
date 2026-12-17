@@ -21,8 +21,11 @@ import random
 import statistics
 import math
 import threading
+import ssl
+import http.client
 import urllib.request
 import urllib.error
+from urllib.parse import urlsplit, urljoin
 import concurrent.futures
 
 # A documentacao oficial da NVDA e explicita: initTranslation() deve ser
@@ -1488,6 +1491,164 @@ def tcp_ping(host, port, count=4, timeout_per_conn=3):
 	return {"avg": st["avg"], "loss": st["loss"], "recv": recv, "sent": sent, "dest_ip": dest_ip,
 		"min": st["min"], "max": st["max"], "jitter": st["jitter"], "std": st["std"],
 		"ttl": None, "status": st["status"]}
+
+
+WEB_MAX_REDIRECTS = 5
+
+# Codigos de verificacao do OpenSSL (SSLCertVerificationError.verify_code)
+# agrupados nos motivos que importam a quem diagnostica uma rede.
+_CERT_VENCIDO = {10}
+_CERT_NOME = {62}
+_CERT_NAO_CONFIAVEL = {18, 19, 20, 21}
+
+
+def _cert_info(sock):
+	"""Dados legiveis do certificado ja VALIDADO de uma conexao TLS:
+	{"subject", "issuer", "not_after" (AAAA-MM-DD), "days_left"}. None se
+	nao der para ler."""
+	try:
+		c = sock.getpeercert()
+	except Exception:
+		return None
+	if not c:
+		return None
+
+	def _nome(seq):
+		d = {}
+		for rdn in seq or ():
+			for k, v in rdn:
+				d[k] = v
+		return d.get("commonName") or d.get("organizationName")
+
+	info = {"subject": _nome(c.get("subject")), "issuer": _nome(c.get("issuer")),
+		"not_after": None, "days_left": None}
+	fim = c.get("notAfter")
+	if fim:
+		try:
+			ts = ssl.cert_time_to_seconds(fim)
+			info["not_after"] = time.strftime("%Y-%m-%d", time.gmtime(ts))
+			info["days_left"] = int((ts - time.time()) // 86400)
+		except Exception:
+			pass
+	return info
+
+
+def web_check(url, timeout=10):
+	"""Testa um endereco web (http:// ou https://): resolve o nome, conecta,
+	faz um GET e segue os redirecionamentos (ate WEB_MAX_REDIRECTS). A
+	verificacao do certificado TLS fica SEMPRE ligada: um certificado
+	invalido e reportado como problema, nunca ignorado. So os cabecalhos da
+	resposta sao lidos, o corpo da pagina nao e baixado.
+
+	Devolve um dict:
+	  url, final_url   endereco pedido e o ultimo endereco consultado
+	  chain            [{"url", "status", "ms"}] um item por consulta
+	  status           codigo da ultima resposta (None se nao houve)
+	  ip               IP que respondeu na ultima consulta
+	  dns_ms           tempo da resolucao do nome na primeira consulta
+	  total_ms         tempo total, de ponta a ponta
+	  cert             _cert_info() da ultima consulta HTTPS, ou None
+	  host             nome do servidor da ultima consulta
+	  error_kind       None se tudo chegou ate uma resposta; senao um de
+	                   "dns", "timeout", "refused", "cert_expired",
+	                   "cert_name", "cert_untrusted", "cert_other", "tls",
+	                   "conn", "redirects", "url"
+	"""
+	r = {"url": url, "final_url": url, "chain": [], "status": None, "ip": None,
+		"dns_ms": None, "total_ms": None, "cert": None, "host": None,
+		"error_kind": None, "error_detail": None}
+	ctx = ssl.create_default_context()
+	inicio = time.monotonic()
+	atual = url
+	for salto in range(WEB_MAX_REDIRECTS + 1):
+		try:
+			partes = urlsplit(atual)
+			host = partes.hostname
+			porta = partes.port
+		except ValueError:
+			host, porta, partes = None, None, None
+		if partes is None or partes.scheme not in ("http", "https") or not host:
+			r["error_kind"] = "url"
+			break
+		https = partes.scheme == "https"
+		porta = porta or (443 if https else 80)
+		caminho = (partes.path or "/") + ("?" + partes.query if partes.query else "")
+		r["final_url"] = atual
+		r["host"] = host
+		conn = None
+		try:
+			t0 = time.monotonic()
+			socket.getaddrinfo(host, porta, type=socket.SOCK_STREAM)
+			if salto == 0:
+				r["dns_ms"] = round((time.monotonic() - t0) * 1000)
+		except OSError:
+			r["error_kind"] = "dns"
+			break
+		try:
+			if https:
+				conn = http.client.HTTPSConnection(host, porta, timeout=timeout, context=ctx)
+			else:
+				conn = http.client.HTTPConnection(host, porta, timeout=timeout)
+			t1 = time.monotonic()
+			conn.connect()
+			try:
+				r["ip"] = conn.sock.getpeername()[0]
+			except OSError:
+				pass
+			r["cert"] = _cert_info(conn.sock) if https else None
+			conn.request("GET", caminho, headers={
+				"Host": partes.netloc.rsplit("@", 1)[-1],
+				"User-Agent": _CF_USER_AGENT,
+				"Accept": "*/*",
+				"Connection": "close",
+			})
+			resp = conn.getresponse()
+			status = resp.status
+			destino = resp.getheader("Location")
+			r["chain"].append({"url": atual, "status": status,
+				"ms": round((time.monotonic() - t1) * 1000)})
+			r["status"] = status
+		except ssl.SSLCertVerificationError as e:
+			code = getattr(e, "verify_code", None)
+			if code in _CERT_VENCIDO:
+				r["error_kind"] = "cert_expired"
+			elif code in _CERT_NOME:
+				r["error_kind"] = "cert_name"
+			elif code in _CERT_NAO_CONFIAVEL:
+				r["error_kind"] = "cert_untrusted"
+			else:
+				r["error_kind"] = "cert_other"
+			r["error_detail"] = getattr(e, "verify_message", None) or str(e)
+			break
+		except ssl.SSLError as e:
+			r["error_kind"] = "tls"
+			r["error_detail"] = str(e)
+			break
+		except (socket.timeout, TimeoutError):
+			r["error_kind"] = "timeout"
+			break
+		except ConnectionRefusedError:
+			r["error_kind"] = "refused"
+			break
+		except (OSError, http.client.HTTPException) as e:
+			r["error_kind"] = "conn"
+			r["error_detail"] = str(e)
+			break
+		finally:
+			if conn is not None:
+				try:
+					conn.close()
+				except Exception:
+					pass
+		if 300 <= status < 400 and destino:
+			if salto >= WEB_MAX_REDIRECTS:
+				r["error_kind"] = "redirects"
+				break
+			atual = urljoin(atual, destino)
+			continue
+		break
+	r["total_ms"] = round((time.monotonic() - inicio) * 1000)
+	return r
 
 
 def _build_dns_query(domain):

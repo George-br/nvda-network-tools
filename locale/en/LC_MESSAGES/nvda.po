@@ -447,10 +447,6 @@ msgstr "Could not get the public IP."
 msgid "Ping"
 msgstr "Ping"
 
-#: globalPlugins/networkTools.py:572
-msgid "Endereço ou IP para pingar:"
-msgstr "Address or IP to ping:"
-
 #: globalPlugins/networkTools.py:577
 #, python-brace-format
 msgid "Ping para {host}, aguarde."
@@ -2926,3 +2922,105 @@ msgid ""
 "Continuar?"
 msgstr ""
 "The range has {n} addresses and the scan may take about {tempo}. Continue?"
+
+msgid "Acesso negado"
+msgstr "Access denied"
+
+msgid "Certificado emitido para"
+msgstr "Certificate issued to"
+
+msgid "Certificado emitido por"
+msgstr "Certificate issued by"
+
+msgid "Certificado válido até"
+msgstr "Certificate valid until"
+
+msgid "Conexão recusada por {host}."
+msgstr "Connection refused by {host}."
+
+msgid "Código de resposta"
+msgstr "Response code"
+
+msgid "Endereço final"
+msgstr "Final address"
+
+msgid "Endereço inválido: {host}"
+msgstr "Invalid address: {host}"
+
+msgid ""
+"Endereço ou IP para pingar, ou URL (http:// ou https://) para testar o site:"
+msgstr ""
+"Address or IP to ping, or URL (http:// or https://) to test the website:"
+
+msgid "Endereço testado"
+msgstr "Address tested"
+
+msgid "Erro do cliente"
+msgstr "Client error"
+
+msgid "Erro do servidor"
+msgstr "Server error"
+
+msgid "Falha ao conectar em {host}."
+msgstr "Failed to connect to {host}."
+
+msgid "Falha na conexão segura (TLS) com {host}."
+msgstr "Secure connection (TLS) to {host} failed."
+
+msgid ""
+"Não foi possível resolver o nome {host}. Verifique o endereço ou o DNS."
+msgstr "Could not resolve the name {host}. Check the address or the DNS."
+
+msgid "Não foi possível validar o certificado do site."
+msgstr "Could not validate the website's certificate."
+
+msgid "O certificado do site está vencido."
+msgstr "The website's certificate has expired."
+
+msgid "O certificado não vale para este endereço."
+msgstr "The certificate is not valid for this address."
+
+msgid "O certificado não é de um emissor confiável."
+msgstr "The certificate is not from a trusted issuer."
+
+msgid "O certificado vence em {n} dias."
+msgstr "The certificate expires in {n} days."
+
+msgid "O servidor respondeu, mas com um erro."
+msgstr "The server responded, but with an error."
+
+msgid "O site respondeu normalmente."
+msgstr "The website responded normally."
+
+msgid "Página não encontrada"
+msgstr "Page not found"
+
+msgid "Redirecionamento"
+msgstr "Redirect"
+
+msgid "Redirecionamentos"
+msgstr "Redirects"
+
+msgid "Redirecionamentos demais (mais de {n}); o site pode estar em laço."
+msgstr "Too many redirects (more than {n}); the site may be in a loop."
+
+msgid "Sucesso"
+msgstr "Success"
+
+msgid "Tempo do DNS"
+msgstr "DNS time"
+
+msgid "Tempo esgotado: {host} não respondeu a tempo."
+msgstr "Timed out: {host} did not respond in time."
+
+msgid "Tempo total"
+msgstr "Total time"
+
+msgid "Testando {url}, aguarde."
+msgstr "Testing {url}, please wait."
+
+msgid "Teste Web - {host}"
+msgstr "Web Test - {host}"
+
+msgid "{status} para {url}"
+msgstr "{status} to {url}"

@@ -1915,6 +1915,8 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			t = v["alvo"] or "8.8.8.8"
 			if not self._host_seguro(t):
 				return _("Endereço ou host inválido: {host}").format(host=t), "alvo"
+			if self._eh_url_web(t) and not net.host_from_text(t):
+				return _("Endereço ou host inválido: {host}").format(host=t), "alvo"
 			ptxt = (v["param2"] or "").strip()
 			if ptxt and self._parse_int_or_default(ptxt, default=None, min_v=1, max_v=65535) is None:
 				return _(
@@ -1924,8 +1926,8 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			return None
 		host, count_txt, porta_txt = self._ask_target_param(
 			_("Ping"),
-			# translators: rotulo do campo de destino do ping
-			_("Endereço ou IP para pingar:"), "8.8.8.8",
+			# translators: rotulo do campo de destino do ping - um endereco que comeca com http:// ou https:// testa o site em vez de pingar
+			_("Endereço ou IP para pingar, ou URL (http:// ou https://) para testar o site:"), "8.8.8.8",
 			# translators: rotulo do campo opcional de quantidade de pacotes do ping (o {default} mostra o padrao configurado em Preferencias > Configuracoes, usado se ficar em branco)
 			_("Número de pacotes (deixe em branco para usar o padrão: {default}):").format(default=padrao_count),
 			# translators: rotulo do campo opcional de porta TCP - em branco usa ping ICMP normal; preenchido, testa alcance de uma porta especifica em vez de so o host
@@ -1934,6 +1936,9 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		)
 		if host is None:
 			self._back()
+			return
+		if self._eh_url_web(host):
+			self._web_test(host.strip())
 			return
 		t = net.host_from_text(host) or "8.8.8.8"
 		# Teto alto o suficiente para nao atrapalhar pedidos legitimos
@@ -1947,6 +1952,87 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			porta = self._parse_int_or_default(porta_txt, default=None, min_v=1, max_v=65535)
 
 		self._ping_run(t, count, porta)
+
+	@staticmethod
+	def _eh_url_web(texto):
+		"""True se o texto digitado e um endereco web (http:// ou https://):
+		no Ping Inteligente isso testa o site em vez de pingar o host."""
+		return bool(re.match(r"^\s*https?://", texto or "", re.I))
+
+	def _web_test(self, url):
+		"""Testa um endereco web e mostra o resultado: codigo de resposta,
+		redirecionamentos, IP que respondeu, tempos e certificado. Falhas
+		(DNS, conexao, certificado) tambem aparecem na mesma tela, dizendo
+		em que etapa o problema esta."""
+		ui.message(_("Testando {url}, aguarde.").format(url=url))
+		def worker():
+			d = net.web_check(url)
+			host = d.get("host") or net.host_from_text(url)
+			status = d.get("status")
+			su.log_command("HTTP GET %s" % url, 1 if d.get("error_kind") else 0,
+				"status=%s ip=%s error=%s" % (status, d.get("ip"), d.get("error_kind")), d.get("total_ms"))
+			erros = {
+				"dns": _("Não foi possível resolver o nome {host}. Verifique o endereço ou o DNS."),
+				"timeout": _("Tempo esgotado: {host} não respondeu a tempo."),
+				"refused": _("Conexão recusada por {host}."),
+				"cert_expired": _("O certificado do site está vencido."),
+				"cert_name": _("O certificado não vale para este endereço."),
+				"cert_untrusted": _("O certificado não é de um emissor confiável."),
+				"cert_other": _("Não foi possível validar o certificado do site."),
+				"tls": _("Falha na conexão segura (TLS) com {host}."),
+				"conn": _("Falha ao conectar em {host}."),
+				"redirects": _("Redirecionamentos demais (mais de {n}); o site pode estar em laço."),
+				"url": _("Endereço inválido: {host}"),
+			}
+			if d.get("error_kind"):
+				resultado = erros[d["error_kind"]].format(host=host, n=net.WEB_MAX_REDIRECTS)
+			elif status and 200 <= status < 300:
+				resultado = _("O site respondeu normalmente.")
+			else:
+				resultado = _("O servidor respondeu, mas com um erro.")
+			if status is None:
+				classe = None
+			elif 200 <= status < 300:
+				classe = _("Sucesso")
+			elif 300 <= status < 400:
+				classe = _("Redirecionamento")
+			elif status in (401, 403):
+				classe = _("Acesso negado")
+			elif status == 404:
+				classe = _("Página não encontrada")
+			elif 400 <= status < 500:
+				classe = _("Erro do cliente")
+			elif 500 <= status < 600:
+				classe = _("Erro do servidor")
+			else:
+				classe = None
+			codigo = ("%s - %s" % (status, classe) if classe else str(status)) if status else None
+			cadeia = d.get("chain") or []
+			redir = "; ".join(
+				_("{status} para {url}").format(status=c["status"], url=cadeia[i + 1]["url"])
+				for i, c in enumerate(cadeia[:-1])
+			) or None
+			cert = d.get("cert") or {}
+			dias = cert.get("days_left")
+			aviso = None
+			if dias is not None and 0 <= dias <= 14:
+				aviso = _("O certificado vence em {n} dias.").format(n=dias)
+			final = d.get("final_url")
+			wx.CallAfter(self._show, _("Teste Web - {host}").format(host=host), su.fmt(
+				(_("Endereço testado"), url),
+				(_("Resultado"), resultado),
+				(_("Código de resposta"), codigo),
+				(_("Redirecionamentos"), redir),
+				(_("Endereço final"), final if final != url and not d.get("error_kind") else None),
+				(_("IP de destino"), d.get("ip")),
+				(_("Tempo do DNS"), _("{v} ms").format(v=d["dns_ms"]) if d.get("dns_ms") is not None else None),
+				(_("Tempo total"), _("{v} ms").format(v=d["total_ms"]) if d.get("total_ms") is not None else None),
+				(_("Certificado emitido para"), cert.get("subject")),
+				(_("Certificado emitido por"), cert.get("issuer")),
+				(_("Certificado válido até"), cert.get("not_after")),
+				(_("Aviso"), aviso),
+			))
+		su.run_bg(worker)
 
 	def _ping_run(self, t, count, porta=None):
 		"""Executa o ping (ICMP ou, com `porta`, TCP) para um alvo ja
