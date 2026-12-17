@@ -92,7 +92,7 @@ NT.wx.CallLater = lambda ms, f, *a: laters.append((ms, f, a))
 NT.wx.CallAfter = lambda f, *a, **k: f(*a, **k)
 
 # _scan monta os itens
-p._discover_devices = lambda: (["192.168.1.1", "192.168.1.20"], {"192.168.1.1": "aa:bb:cc:00:11:22"})
+p._discover_devices = lambda faixa=None: (["192.168.1.1", "192.168.1.20"], {"192.168.1.1": "aa:bb:cc:00:11:22"})
 p._oui_cache_path = lambda: "x"
 NT.net.mac_vendor = lambda mac, oui_cache_path=None: "Acme"
 shown = []

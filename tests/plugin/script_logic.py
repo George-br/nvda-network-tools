@@ -115,5 +115,25 @@ p = NT.GlobalPlugin(); found, a = p._discover_devices()
 check("192.168.1.77" in found and "192.168.1.88" in found, "aparelho que ignora o 1o contato e achado na 2a passada ARP")
 check(a.get("192.168.1.77") == "de:ad:be:ef:00:01", "o MAC dele tambem foi guardado")
 check(any("arp_2a_passada=2" in l and "ping=1" in l and "found 3 device" in l for l in logs), "log resume a varredura por metodo: %s" % [l for l in logs if "device scan" in l])
+print("== Varredura em Faixa (_discover_devices com faixa)")
+def scan_faixa(lip, mask, vivos, arp, ini, fim):
+    f = Fake(lip, mask, vivos, arp); stubs.msgs.clear()
+    p = NT.GlobalPlugin(); found, a = p._discover_devices((ipaddress.IPv4Address(ini), ipaddress.IPv4Address(fim)))
+    return p, f, found, a
+net.all_ip_configs = lambda: [{"ipv4": "192.168.1.50", "mask": "255.255.255.0"}]
+p, f, found, a = scan_faixa("192.168.1.50", "255.255.255.0", ["192.168.1.5", "192.168.1.120"],
+    {"192.168.1.8": "11:22:33:44:55:66", "192.168.1.200": "aa:aa:aa:aa:aa:aa"}, "192.168.1.1", "192.168.1.10")
+check(sorted(f.visitados) == sorted("192.168.1.%d" % i for i in range(1, 11)), "faixa: so os 10 enderecos pedidos foram testados (%d)" % len(f.visitados))
+check("192.168.1.5" in found and "192.168.1.8" in found, "faixa: acha o vivo e o da tabela ARP dentro da faixa")
+check("192.168.1.120" not in found and "192.168.1.200" not in found, "faixa: nada de fora da faixa entra (nem pela tabela ARP)")
+check(any("Faixa 192.168.1.1 a 192.168.1.10, 10 endereços" in m for m in stubs.msgs) and not any("fora da sua rede" in m for m in stubs.msgs), "faixa: avisa a faixa e o total")
+check(str(p._scan_rede[0]) == "192.168.1.0/24" and p._scan_rede[1] == "192.168.1.1-192.168.1.10" and p._scan_rede[2], "faixa na rede local: cabecalho cita a rede e o trecho varrido")
+p, f, found, a = scan_faixa("192.168.1.50", "255.255.255.0", ["10.0.0.2"], {}, "10.0.0.1", "10.0.0.5")
+check(len(f.visitados) == 5 and "10.0.0.2" in found, "faixa fora da rede: varre e acha pelo ping")
+check(any("fora da sua rede local (192.168.1.0/24)" in m for m in stubs.msgs), "faixa fora da rede: avisa que so ping e portas valem")
+check(p._scan_rede == ("10.0.0.1-10.0.0.5", "10.0.0.1-10.0.0.5", False), "faixa fora da rede: cabecalho nao cita a rede local")
+p, f, found, a = scan_faixa("192.168.1.50", "255.255.255.0", ["192.168.1.9"], {}, "192.168.1.9", "192.168.1.9")
+check(len(f.visitados) == 1 and found == ["192.168.1.9"], "faixa de um endereco so (primeiro = ultimo)")
+
 print("\nRESULTADO:", "TUDO OK" if not fails else "%d FALHAS" % len(fails))
 sys.exit(1 if fails else 0)

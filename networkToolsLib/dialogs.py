@@ -606,6 +606,53 @@ class CustomDNSDialog(wx.Dialog):
 		self.EndModal(wx.ID_OK)
 
 
+class ScanRangeDialog(wx.Dialog):
+	"""Dialogo da Varredura em Faixa: primeiro e ultimo IP da faixa. Os
+	campos vem preenchidos (por quem chama) com o trecho da rede local que
+	a varredura normal cobriria - editar so o numero final costuma bastar.
+	A validacao e feita por `validate` ANTES de fechar: com erro, o dialogo
+	continua aberto e o foco volta ao campo errado."""
+
+	def __init__(self, parent, ini="", fim="", validate=None):
+		# translators: titulo do dialogo e item de menu da varredura de uma faixa de IPs
+		super().__init__(parent, title=_("Varredura em Faixa"))
+		self.ini = self.fim = ""
+		self._validate = validate
+		s = wx.BoxSizer(wx.VERTICAL)
+		def _f(lbl, val):
+			s.Add(wx.StaticText(self, label=lbl), flag=wx.LEFT | wx.TOP, border=8)
+			c = wx.TextCtrl(self, value=val)
+			s.Add(c, flag=wx.EXPAND | wx.LEFT | wx.RIGHT, border=8)
+			return c
+		# translators: rotulo do campo do primeiro IP da faixa (o ":" fica no codigo)
+		self._ini = _f(_("Primeiro IP") + ":", ini)
+		# translators: rotulo do campo do ultimo IP da faixa (o ":" fica no codigo)
+		self._fim = _f(_("Último IP") + ":", fim)
+		ok = wx.Button(self, wx.ID_OK, _("&Confirmar"))
+		ok.SetDefault()
+		ca = wx.Button(self, wx.ID_CANCEL, _("Cancelar"))
+		bs = wx.StdDialogButtonSizer()
+		bs.AddButton(ok)
+		bs.AddButton(ca)
+		bs.Realize()
+		s.Add(bs, flag=wx.ALIGN_CENTER | wx.ALL, border=8)
+		self.SetSizer(s)
+		s.Fit(self)
+		ok.Bind(wx.EVT_BUTTON, self._ok)
+		ca.Bind(wx.EVT_BUTTON, lambda e: self.EndModal(wx.ID_CANCEL))
+		self.Bind(wx.EVT_SHOW, lambda e: self._ini.SetFocus() if e.IsShown() else None)
+
+	def _ok(self, e):
+		ini = self._ini.GetValue().strip()
+		fim = self._fim.GetValue().strip()
+		if not _valida_campos(self, self._validate,
+				{"ini": ini, "fim": fim},
+				{"ini": self._ini, "fim": self._fim}):
+			return
+		self.ini, self.fim = ini, fim
+		self.EndModal(wx.ID_OK)
+
+
 class FirewallPortDialog(wx.Dialog):
 	"""Dialogo de porta + protocolo, reutilizado tanto para "Abrir porta
 	nova" quanto para "Fechar porta" (o titulo passado por quem chama e

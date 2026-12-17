@@ -2351,3 +2351,31 @@ msgid ""
 "Este adaptador está com IP estático, então a renovação do IP foi ignorada. "
 "Use Voltar para IP Dinâmico."
 msgstr ""
+
+msgid "Varredura em Faixa"
+msgstr ""
+
+msgid "Primeiro IP"
+msgstr ""
+
+msgid "Último IP"
+msgstr ""
+
+msgid "O primeiro IP deve ser menor ou igual ao último."
+msgstr ""
+
+msgid "A faixa tem {n} endereços; o máximo é {max}."
+msgstr ""
+
+msgid "Faixa {ini} a {fim}, {n} endereços."
+msgstr ""
+
+msgid ""
+"A faixa está fora da sua rede local ({rede}): só ping e portas são testados,"
+" sem ARP."
+msgstr ""
+
+msgid ""
+"A faixa tem {n} endereços e a varredura pode levar cerca de {tempo}. "
+"Continuar?"
+msgstr ""

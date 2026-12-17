@@ -256,6 +256,8 @@ _IPV6_MENU = [
 _SCAN_MENU = [
 	# translators: item do submenu de varredura - varre a rede local por dispositivos (ping+ARP+portas)
 	("scan_run",   _("Varredura de Dispositivos")),
+	# translators: item do submenu de varredura - varre so uma faixa de IPs informada (primeiro e ultimo IP)
+	("scan_range", _("Varredura em Faixa")),
 	# translators: item do submenu de varredura - baixa a base completa de fabricantes por MAC da IEEE (opcional, usa internet, so quando pedido)
 	("oui_update", _("Atualizar Base de Fabricantes Completa")),
 ]
@@ -863,6 +865,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		{
 			"scan_run":   self._scan,
 			"oui_update": self._update_oui_database,
+			"scan_range": self._scan_faixa,
 		}.get(choice, lambda: None)()
 
 	def _show_firewall_menu(self):
@@ -2622,21 +2625,24 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		else:
 			self._back()
 
-	def _discover_devices(self):
+	def _discover_devices(self, faixa=None):
 		"""Descobre os aparelhos da rede local (ver _discover_devices_impl),
 		com aviso de progresso e Escape para cancelar. Devolve (None, None)
 		se algo impediu a varredura OU se foi cancelada (a mensagem ja foi
 		falada)."""
 		holder = {}
 		try:
-			return self._discover_devices_impl(holder)
+			return self._discover_devices_impl(holder, faixa)
 		finally:
 			if holder.get("prog") is not None:
 				self._task_end(holder["prog"])
 
-	def _discover_devices_impl(self, holder):
+	def _discover_devices_impl(self, holder, faixa=None):
 		"""Descoberta de dispositivos na rede local (ping+ARP+portas, com
 		verificacao cruzada contra a tabela ARP do sistema no final).
+
+		faixa (opcional): (primeiro, ultimo) como IPv4Address - varre SO esses
+		enderecos (inclusive os dois) em vez do bloco da rede local.
 
 		Roda na thread de fundo de quem chamar (nao cria a propria) e
 		devolve (found, arp): found e uma lista de IPs (str) ja ordenada;
@@ -2669,25 +2675,55 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		if netw is None:
 			su.log.warning("Network Tools: subnet mask not available for %s, assuming /24", lip)
 			netw = ipaddress.IPv4Network(f"{lip}/24", strict=False)
-		alvo, limitado = net.scan_block(netw, lip)
-		self._scan_rede = (netw, alvo, limitado)
-		total = max(netw.num_addresses - 2, 0)
-		if limitado:
-			# translators: aviso falado antes da varredura quando a rede e grande demais para varrer inteira; {rede} e a rede com prefixo (ex.: 192.168.0.0/16), {n} a quantidade de enderecos, {bloco} o trecho que sera varrido
-			wx.CallAfter(ui.message, _(
-				"A rede {rede} tem {n} endereços, grande demais para varrer "
-				"inteira. Varrendo só {bloco}, onde você está; aparelhos já "
-				"conhecidos da tabela ARP em toda a rede também entram."
-			).format(rede=str(netw), n=total, bloco=str(alvo)))
+		if faixa is None:
+			alvo, limitado = net.scan_block(netw, lip)
+			self._scan_rede = (netw, alvo, limitado)
+			hosts = list(alvo.hosts())
+			n_alvo = max(alvo.num_addresses - 2, 0)
+			alvo_txt = str(alvo)
+			def dentro(ip_obj):
+				# Qualquer aparelho da rede (nao so do trecho varrido) que a
+				# tabela ARP do sistema ja conhece.
+				return (ip_obj in netw
+					and ip_obj not in (netw.network_address, netw.broadcast_address))
+			total = max(netw.num_addresses - 2, 0)
+			if limitado:
+				# translators: aviso falado antes da varredura quando a rede e grande demais para varrer inteira; {rede} e a rede com prefixo (ex.: 192.168.0.0/16), {n} a quantidade de enderecos, {bloco} o trecho que sera varrido
+				wx.CallAfter(ui.message, _(
+					"A rede {rede} tem {n} endereços, grande demais para varrer "
+					"inteira. Varrendo só {bloco}, onde você está; aparelhos já "
+					"conhecidos da tabela ARP em toda a rede também entram."
+				).format(rede=str(netw), n=total, bloco=str(alvo)))
+			else:
+				# translators: aviso falado antes da varredura; {rede} e a rede com prefixo (ex.: 192.168.1.0/24), {n} a quantidade de enderecos
+				wx.CallAfter(ui.message, _(
+					"Rede {rede}, {n} endereços."
+				).format(rede=str(netw), n=total))
 		else:
-			# translators: aviso falado antes da varredura; {rede} e a rede com prefixo (ex.: 192.168.1.0/24), {n} a quantidade de enderecos
+			ini, fim = faixa
+			hosts = [ipaddress.IPv4Address(n) for n in range(int(ini), int(fim) + 1)]
+			n_alvo = len(hosts)
+			alvo_txt = f"{ini}-{fim}"
+			na_rede = ini in netw and fim in netw
+			# O cabecalho da lista ("Rede: X (varrido: Y)"): numa faixa fora da
+			# rede local nao faz sentido citar a rede local.
+			self._scan_rede = (netw, alvo_txt, True) if na_rede else (alvo_txt, alvo_txt, False)
+			def dentro(ip_obj):
+				return ini <= ip_obj <= fim
+			# translators: aviso falado antes da varredura em faixa; {ini} e {fim} sao o primeiro e o ultimo IP, {n} a quantidade de enderecos
 			wx.CallAfter(ui.message, _(
-				"Rede {rede}, {n} endereços."
-			).format(rede=str(netw), n=total))
+				"Faixa {ini} a {fim}, {n} endereços."
+			).format(ini=str(ini), fim=str(fim), n=n_alvo))
+			if not na_rede:
+				# translators: aviso falado quando a faixa pedida esta fora da rede local; {rede} e a rede local (ex.: 192.168.1.0/24)
+				wx.CallAfter(ui.message, _(
+					"A faixa está fora da sua rede local ({rede}): só ping e "
+					"portas são testados, sem ARP."
+				).format(rede=str(netw)))
 		# O total do progresso e o que VAI ser varrido (alvo), nao o tamanho da
 		# rede inteira: numa /16 ou /23 limitada a um trecho, usar a rede toda
 		# deixava o percentual sempre perto de zero e nenhuma faixa era dita.
-		prog = holder["prog"] = self._task_start(max(sum(1 for _h in alvo.hosts()), 1))
+		prog = holder["prog"] = self._task_start(max(len(hosts), 1))
 		# translators: dica falada no inicio de uma tarefa longa
 		wx.CallAfter(ui.message, _("Pressione Escape para cancelar."))
 		found = []
@@ -2795,7 +2831,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			finally:
 				prog.tick()
 		with concurrent.futures.ThreadPoolExecutor(max_workers=50) as pool:
-			list(pool.map(_seguro, alvo.hosts()))
+			list(pool.map(_seguro, hosts))
 		if prog.cancelled:
 			wx.CallAfter(self._say, _("Varredura cancelada."))
 			return None, None
@@ -2806,7 +2842,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		# respondem ao segundo. Tempo curto, porque o aparelho ja esta
 		# acordado se existir; o custo e pequeno mesmo numa rede grande.
 		found_set = set(found)
-		pendentes = [h for h in alvo.hosts() if str(h) not in found_set]
+		pendentes = [h for h in hosts if str(h) not in found_set]
 		def _arp_2a(ip_obj):
 			ip = str(ip_obj)
 			if prog.cancelled:
@@ -2850,23 +2886,20 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		found_set = set(found)
 		antes_tabela = len(found)
 		for ip in list(arp):
-			# Qualquer aparelho da rede (nao so do trecho varrido) que a
-			# tabela ARP do sistema ja conhece.
 			try:
 				ip_obj = ipaddress.IPv4Address(ip)
 			except ValueError:
 				continue
-			if (ip_obj not in netw or ip_obj in (netw.network_address, netw.broadcast_address)
-					or ip in found_set):
+			if not dentro(ip_obj) or ip in found_set:
 				continue
 			found.append(ip)
 			found_set.add(ip)
 		por_metodo["tabela_arp"] = len(found) - antes_tabela
 		su.log.info("Network Tools: device scan of %s (active block %s, %d addresses tested) found %d device(s) in %.1f s: %s",
-			netw, alvo, max(alvo.num_addresses - 2, 0), len(found), time.time() - t_inicio,
+			netw, alvo_txt, n_alvo, len(found), time.time() - t_inicio,
 			", ".join("%s=%d" % kv for kv in por_metodo.items()))
-		su.log_command("device scan %s (ICMP + ARP)" % alvo, 0,
-			"%d addresses tested, %d device(s) found: %s" % (max(alvo.num_addresses - 2, 0), len(found),
+		su.log_command("device scan %s (ICMP + ARP)" % alvo_txt, 0,
+			"%d addresses tested, %d device(s) found: %s" % (n_alvo, len(found),
 				", ".join("%s=%d" % kv for kv in por_metodo.items())), (time.time() - t_inicio) * 1000)
 
 		# O IP do PROPRIO computador nunca aparece na tabela ARP do
@@ -2999,14 +3032,74 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 				wx.CallAfter(self._say, msg)
 		su.run_bg(worker)
 
-	def _scan(self):
-		ui.message(_("Varrendo rede local com ping, aguarde alguns segundos."))
+	# Maximo de enderecos de uma Varredura em Faixa, e a partir de quantos
+	# a varredura pede confirmacao mostrando o tempo estimado.
+	_FAIXA_MAX = 65536
+	_FAIXA_CONFIRMA = 1024
+
+	def _faixa_valida(self, v):
+		"""Valida os dois IPs da Varredura em Faixa (dentro do dialogo).
+		Devolve None se estiver tudo certo, ou (mensagem, campo)."""
+		try:
+			ini = ipaddress.IPv4Address(v["ini"])
+		except ValueError:
+			return _("IP inválido em {campo}: {valor}").format(campo=_("Primeiro IP"), valor=v["ini"]), "ini"
+		try:
+			fim = ipaddress.IPv4Address(v["fim"])
+		except ValueError:
+			return _("IP inválido em {campo}: {valor}").format(campo=_("Último IP"), valor=v["fim"]), "fim"
+		if ini > fim:
+			return _("O primeiro IP deve ser menor ou igual ao último."), "ini"
+		n = int(fim) - int(ini) + 1
+		if n > self._FAIXA_MAX:
+			return _("A faixa tem {n} endereços; o máximo é {max}.").format(n=n, max=self._FAIXA_MAX), "fim"
+		return None
+
+	def _scan_faixa(self):
+		"""Varredura em Faixa: pede o primeiro e o ultimo IP (ja preenchidos
+		com o trecho da rede local que a varredura normal cobriria) e roda a
+		mesma varredura so sobre essa faixa."""
+		ini0 = fim0 = ""
+		try:
+			lip = net.local_ip()
+			netw = net.local_ipv4_network(lip) or ipaddress.IPv4Network(f"{lip}/24", strict=False)
+			alvo, _lim = net.scan_block(netw, lip)
+			hs = list(alvo.hosts())
+			if hs:
+				ini0, fim0 = str(hs[0]), str(hs[-1])
+		except Exception:
+			pass
+		gui.mainFrame.prePopup()
+		with dlg.ScanRangeDialog(gui.mainFrame, ini0, fim0, validate=self._faixa_valida) as d:
+			ret = d.ShowModal()
+			ini_t, fim_t = d.ini, d.fim
+		gui.mainFrame.postPopup()
+		if ret != wx.ID_OK:
+			self._back()
+			return
+		ini, fim = ipaddress.IPv4Address(ini_t), ipaddress.IPv4Address(fim_t)
+		n = int(fim) - int(ini) + 1
+		if n > self._FAIXA_CONFIRMA:
+			# Estimativa grosseira (pior caso: ping + ARP + portas em cada
+			# endereco vazio, 50 em paralelo, mais a segunda passada de ARP).
+			tempo = self._fmt_duration(n * 0.052)
+			if not self._confirm(_("Varredura em Faixa"), _(
+				"A faixa tem {n} endereços e a varredura pode levar cerca de "
+				"{tempo}. Continuar?"
+			).format(n=n, tempo=tempo), padrao_nao=True):
+				self._back()
+				return
+		self._scan((ini, fim))
+
+	def _scan(self, faixa=None):
+		if faixa is None:
+			ui.message(_("Varrendo rede local com ping, aguarde alguns segundos."))
 		def worker():
-			found, arp = self._discover_devices()
+			found, arp = self._discover_devices(faixa)
 			if found is None:
 				return
 			if not found:
-				wx.CallAfter(self._say, _("Nenhum dispositivo encontrado."))
+				wx.CallAfter(self._back_say, _("Nenhum dispositivo encontrado."))
 				return
 			oui_cache = self._oui_cache_path()
 			itens = []

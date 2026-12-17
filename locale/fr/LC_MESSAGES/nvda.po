@@ -2946,3 +2946,35 @@ msgid ""
 msgstr ""
 "Cet adaptateur a une adresse IP statique, le renouvellement de l'IP a donc "
 "été ignoré. Utilisez « Revenir au DHCP »."
+
+msgid "Varredura em Faixa"
+msgstr "Analyse par Plage"
+
+msgid "Primeiro IP"
+msgstr "Première IP"
+
+msgid "Último IP"
+msgstr "Dernière IP"
+
+msgid "O primeiro IP deve ser menor ou igual ao último."
+msgstr "La première IP doit être inférieure ou égale à la dernière."
+
+msgid "A faixa tem {n} endereços; o máximo é {max}."
+msgstr "La plage contient {n} adresses ; le maximum est {max}."
+
+msgid "Faixa {ini} a {fim}, {n} endereços."
+msgstr "Plage {ini} à {fim}, {n} adresses."
+
+msgid ""
+"A faixa está fora da sua rede local ({rede}): só ping e portas são testados,"
+" sem ARP."
+msgstr ""
+"La plage est en dehors de votre réseau local ({rede}) : seuls le ping et les"
+" ports sont testés, sans ARP."
+
+msgid ""
+"A faixa tem {n} endereços e a varredura pode levar cerca de {tempo}. "
+"Continuar?"
+msgstr ""
+"La plage contient {n} adresses et l'analyse peut prendre environ {tempo}. "
+"Continuer ?"

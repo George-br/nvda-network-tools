@@ -200,6 +200,50 @@ shown.clear(); NT.su.run_rc = lambda cmd, t=30, admin=False: (0, "")
 p._flush_run([(["a"], "Etapa A")], "Titulo", "Texto da nota")
 check(shown[-1][1] == "OK: Etapa A\nAviso: Texto da nota", "nota vira a linha Aviso no fim do resultado")
 
+print("== plugin: Varredura em Faixa (validacao, preenchimento, confirmacao)")
+v = p._faixa_valida
+check(v({"ini": "10.0.0.1", "fim": "10.0.0.50"}) is None and v({"ini": "10.0.0.7", "fim": "10.0.0.7"}) is None, "faixa: valores bons (inclusive um endereco so)")
+check(v({"ini": "abc", "fim": "10.0.0.5"}) == ("IP inválido em Primeiro IP: abc", "ini"), "faixa: primeiro IP invalido -> campo ini")
+check(v({"ini": "10.0.0.1", "fim": "10.0.0"})[1] == "fim" and "Último IP" in v({"ini": "10.0.0.1", "fim": "10.0.0"})[0], "faixa: ultimo IP invalido -> campo fim")
+check(v({"ini": "10.0.0.9", "fim": "10.0.0.1"}) == ("O primeiro IP deve ser menor ou igual ao último.", "ini"), "faixa: primeiro maior que o ultimo")
+check(v({"ini": "10.0.0.0", "fim": "10.1.0.0"})[1] == "fim" and "65536" in v({"ini": "10.0.0.0", "fim": "10.1.0.0"})[0], "faixa: acima do maximo de 65536")
+check(v({"ini": "10.0.0.0", "fim": "10.0.255.255"}) is None, "faixa: exatamente 65536 enderecos ainda vale")
+net.local_ip = lambda: "192.168.1.50"
+net.local_ipv4_network = lambda ip: NT.ipaddress.IPv4Network("192.168.1.0/24")
+class FakeRange:
+    resposta = ("192.168.1.1", "192.168.1.50")
+    def __init__(s, parent, ini="", fim="", validate=None):
+        FakeRange.args = (ini, fim); s.ini, s.fim = FakeRange.resposta
+    def __enter__(s): return s
+    def __exit__(s, *a): return False
+    def ShowModal(s): return NT.wx.ID_OK
+NT.dlg.ScanRangeDialog = FakeRange
+varridas = []; p._scan = lambda faixa=None: varridas.append(faixa)
+voltas = []; p._back = lambda: voltas.append(1)
+perg = []; resposta = [False]
+p._confirm = lambda t, m, padrao_nao=False: perg.append((t, m, padrao_nao)) or resposta[0]
+p._scan_faixa()
+check(FakeRange.args == ("192.168.1.1", "192.168.1.254"), "faixa: campos vem preenchidos com o trecho da rede local")
+check(varridas == [(NT.ipaddress.IPv4Address("192.168.1.1"), NT.ipaddress.IPv4Address("192.168.1.50"))] and not perg, "faixa pequena: varre direto, sem confirmacao")
+varridas.clear(); FakeRange.resposta = ("10.0.0.1", "10.0.10.1")
+p._scan_faixa()
+check(len(perg) == 1 and perg[0][0] == "Varredura em Faixa" and "2561 endereços" in perg[0][1] and "2 min 13 s" in perg[0][1] and perg[0][2] is True, "faixa grande: confirma com o tempo estimado, botao padrao Nao")
+check(not varridas and voltas == [1], "faixa grande, recusou: nao varre e volta ao menu")
+resposta[0] = True; perg.clear(); voltas.clear()
+p._scan_faixa()
+check(len(varridas) == 1 and varridas[0][1] == NT.ipaddress.IPv4Address("10.0.10.1"), "faixa grande, confirmou: varre")
+NT.dlg.ScanRangeDialog = type("Cancela", (FakeRange,), {"ShowModal": lambda s: NT.wx.ID_CANCEL})
+varridas.clear(); voltas.clear(); p._scan_faixa()
+check(not varridas and voltas == [1], "faixa: cancelar o dialogo volta ao menu")
+p._dispatch_scan("scan_range")
+check(True, "dispatch aceita scan_range")
+real_scan = NT.GlobalPlugin._scan
+dita = []; p._back_say = lambda t: dita.append(t)
+p._discover_devices = lambda faixa=None: ([], {})
+NT.su.run_bg = lambda fn, *a, **k: fn()
+real_scan(p, (NT.ipaddress.IPv4Address("10.0.0.1"), NT.ipaddress.IPv4Address("10.0.0.5")))
+check(dita == ["Nenhum dispositivo encontrado."], "varredura sem achados volta ao menu falando a mensagem")
+
 print("== plugin: validadores dos dialogos (capturados)")
 def capture(nome, *, cls_kw="validate"):
     box = {}

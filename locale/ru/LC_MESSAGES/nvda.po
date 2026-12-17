@@ -2920,3 +2920,35 @@ msgid ""
 msgstr ""
 "У этого адаптера статический IP, поэтому обновление IP пропущено. "
 "Используйте «Вернуться к динамическому IP»."
+
+msgid "Varredura em Faixa"
+msgstr "Сканирование диапазона"
+
+msgid "Primeiro IP"
+msgstr "Первый IP"
+
+msgid "Último IP"
+msgstr "Последний IP"
+
+msgid "O primeiro IP deve ser menor ou igual ao último."
+msgstr "Первый IP должен быть меньше или равен последнему."
+
+msgid "A faixa tem {n} endereços; o máximo é {max}."
+msgstr "В диапазоне {n} адресов; максимум — {max}."
+
+msgid "Faixa {ini} a {fim}, {n} endereços."
+msgstr "Диапазон от {ini} до {fim}, адресов: {n}."
+
+msgid ""
+"A faixa está fora da sua rede local ({rede}): só ping e portas são testados,"
+" sem ARP."
+msgstr ""
+"Диапазон находится вне вашей локальной сети ({rede}): проверяются только "
+"ping и порты, без ARP."
+
+msgid ""
+"A faixa tem {n} endereços e a varredura pode levar cerca de {tempo}. "
+"Continuar?"
+msgstr ""
+"В диапазоне {n} адресов, сканирование может занять около {tempo}. "
+"Продолжить?"

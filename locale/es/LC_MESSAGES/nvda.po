@@ -2932,3 +2932,35 @@ msgid ""
 msgstr ""
 "Este adaptador tiene una IP estática, así que se omitió la renovación de la "
 "IP. Usa Volver a IP Dinámica."
+
+msgid "Varredura em Faixa"
+msgstr "Escaneo en Rango"
+
+msgid "Primeiro IP"
+msgstr "Primera IP"
+
+msgid "Último IP"
+msgstr "Última IP"
+
+msgid "O primeiro IP deve ser menor ou igual ao último."
+msgstr "La primera IP debe ser menor o igual que la última."
+
+msgid "A faixa tem {n} endereços; o máximo é {max}."
+msgstr "El rango tiene {n} direcciones; el máximo es {max}."
+
+msgid "Faixa {ini} a {fim}, {n} endereços."
+msgstr "Rango {ini} a {fim}, {n} direcciones."
+
+msgid ""
+"A faixa está fora da sua rede local ({rede}): só ping e portas são testados,"
+" sem ARP."
+msgstr ""
+"El rango está fuera de tu red local ({rede}): solo se prueban ping y "
+"puertos, sin ARP."
+
+msgid ""
+"A faixa tem {n} endereços e a varredura pode levar cerca de {tempo}. "
+"Continuar?"
+msgstr ""
+"El rango tiene {n} direcciones y el escaneo puede tardar unos {tempo}. "
+"¿Continuar?"

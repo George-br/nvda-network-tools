@@ -2942,3 +2942,35 @@ msgid ""
 msgstr ""
 "Dieser Adapter hat eine statische IP, daher wurde die IP-Erneuerung "
 "übersprungen. Verwenden Sie Zu dynamischer IP zurückkehren."
+
+msgid "Varredura em Faixa"
+msgstr "Bereichs-Scan"
+
+msgid "Primeiro IP"
+msgstr "Erste IP"
+
+msgid "Último IP"
+msgstr "Letzte IP"
+
+msgid "O primeiro IP deve ser menor ou igual ao último."
+msgstr "Die erste IP muss kleiner oder gleich der letzten sein."
+
+msgid "A faixa tem {n} endereços; o máximo é {max}."
+msgstr "Der Bereich hat {n} Adressen; das Maximum ist {max}."
+
+msgid "Faixa {ini} a {fim}, {n} endereços."
+msgstr "Bereich {ini} bis {fim}, {n} Adressen."
+
+msgid ""
+"A faixa está fora da sua rede local ({rede}): só ping e portas são testados,"
+" sem ARP."
+msgstr ""
+"Der Bereich liegt außerhalb Ihres lokalen Netzwerks ({rede}): Es werden nur "
+"Ping und Ports getestet, ohne ARP."
+
+msgid ""
+"A faixa tem {n} endereços e a varredura pode levar cerca de {tempo}. "
+"Continuar?"
+msgstr ""
+"Der Bereich hat {n} Adressen, und der Scan kann etwa {tempo} dauern. "
+"Fortfahren?"

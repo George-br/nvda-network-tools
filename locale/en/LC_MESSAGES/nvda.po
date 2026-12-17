@@ -2895,3 +2895,34 @@ msgid ""
 msgstr ""
 "This adapter has a static IP, so the IP renewal was skipped. Use Revert to "
 "Dynamic IP."
+
+msgid "Varredura em Faixa"
+msgstr "Range Scan"
+
+msgid "Primeiro IP"
+msgstr "First IP"
+
+msgid "Último IP"
+msgstr "Last IP"
+
+msgid "O primeiro IP deve ser menor ou igual ao último."
+msgstr "The first IP must be less than or equal to the last."
+
+msgid "A faixa tem {n} endereços; o máximo é {max}."
+msgstr "The range has {n} addresses; the maximum is {max}."
+
+msgid "Faixa {ini} a {fim}, {n} endereços."
+msgstr "Range {ini} to {fim}, {n} addresses."
+
+msgid ""
+"A faixa está fora da sua rede local ({rede}): só ping e portas são testados,"
+" sem ARP."
+msgstr ""
+"The range is outside your local network ({rede}): only ping and ports are "
+"tested, no ARP."
+
+msgid ""
+"A faixa tem {n} endereços e a varredura pode levar cerca de {tempo}. "
+"Continuar?"
+msgstr ""
+"The range has {n} addresses and the scan may take about {tempo}. Continue?"

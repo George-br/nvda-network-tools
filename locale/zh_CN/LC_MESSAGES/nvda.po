@@ -2769,3 +2769,31 @@ msgid ""
 "Este adaptador está com IP estático, então a renovação do IP foi ignorada. "
 "Use Voltar para IP Dinâmico."
 msgstr "此适配器使用静态 IP,因此已跳过 IP 续订。请使用“恢复动态 IP”。"
+
+msgid "Varredura em Faixa"
+msgstr "范围扫描"
+
+msgid "Primeiro IP"
+msgstr "第一个 IP"
+
+msgid "Último IP"
+msgstr "最后一个 IP"
+
+msgid "O primeiro IP deve ser menor ou igual ao último."
+msgstr "第一个 IP 必须小于或等于最后一个 IP。"
+
+msgid "A faixa tem {n} endereços; o máximo é {max}."
+msgstr "范围内有 {n} 个地址；最大为 {max}。"
+
+msgid "Faixa {ini} a {fim}, {n} endereços."
+msgstr "范围 {ini} 至 {fim}，{n} 个地址。"
+
+msgid ""
+"A faixa está fora da sua rede local ({rede}): só ping e portas são testados,"
+" sem ARP."
+msgstr "该范围在您的本地网络（{rede}）之外：只测试 ping 和端口，不使用 ARP。"
+
+msgid ""
+"A faixa tem {n} endereços e a varredura pode levar cerca de {tempo}. "
+"Continuar?"
+msgstr "该范围有 {n} 个地址，扫描可能需要约 {tempo}。要继续吗？"
