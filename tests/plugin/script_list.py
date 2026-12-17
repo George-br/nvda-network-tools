@@ -554,7 +554,7 @@ orig = object(); pi._return_menu = orig
 FakeInfo.modo = "esc"; pi._show_info("Status de IP e Gateway", txt_ip)
 check(FakeInfo.ultimo["title"] == "Status de IP e Gateway" and FakeInfo.ultimo["tabs"] is None and len(FakeInfo.ultimo["labels"]) == 9 and bk == [1] and pi._return_menu is orig, "Escape: volta a origem")
 ac = lambda i: [a for a, _l in pi._info_acoes_para(i)]
-check(ac(2) == ["ping", "copy_valor", "copy_line"] and ac(0) == ["copy_valor", "copy_line"] and ac(7) == ["testar", "copy_valor", "copy_line"], "acoes por tipo de linha")
+check(ac(2) == ["ping", "route", "port", "copy_valor", "copy_line"] and ac(0) == ["copy_valor", "copy_line"] and ac(7) == ["testar", "copy_valor", "copy_line"], "acoes por tipo de linha")
 copiados = []; NT.dlg.copiar_texto = lambda t: copiados.append(t) or True
 check(pi._info_on_acao(2, "copy_valor") is False and copiados[-1] == "192.168.1.20", "copiar valor")
 check(pi._info_on_acao(4, "copy_line") is False and copiados[-1] == "Gateway: 192.168.1.1", "copiar linha")
@@ -572,7 +572,7 @@ del pi._info_executa
 pi._return_menu = orig; FakeInfo.modo = "esc"
 pi._show_info_tabs("Status de IP e Gateway", [("Ethernet", "Endereço IPv4: 10.0.0.2\nGateway: 10.0.0.1"), ("Wi-Fi", "Endereço IPv4: 192.168.0.9")])
 check(FakeInfo.ultimo["tabs"] and [t[0] for t in FakeInfo.ultimo["tabs"]] == ["Ethernet", "Wi-Fi"] and FakeInfo.ultimo["idx"] == (0, 0), "abas: uma por interface")
-check([a for a, _l in pi._info_acoes_para((1, 0))] == ["ping", "copy_valor", "copy_line"] and pi._info_item((0, 1))["ip"] == "10.0.0.1", "abas: item (aba, indice)")
+check([a for a, _l in pi._info_acoes_para((1, 0))] == ["ping", "route", "port", "copy_valor", "copy_line"] and pi._info_item((0, 1))["ip"] == "10.0.0.1", "abas: item (aba, indice)")
 check(pi._info_on_acao((0, 0), "copy_all") is False and copiados[-1].startswith("Ethernet\n\n") and "Wi-Fi\n\n" in copiados[-1], "abas: copiar tudo junta as abas")
 # sem linhas aproveitaveis: dialogo de texto de antes
 sh2 = []; pi._show = lambda t, x: sh2.append((t, x)); pi._show_info("T", "")

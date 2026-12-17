@@ -264,12 +264,38 @@ del p._web_test; del p._ask_target_param
 if _pr_antes is None: del p._ping_run
 else: p._ping_run = _pr_antes
 
+print("== plugin: lista de informacao - encadear testes a partir de IP e URL")
+itens = p._info_linhas("IP de destino: 93.184.216.34\nEndereço testado: https://exemplo.com/a?b=1\nRedirecionamento: 301 para http://x.org/y\nTempo total: 240 ms\nMáscara: 255.255.255.0")
+check(itens[0]["ip"] == "93.184.216.34" and itens[0]["url"] is None, "info: linha com IP")
+check(itens[1]["url"] == "https://exemplo.com/a?b=1" and itens[1]["ip"] is None, "info: linha com URL (inclui caminho e consulta)")
+check(itens[2]["url"] == "http://x.org/y", "info: URL de um redirecionamento")
+check(itens[3]["ip"] is None and itens[3]["url"] is None and itens[4]["ip"] is None, "info: sem IP/URL nas outras linhas (mascara nao conta)")
+p._inf_abas = [itens]
+rotulos = lambda i: [a[0] for a in p._info_acoes_para(i)]
+check(rotulos(0) == ["ping", "route", "port", "copy_valor", "copy_line"], "info: IP oferece pingar, rota, porta e copiar")
+check(rotulos(1) == ["web_test", "copy_valor", "copy_line"], "info: URL oferece testar o endereco web")
+check(rotulos(3) == ["copy_valor", "copy_line"], "info: linha comum so copia")
+NT.config.conf["networkTools"]["hiddenMenus"] = ["tracert"]
+check("route" not in rotulos(0) and "port" in rotulos(0), "info: Rastreio de Rota oculto some das acoes")
+NT.config.conf["networkTools"]["hiddenMenus"] = ["ping"]
+check("web_test" not in rotulos(1), "info: Ping oculto tira o teste web das acoes")
+NT.config.conf["networkTools"]["hiddenMenus"] = []
+NT.config.conf["networkTools"]["tracertDefaultHops"] = 30; NT.config.conf["networkTools"]["pingDefaultCount"] = 4
+rodou = []
+p._tracert_run = lambda h, n, *a: rodou.append(("rota", h, n)); p._scan_porta = lambda ip: rodou.append(("porta", ip)); p._web_test = lambda u: rodou.append(("web", u))
+p._ping_run = lambda *a: rodou.append(("ping",) + a)
+p._info_executa(0, "route"); p._info_executa(0, "port"); p._info_executa(1, "web_test"); p._info_executa(0, "ping")
+check(rodou[0][:2] == ("rota", "93.184.216.34") and rodou[1] == ("porta", "93.184.216.34") and rodou[2] == ("web", "https://exemplo.com/a?b=1") and rodou[3][:2] == ("ping", "93.184.216.34"), "info: cada acao chama o teste certo com o endereco da linha")
+check(p._return_menu == p._show_info_list, "info: depois de uma acao o retorno e a propria lista")
+del p._tracert_run, p._scan_porta, p._web_test, p._ping_run
+
 print("== plugin: Ping Inteligente em modo web (URL)")
 check(p._eh_url_web("https://exemplo.com/x") and p._eh_url_web("  HTTP://a.b") and not p._eh_url_web("8.8.8.8") and not p._eh_url_web("exemplo.com") and not p._eh_url_web(None), "so http:// ou https:// aciona o modo web")
 def web(d, url="https://exemplo.com/"):
     shown.clear(); real_web = net.web_check; net.web_check = lambda u, timeout=10: d
+    p._show_info = lambda t, txt, tabs=None: shown.append((t, txt))
     try: p._web_test(url)
-    finally: net.web_check = real_web
+    finally: net.web_check = real_web; del p._show_info
     return shown[-1] if shown else None
 base = {"url": "https://exemplo.com/", "final_url": "https://www.exemplo.com/", "host": "www.exemplo.com", "ip": "93.184.216.34",
         "dns_ms": 12, "total_ms": 240, "error_kind": None, "status": 200,
@@ -278,9 +304,12 @@ base = {"url": "https://exemplo.com/", "final_url": "https://www.exemplo.com/", 
 t, txt = web(base)
 check(t == "Teste Web - www.exemplo.com", "web: titulo com o host final")
 check("Resultado: O site respondeu normalmente." in txt and "Código de resposta: 200 - Sucesso" in txt, "web: resultado e codigo com a classe")
-check("Redirecionamentos: 301 para https://www.exemplo.com/" in txt and "Endereço final: https://www.exemplo.com/" in txt, "web: mostra a cadeia de redirecionamento e o endereco final")
+check("Redirecionamento: 301 para https://www.exemplo.com/" in txt and "Endereço final: https://www.exemplo.com/" in txt, "web: mostra a cadeia de redirecionamento e o endereco final")
 check("IP de destino: 93.184.216.34" in txt and "Tempo do DNS: 12 ms" in txt and "Tempo total: 240 ms" in txt, "web: IP e tempos")
 check("Certificado válido até: 2027-01-10" in txt and "Certificado emitido por: CA Teste" in txt and "Aviso" not in txt, "web: certificado sem aviso com 24 dias")
+two = dict(base, chain=[{"url": "http://exemplo.com/", "status": 301, "ms": 5}, {"url": "https://exemplo.com/", "status": 302, "ms": 5}, {"url": "https://www.exemplo.com/", "status": 200, "ms": 5}])
+t, txt = web(two)
+check(txt.count("Redirecionamento: ") == 2 and "302 para https://www.exemplo.com/" in txt, "web: cada redirecionamento numa linha propria (para a lista)")
 t, txt = web(dict(base, cert=dict(base["cert"], days_left=5)))
 check("Aviso: O certificado vence em 5 dias." in txt, "web: avisa quando o certificado vence em ate 14 dias")
 t, txt = web(dict(base, status=404, chain=[{"url": "https://exemplo.com/", "status": 404, "ms": 50}], final_url="https://exemplo.com/"))

@@ -30,10 +30,10 @@ check(not agendado and msgs and "oculta" in msgs[-1], "atalho do Monitor oculto:
 conf["hiddenMenus"] = []
 pl.script_connectionStatus(None); check(len(agendado) == 1, "atalho funciona sem ocultar")
 # acoes em listas
-pl._inf_abas = [[{"ip": "1.1.1.1", "proto": "TCP", "val": "v", "line": "l", "porta": 80}]]
+pl._inf_abas = [[{"ip": "1.1.1.1", "url": None, "proto": "TCP", "val": "v", "line": "l", "porta": 80}]]
 pl._info_item = lambda item: pl._inf_abas[0][0]
 k = lambda acs: [a[0] for a in acs]
-check(k(pl._info_acoes_para(0)) == ["ping", "testar", "copy_valor", "copy_line"], "lista de info: acoes completas")
+check(k(pl._info_acoes_para(0)) == ["ping", "route", "port", "testar", "copy_valor", "copy_line"], "lista de info: acoes completas")
 conf["hiddenMenus"] = ["ping"]; check("ping" not in k(pl._info_acoes_para(0)) and "testar" in k(pl._info_acoes_para(0)), "ping oculto some da lista de info")
 conf["hiddenMenus"] = ["firewall"]; check("testar" not in k(pl._info_acoes_para(0)) and "ping" in k(pl._info_acoes_para(0)), "firewall oculto: sem testar porta")
 pl._tr_hops = [{"ip": "8.8.8.8"}]

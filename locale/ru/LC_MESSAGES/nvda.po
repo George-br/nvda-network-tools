@@ -3024,9 +3024,6 @@ msgstr "Страница не найдена"
 msgid "Redirecionamento"
 msgstr "Перенаправление"
 
-msgid "Redirecionamentos"
-msgstr "Перенаправления"
-
 msgid "Redirecionamentos demais (mais de {n}); o site pode estar em laço."
 msgstr "Слишком много перенаправлений (более {n}); возможно, сайт зациклен."
 
@@ -3050,3 +3047,12 @@ msgstr "Веб-проверка - {host}"
 
 msgid "{status} para {url}"
 msgstr "{status} на {url}"
+
+msgid "Traçar a rota até este endereço"
+msgstr "Проследить маршрут до этого адреса"
+
+msgid "Testar uma porta TCP neste endereço"
+msgstr "Проверить TCP-порт на этом адресе"
+
+msgid "Testar este endereço web"
+msgstr "Проверить этот веб-адрес"

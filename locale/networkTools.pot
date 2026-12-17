@@ -2451,9 +2451,6 @@ msgstr ""
 msgid "Redirecionamento"
 msgstr ""
 
-msgid "Redirecionamentos"
-msgstr ""
-
 msgid "Redirecionamentos demais (mais de {n}); o site pode estar em laço."
 msgstr ""
 
@@ -2476,4 +2473,13 @@ msgid "Teste Web - {host}"
 msgstr ""
 
 msgid "{status} para {url}"
+msgstr ""
+
+msgid "Traçar a rota até este endereço"
+msgstr ""
+
+msgid "Testar uma porta TCP neste endereço"
+msgstr ""
+
+msgid "Testar este endereço web"
 msgstr ""

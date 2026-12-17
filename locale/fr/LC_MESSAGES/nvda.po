@@ -3050,9 +3050,6 @@ msgstr "Page introuvable"
 msgid "Redirecionamento"
 msgstr "Redirection"
 
-msgid "Redirecionamentos"
-msgstr "Redirections"
-
 msgid "Redirecionamentos demais (mais de {n}); o site pode estar em laço."
 msgstr ""
 "Trop de redirections (plus de {n}) ; le site est peut-être dans une boucle."
@@ -3077,3 +3074,12 @@ msgstr "Test web - {host}"
 
 msgid "{status} para {url}"
 msgstr "{status} vers {url}"
+
+msgid "Traçar a rota até este endereço"
+msgstr "Tracer la route jusqu'à cette adresse"
+
+msgid "Testar uma porta TCP neste endereço"
+msgstr "Tester un port TCP sur cette adresse"
+
+msgid "Testar este endereço web"
+msgstr "Tester cette adresse web"

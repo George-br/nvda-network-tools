@@ -2998,9 +2998,6 @@ msgstr "Page not found"
 msgid "Redirecionamento"
 msgstr "Redirect"
 
-msgid "Redirecionamentos"
-msgstr "Redirects"
-
 msgid "Redirecionamentos demais (mais de {n}); o site pode estar em laço."
 msgstr "Too many redirects (more than {n}); the site may be in a loop."
 
@@ -3024,3 +3021,12 @@ msgstr "Web Test - {host}"
 
 msgid "{status} para {url}"
 msgstr "{status} to {url}"
+
+msgid "Traçar a rota até este endereço"
+msgstr "Trace the route to this address"
+
+msgid "Testar uma porta TCP neste endereço"
+msgstr "Test a TCP port on this address"
+
+msgid "Testar este endereço web"
+msgstr "Test this web address"

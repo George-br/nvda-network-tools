@@ -980,25 +980,31 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 
 	_RX_INFO_IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 	_RX_INFO_PORTA = re.compile(r"^(TCP|UDP)\d*\s+(\d{1,5})\b", re.IGNORECASE)
+	_RX_INFO_URL = re.compile(r"https?://[^\s;]+", re.IGNORECASE)
 
 	@classmethod
 	def _info_linhas(cls, txt):
 		"""Texto de uma tela de resultado (linhas "Rotulo: valor") -> itens
 		da lista: line (a linha), val (o valor), ip (primeiro IPv4 valido do
-		valor, para pingar), proto/porta (linhas de porta em escuta)."""
+		valor, para pingar), url (primeiro endereco http(s) do valor, para
+		testar o site), proto/porta (linhas de porta em escuta)."""
 		itens = []
 		for ln in (txt or "").splitlines():
 			ln = ln.strip()
 			if not ln:
 				continue
 			rot, sep, val = ln.partition(": ")
-			it = {"line": ln, "val": val.strip() if sep else "", "ip": None, "proto": None, "porta": None}
+			it = {"line": ln, "val": val.strip() if sep else "", "ip": None, "url": None,
+				"proto": None, "porta": None}
 			m = cls._RX_INFO_PORTA.match(ln)
 			if m:
 				it["proto"] = "UDP" if m.group(1).upper() == "UDP" else "TCP"
 				it["porta"] = m.group(2)
 				it["val"] = m.group(2)
 			elif sep:
+				mu = cls._RX_INFO_URL.search(it["val"])
+				if mu:
+					it["url"] = mu.group(0)
 				for cand in cls._RX_INFO_IPV4.findall(it["val"]):
 					try:
 						ip = ipaddress.ip_address(cand)
@@ -1078,6 +1084,15 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		if it["ip"] and not self._oculto("ping"):
 			# translators: acao sobre uma linha de informacao que traz um endereco IP - pinga esse endereco
 			acoes.append(("ping", _("Pingar este endereço")))
+		if it["ip"] and not self._oculto("tracert"):
+			# translators: acao sobre uma linha de informacao que traz um endereco IP - traceroute ate esse endereco
+			acoes.append(("route", _("Traçar a rota até este endereço")))
+		if it["ip"]:
+			# translators: acao sobre uma linha de informacao que traz um endereco IP - pergunta uma porta TCP e testa se ela responde nesse endereco
+			acoes.append(("port", _("Testar uma porta TCP neste endereço")))
+		if it["url"] and not self._oculto("ping"):
+			# translators: acao sobre uma linha de informacao que traz um endereco web (http/https) - testa esse site (codigo de resposta, redirecionamentos, certificado)
+			acoes.append(("web_test", _("Testar este endereço web")))
 		if it["proto"] and not self._oculto("firewall"):
 			# translators: acao sobre uma porta em escuta - testa a porta localmente
 			acoes.append(("testar", _("Testar esta porta localmente")))
@@ -1105,6 +1120,12 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		self._acao_na_lista = True
 		if acao == "ping" and it["ip"] and not self._oculto("ping"):
 			self._ping_run(it["ip"], config.conf["networkTools"]["pingDefaultCount"])
+		elif acao == "route" and it["ip"] and not self._oculto("tracert"):
+			self._tracert_run(it["ip"], config.conf["networkTools"]["tracertDefaultHops"])
+		elif acao == "port" and it["ip"]:
+			self._scan_porta(it["ip"])
+		elif acao == "web_test" and it["url"] and not self._oculto("ping"):
+			self._web_test(it["url"])
 		elif acao == "testar" and it["proto"] and not self._oculto("firewall"):
 			self._fw_local_test_run(it["porta"], it["proto"])
 		else:
@@ -2008,21 +2029,21 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 				classe = None
 			codigo = ("%s - %s" % (status, classe) if classe else str(status)) if status else None
 			cadeia = d.get("chain") or []
-			redir = "; ".join(
-				_("{status} para {url}").format(status=c["status"], url=cadeia[i + 1]["url"])
+			redirs = [
+				(_("Redirecionamento"), _("{status} para {url}").format(status=c["status"], url=cadeia[i + 1]["url"]))
 				for i, c in enumerate(cadeia[:-1])
-			) or None
+			]
 			cert = d.get("cert") or {}
 			dias = cert.get("days_left")
 			aviso = None
 			if dias is not None and 0 <= dias <= 14:
 				aviso = _("O certificado vence em {n} dias.").format(n=dias)
 			final = d.get("final_url")
-			wx.CallAfter(self._show, _("Teste Web - {host}").format(host=host), su.fmt(
+			wx.CallAfter(self._show_info, _("Teste Web - {host}").format(host=host), su.fmt(
 				(_("Endereço testado"), url),
 				(_("Resultado"), resultado),
 				(_("Código de resposta"), codigo),
-				(_("Redirecionamentos"), redir),
+				*redirs,
 				(_("Endereço final"), final if final != url and not d.get("error_kind") else None),
 				(_("IP de destino"), d.get("ip")),
 				(_("Tempo do DNS"), _("{v} ms").format(v=d["dns_ms"]) if d.get("dns_ms") is not None else None),

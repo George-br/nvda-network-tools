@@ -2868,9 +2868,6 @@ msgstr "找不到页面"
 msgid "Redirecionamento"
 msgstr "重定向"
 
-msgid "Redirecionamentos"
-msgstr "重定向过程"
-
 msgid "Redirecionamentos demais (mais de {n}); o site pode estar em laço."
 msgstr "重定向次数过多（超过 {n} 次）；网站可能陷入循环。"
 
@@ -2894,3 +2891,12 @@ msgstr "网页测试 - {host}"
 
 msgid "{status} para {url}"
 msgstr "{status} 重定向到 {url}"
+
+msgid "Traçar a rota até este endereço"
+msgstr "追踪到此地址的路由"
+
+msgid "Testar uma porta TCP neste endereço"
+msgstr "在此地址上测试 TCP 端口"
+
+msgid "Testar este endereço web"
+msgstr "测试此网址"

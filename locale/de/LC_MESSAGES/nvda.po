@@ -3049,9 +3049,6 @@ msgstr "Seite nicht gefunden"
 msgid "Redirecionamento"
 msgstr "Weiterleitung"
 
-msgid "Redirecionamentos"
-msgstr "Weiterleitungen"
-
 msgid "Redirecionamentos demais (mais de {n}); o site pode estar em laço."
 msgstr ""
 "Zu viele Weiterleitungen (mehr als {n}); die Website steckt möglicherweise "
@@ -3077,3 +3074,12 @@ msgstr "Webtest - {host}"
 
 msgid "{status} para {url}"
 msgstr "{status} nach {url}"
+
+msgid "Traçar a rota até este endereço"
+msgstr "Route zu dieser Adresse verfolgen"
+
+msgid "Testar uma porta TCP neste endereço"
+msgstr "Einen TCP-Port auf dieser Adresse testen"
+
+msgid "Testar este endereço web"
+msgstr "Diese Webadresse testen"

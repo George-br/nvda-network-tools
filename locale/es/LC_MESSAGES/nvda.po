@@ -3037,9 +3037,6 @@ msgstr "Página no encontrada"
 msgid "Redirecionamento"
 msgstr "Redirección"
 
-msgid "Redirecionamentos"
-msgstr "Redirecciones"
-
 msgid "Redirecionamentos demais (mais de {n}); o site pode estar em laço."
 msgstr ""
 "Demasiadas redirecciones (más de {n}); el sitio puede estar en un bucle."
@@ -3064,3 +3061,12 @@ msgstr "Prueba web - {host}"
 
 msgid "{status} para {url}"
 msgstr "{status} hacia {url}"
+
+msgid "Traçar a rota até este endereço"
+msgstr "Trazar la ruta hasta esta dirección"
+
+msgid "Testar uma porta TCP neste endereço"
+msgstr "Probar un puerto TCP en esta dirección"
+
+msgid "Testar este endereço web"
+msgstr "Probar esta dirección web"
