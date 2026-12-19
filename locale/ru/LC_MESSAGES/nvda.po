@@ -1433,9 +1433,6 @@ msgstr "Сетевое соединение потеряно ({dur} назад).
 msgid "Conexão restabelecida após {dur} sem conexão."
 msgstr "Соединение восстановлено после {dur} без связи."
 
-msgid "DNS registrado novamente"
-msgstr "DNS зарегистрирован повторно"
-
 msgid ""
 "Deseja definir {ip_melhor} ({provedor}) como seu novo servidor DNS "
 "primário{sec_txt}?"
@@ -3134,3 +3131,23 @@ msgstr "не удалось прочитать программу правила
 
 msgid "Restrições"
 msgstr "Ограничения"
+
+msgid "Registro do DNS solicitado"
+msgstr "Регистрация DNS запрошена"
+
+msgid "IP Estático solicitado"
+msgstr "Статический IP запрошен"
+
+msgid ""
+"O comando foi aceito, mas o adaptador mostra o IP {atual}, e não {ip}. "
+"Confira em Status de IP e Gateway."
+msgstr ""
+"Команда принята, но адаптер показывает IP {atual}, а не {ip}. Проверьте в "
+"разделе «Состояние IP и шлюза»."
+
+msgid ""
+"O comando foi aceito, mas não foi possível confirmar o IP do adaptador. "
+"Confira em Status de IP e Gateway."
+msgstr ""
+"Команда принята, но IP адаптера подтвердить не удалось. Проверьте в разделе "
+"«Состояние IP и шлюза»."

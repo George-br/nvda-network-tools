@@ -104,7 +104,13 @@ class FakeDlg:
 NT.dlg.StaticIPDialog = FakeDlg
 shown.clear(); p._static_ip()
 check(cap["cmd"][:5] == ["netsh", "interface", "ip", "set", "address"] and cap["admin"] is True, "static: chama netsh set address via run_rc_async, marcado admin")
-cap["cb"](0, "Aceptar."); check(shown[-1][0] == "IP Estático OK", "static: rc 0 = sucesso mesmo com texto traduzido")
+NT.su.run_bg = lambda f: f(); NT.time.sleep = lambda s: None
+net.get_ip_config = lambda i=None: {"iface": "Wi-Fi", "dhcp": False, "ipv4": "192.168.1.10", "mask": "255.255.255.0", "gateway": "192.168.1.1"}
+cap["cb"](0, "Aceptar."); check(shown[-1][0] == "IP Estático OK", "static: rc 0 + IP lido de volta = sucesso mesmo com texto traduzido")
+net.get_ip_config = lambda i=None: {"iface": "Wi-Fi", "dhcp": True, "ipv4": "1.1.1.1", "mask": "255.255.255.0", "gateway": "1.1.1.254"}
+cap["cb"](0, "Ok."); check(shown[-1][0] == "IP Estático solicitado" and "1.1.1.1" in shown[-1][1], "static: comando aceito mas IP diferente = aviso, nao OK")
+net.get_ip_config = lambda i=None: None
+cap["cb"](0, "Ok."); check(shown[-1][0] == "IP Estático solicitado" and "não foi possível confirmar" in shown[-1][1], "static: sem leitura = nao afirma OK")
 cap["cb"](1, "Falha qualquer"); check(shown[-1][0] == "say" and "Erro" in shown[-1][1], "static: rc 1 = erro")
 v = cap["kw"]["validate"]
 check(v({"ip": "192.168.1.10", "mask": "255.255.255.0", "gateway": "192.168.1.1"}) is None, "validador: valores bons")

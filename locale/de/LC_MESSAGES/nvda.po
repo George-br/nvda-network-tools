@@ -1433,9 +1433,6 @@ msgstr "Netzwerkverbindung verloren (seit {dur})."
 msgid "Conexão restabelecida após {dur} sem conexão."
 msgstr "Verbindung nach {dur} ohne Verbindung wiederhergestellt."
 
-msgid "DNS registrado novamente"
-msgstr "DNS erneut registriert"
-
 msgid ""
 "Deseja definir {ip_melhor} ({provedor}) como seu novo servidor DNS "
 "primário{sec_txt}?"
@@ -3161,3 +3158,23 @@ msgstr "das Programm der Regel konnte nicht gelesen werden"
 
 msgid "Restrições"
 msgstr "Einschränkungen"
+
+msgid "Registro do DNS solicitado"
+msgstr "DNS-Registrierung angefordert"
+
+msgid "IP Estático solicitado"
+msgstr "Statische IP angefordert"
+
+msgid ""
+"O comando foi aceito, mas o adaptador mostra o IP {atual}, e não {ip}. "
+"Confira em Status de IP e Gateway."
+msgstr ""
+"Der Befehl wurde angenommen, aber der Adapter zeigt die IP {atual} und nicht"
+" {ip}. Prüfen Sie unter IP- und Gateway-Status."
+
+msgid ""
+"O comando foi aceito, mas não foi possível confirmar o IP do adaptador. "
+"Confira em Status de IP e Gateway."
+msgstr ""
+"Der Befehl wurde angenommen, aber die IP des Adapters konnte nicht bestätigt"
+" werden. Prüfen Sie unter IP- und Gateway-Status."

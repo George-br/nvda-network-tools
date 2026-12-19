@@ -1423,9 +1423,6 @@ msgstr "Network connection lost ({dur} ago)."
 msgid "Conexão restabelecida após {dur} sem conexão."
 msgstr "Connection restored after {dur} without connection."
 
-msgid "DNS registrado novamente"
-msgstr "DNS re-registered"
-
 msgid ""
 "Deseja definir {ip_melhor} ({provedor}) como seu novo servidor DNS "
 "primário{sec_txt}?"
@@ -3108,3 +3105,23 @@ msgstr "the rule's program could not be read"
 
 msgid "Restrições"
 msgstr "Restrictions"
+
+msgid "Registro do DNS solicitado"
+msgstr "DNS registration requested"
+
+msgid "IP Estático solicitado"
+msgstr "Static IP requested"
+
+msgid ""
+"O comando foi aceito, mas o adaptador mostra o IP {atual}, e não {ip}. "
+"Confira em Status de IP e Gateway."
+msgstr ""
+"The command was accepted, but the adapter shows IP {atual}, not {ip}. Check "
+"in IP and Gateway Status."
+
+msgid ""
+"O comando foi aceito, mas não foi possível confirmar o IP do adaptador. "
+"Confira em Status de IP e Gateway."
+msgstr ""
+"The command was accepted, but the adapter's IP could not be confirmed. Check"
+" in IP and Gateway Status."

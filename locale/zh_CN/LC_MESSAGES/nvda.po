@@ -1401,9 +1401,6 @@ msgstr "网络连接已断开(已 {dur})。"
 msgid "Conexão restabelecida após {dur} sem conexão."
 msgstr "在断网 {dur} 后连接已恢复。"
 
-msgid "DNS registrado novamente"
-msgstr "DNS 已重新注册"
-
 msgid ""
 "Deseja definir {ip_melhor} ({provedor}) como seu novo servidor DNS "
 "primário{sec_txt}?"
@@ -2978,3 +2975,19 @@ msgstr "无法读取规则的程序"
 
 msgid "Restrições"
 msgstr "限制"
+
+msgid "Registro do DNS solicitado"
+msgstr "已请求注册 DNS"
+
+msgid "IP Estático solicitado"
+msgstr "已请求静态 IP"
+
+msgid ""
+"O comando foi aceito, mas o adaptador mostra o IP {atual}, e não {ip}. "
+"Confira em Status de IP e Gateway."
+msgstr "命令已被接受，但适配器显示的 IP 是 {atual}，而不是 {ip}。请在“IP 和网关状态”中核对。"
+
+msgid ""
+"O comando foi aceito, mas não foi possível confirmar o IP do adaptador. "
+"Confira em Status de IP e Gateway."
+msgstr "命令已被接受，但无法确认适配器的 IP。请在“IP 和网关状态”中核对。"

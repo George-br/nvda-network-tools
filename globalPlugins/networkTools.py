@@ -3657,17 +3657,42 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 	def _static_ip_aplica(self, iface, ip, mask, gw, ip_antes):
 		ui.message(_("Aplicando {ip}, aguarde.").format(ip=ip))
 		def cb(rc, out):
-			# Sucesso pelo CODIGO DE SAIDA do netsh, nao pelo texto (que vem
-			# traduzido: "Ok." / "Aceptar." / "Ok." ...).
+			# O codigo de saida do netsh diz que o COMANDO foi aceito (o texto
+			# vem traduzido, entao nao serve), nao que o adaptador ficou com
+			# o IP: por isso o resultado e conferido lendo a configuracao de
+			# volta antes de afirmar "IP Estatico OK".
 			if rc == 0:
-				wx.CallAfter(self._show, _("IP Estático OK"), su.fmt(
-					(_("Interface"), iface), (_("IP"), ip), (_("Máscara"), mask), (_("Gateway"), gw),
-					(_("IP anterior"), ip_antes if ip_antes != ip else None)
-				))
+				su.run_bg(lambda: self._static_ip_confere(iface, ip, mask, gw, ip_antes))
 			else:
 				wx.CallAfter(self._say, _("Erro: {detail}").format(detail=out.strip()[:150]))
 		su.run_rc_async(["netsh","interface","ip","set","address",
 			f"name={iface}","source=static",f"addr={ip}",f"mask={mask}",f"gateway={gw}"], cb, 15, admin=True)
+
+	def _static_ip_confere(self, iface, ip, mask, gw, ip_antes):
+		"""Roda em segundo plano: espera ate uns segundos o Windows mostrar o
+		IP novo no adaptador e so entao mostra o resultado."""
+		atual = None
+		confirmado = False
+		for tentativa in range(5):
+			cfg = net.get_ip_config(iface)
+			if cfg and cfg.get("iface") == iface:
+				atual = cfg.get("ipv4")
+				if atual == ip:
+					confirmado = True
+					break
+			if tentativa < 4:
+				time.sleep(1.0)
+		linhas = [(_("Interface"), iface), (_("IP"), ip), (_("Máscara"), mask), (_("Gateway"), gw),
+			(_("IP anterior"), ip_antes if ip_antes != ip else None)]
+		if confirmado:
+			wx.CallAfter(self._show, _("IP Estático OK"), su.fmt(*linhas))
+			return
+		if atual:
+			aviso = _("O comando foi aceito, mas o adaptador mostra o IP {atual}, e não {ip}. Confira em Status de IP e Gateway.").format(atual=atual, ip=ip)
+		else:
+			aviso = _("O comando foi aceito, mas não foi possível confirmar o IP do adaptador. Confira em Status de IP e Gateway.")
+		linhas.append((_("Aviso"), aviso))
+		wx.CallAfter(self._show, _("IP Estático solicitado"), su.fmt(*linhas))
 
 	def _dhcp(self):
 		iface = self._resolve_iface() or net.active_iface()
@@ -3737,7 +3762,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 
 	def _flush_register(self):
 		self._flush_run(
-			[(["ipconfig", "/registerdns"], _("DNS registrado novamente"))],
+			[(["ipconfig", "/registerdns"], _("Registro do DNS solicitado"))],
 			_("Registrar DNS Novamente"),
 		)
 
