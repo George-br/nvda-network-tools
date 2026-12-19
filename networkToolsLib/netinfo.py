@@ -2216,6 +2216,48 @@ def explain_http_failure(detail):
 	return ""
 
 
+def tracert_hop(line):
+	"""Interpreta UMA linha de salto do tracert. Devolve {"n", "ip" (ou None
+	se os 3 pacotes ficaram sem resposta), "ms" (media em ms, inteiro; None
+	sem resposta), "menos_de_1" (True se todas as respostas foram "<1 ms")}
+	ou None se a linha nao e um salto. "<1 ms" conta como 0 na media."""
+	m = rx.RX_TRACERT.match(line)
+	if not m:
+		return None
+	n, tempos, ip = m.group(1), m.group(2), m.group(3)
+	amostras = [(sinal == "<", int(v)) for sinal, v in rx.RX_TRACERT_MS.findall(tempos)]
+	if not amostras:
+		# Timeout total: o "ip" capturado e so a primeira palavra da mensagem
+		# localizada de timeout, NAO um endereco.
+		return {"n": n, "ip": None, "ms": None, "menos_de_1": False}
+	valores = [0 if menor else v for menor, v in amostras]
+	return {"n": n, "ip": ip, "ms": round(sum(valores) / len(valores)),
+		"menos_de_1": all(menor for menor, _v in amostras)}
+
+
+def tracert_target_ip(linha):
+	"""IP do destino a partir do cabecalho do tracert, ou None."""
+	m = rx.RX_TRACERT_TARGET.search(linha or "")
+	return m.group(1).lower() if m else None
+
+
+def tracert_reached(hops, target_ip):
+	"""True se o ultimo salto E o destino (mesmo IP), False se nao e, None se
+	nao sei o IP do destino. Antes o destino era dado como alcancado sempre
+	que o tracert terminava antes do limite com um IP no ultimo salto - mas
+	ele tambem termina com "Destination net unreachable" de um roteador
+	do caminho, e a pessoa ouvia "Destino alcancado"."""
+	if not target_ip:
+		return None
+	if not hops or not hops[-1].get("ip"):
+		return False
+	ultimo = hops[-1]["ip"].split("%")[0].lower()
+	try:
+		return ipaddress.ip_address(ultimo) == ipaddress.ip_address(target_ip.split("%")[0])
+	except ValueError:
+		return ultimo == target_ip.lower()
+
+
 def _cf_connect(url, timeout):
 	"""Abre a conexao (DNS + TCP + TLS) com o servidor da URL e devolve
 	(conexao, caminho). Separado do pedido de proposito: o teste de

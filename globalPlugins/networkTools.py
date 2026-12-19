@@ -2599,7 +2599,12 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			# soar. Lendo linha a linha, cada bipe soa no momento em que
 			# aquele salto realmente responde, com o mesmo espacamento
 			# real da rede.
-			hops = []  # cada item: {"n", "ip" (ou None se sem resposta), "ms" (ou None)}
+			hops = []  # cada item: {"n", "ip" (ou None se sem resposta), "ms" (ou None), "menos_de_1"}
+			# IP do destino (do cabecalho do tracert; se o alvo ja e um IP, ele mesmo).
+			try:
+				alvo_ip = str(ipaddress.ip_address(host.strip("[]").split("%")[0]))
+			except ValueError:
+				alvo_ip = None
 			sobras = []  # linhas que nao eram salto (mensagem de erro do proprio tracert)
 			try:
 				proc = subprocess.Popen(
@@ -2616,26 +2621,13 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 					line = su.decode_console_bytes(raw_line)
 					if line is None:
 						continue
-					m = rx.RX_TRACERT.match(line)
-					if not m and line.strip() and len(sobras) < 3:
-						sobras.append(line.strip())
-					if m:
-						n, times_str, ip = m.group(1), m.group(2), m.group(3)
-						ms_list = [int(x) for x in rx.RX_TRACERT_MS.findall(times_str)]
-						if ms_list:
-							# Salto respondeu: guarda o IP real e a media.
-							avg_ms = round(sum(ms_list) / len(ms_list))
-							hops.append({"n": n, "ip": ip, "ms": avg_ms})
-						else:
-							# Timeout total (3 asteriscos): o "ip" capturado
-							# pela regex aqui NAO e um endereco de verdade -
-							# e so a primeira palavra da mensagem localizada
-							# de timeout do Windows (ex.: "Tiempo de espera
-							# agotado...", "Request timed out."). Um roteador
-							# que nao responde a ICMP e normal e NAO e erro;
-							# por isso registramos so como "sem resposta",
-							# sem inventar um endereco.
-							hops.append({"n": n, "ip": None, "ms": None})
+					hop = net.tracert_hop(line)
+					if hop is None:
+						alvo_ip = alvo_ip or net.tracert_target_ip(line)
+						if line.strip() and len(sobras) < 3:
+							sobras.append(line.strip())
+					else:
+						hops.append(hop)
 						if config.conf["networkTools"]["soundTracertBeep"]:
 							wx.CallAfter(tones.beep, 880, 60)
 				# O tempo limite do processo precisa crescer com o limite de
@@ -2660,25 +2652,23 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			lines = []
 			for h in hops:
 				if h["ip"] is not None:
-					lines.append(_("Salto {n}: {ip} - {ms} ms").format(n=h["n"], ip=h["ip"], ms=h["ms"]))
+					lines.append(_("Salto {n}: {ip} - {ms} ms").format(
+						n=h["n"], ip=h["ip"], ms="<1" if h.get("menos_de_1") else h["ms"]))
 				else:
 					# translators: salto do traceroute sem resposta (roteador que nao responde a ICMP, o que e normal)
 					lines.append(_("Salto {n}: sem resposta (roteador não responde a ICMP)").format(n=h["n"]))
-			# Verifica se o destino foi realmente alcancado. NAO comparamos
-			# com um IP resolvido separadamente por nos (socket.gethostbyname):
-			# dominios grandes (CDN/anycast, ex. google.com) podem devolver
-			# um IP diferente a cada resolucao, entao essa comparacao falha
-			# mesmo quando o tracert chegou no destino de verdade. O sinal
-			# confiavel e outro: o tracert so encerra ANTES do limite de
-			# saltos quando ele mesmo (com a sua propria resolucao) detecta
-			# que chegou no destino, ou recebe um erro de rede inalcancavel.
-			# Um timeout isolado no meio do caminho e normal (o salto
-			# seguinte respondendo prova que o roteador anterior so nao
-			# responde a ICMP, mas encaminha o trafego normalmente). So vale
-			# destacar como possivel problema quando o destino NUNCA aparece
-			# E os ultimos saltos, em sequencia, ficaram todos sem resposta.
+			# Verifica se o destino foi realmente alcancado: o IP do ULTIMO salto
+			# tem de ser o IP do destino, que o proprio tracert mostra no
+			# cabecalho entre colchetes (nao um IP que resolvemos a parte -
+			# CDN/anycast devolvem um IP diferente a cada resolucao). Terminar
+			# antes do limite de saltos NAO prova nada: o tracert tambem para
+			# quando um roteador responde "Destination net unreachable", e
+			# quando o processo e interrompido. Um timeout isolado no meio do
+			# caminho e normal; so vale destacar como possivel problema quando
+			# o destino NUNCA aparece E os ultimos saltos ficaram todos sem
+			# resposta.
 			last_hop = hops[-1]
-			reached_hop = last_hop["n"] if (len(hops) < MAX_HOPS and last_hop["ip"] is not None) else None
+			reached_hop = last_hop["n"] if net.tracert_reached(hops, alvo_ip) else None
 			trailing_timeouts = 0
 			for h in reversed(hops):
 				if h["ip"] is None:

@@ -489,5 +489,51 @@ class SpeedtestTimingTests(unittest.TestCase):
 		self.assertEqual(r["packet_loss_pct"], 0)
 
 
+class TracertTests(unittest.TestCase):
+	"""Parte 2: tracert em russo/chines, "<1 ms" e "destino alcancado"."""
+
+	def test_latin_cyrillic_and_chinese_units(self):
+		h = net.tracert_hop("  1     1 ms     2 ms     3 ms  192.168.1.1")
+		self.assertEqual((h["n"], h["ip"], h["ms"]), ("1", "192.168.1.1", 2))
+		h = net.tracert_hop("  2     5 мс     7 мс     9 мс  10.0.0.1")
+		self.assertEqual((h["ip"], h["ms"]), ("10.0.0.1", 7))
+		h = net.tracert_hop("  3    <1 毫秒   <1 毫秒   <1 毫秒 172.16.0.1")
+		self.assertEqual((h["ip"], h["ms"], h["menos_de_1"]), ("172.16.0.1", 0, True))
+
+	def test_less_than_one_keeps_marker(self):
+		h = net.tracert_hop("  1    <1 ms    <1 ms     1 ms  192.168.0.1")
+		self.assertEqual(h["ms"], 0)
+		self.assertFalse(h["menos_de_1"])
+		h = net.tracert_hop("  1    <1 ms    <1 ms    <1 ms  192.168.0.1")
+		self.assertTrue(h["menos_de_1"])
+
+	def test_timeout_hop_has_no_ip(self):
+		h = net.tracert_hop("  4     *        *        *     Request timed out.")
+		self.assertEqual((h["ip"], h["ms"]), (None, None))
+		h = net.tracert_hop("  4     *        *        *     Tiempo de espera agotado para esta solicitud.")
+		self.assertIsNone(h["ip"])
+
+	def test_non_hop_lines(self):
+		self.assertIsNone(net.tracert_hop("Tracing route to example.com [93.184.216.34]"))
+		self.assertIsNone(net.tracert_hop("  4  192.168.1.1  reports: Destination net unreachable."))
+		self.assertIsNone(net.tracert_hop(""))
+
+	def test_target_from_header_any_language(self):
+		self.assertEqual(net.tracert_target_ip("Tracing route to example.com [93.184.216.34]"), "93.184.216.34")
+		self.assertEqual(net.tracert_target_ip("Traza a la dirección example.com [2606:2800:220:1::1]"), "2606:2800:220:1::1")
+		self.assertEqual(net.tracert_target_ip("Трассировка маршрута к example.com [93.184.216.34]"), "93.184.216.34")
+		self.assertIsNone(net.tracert_target_ip("over a maximum of 30 hops:"))
+
+	def test_reached_only_when_last_hop_is_target(self):
+		ok = [{"ip": "10.0.0.1"}, {"ip": "93.184.216.34"}]
+		self.assertTrue(net.tracert_reached(ok, "93.184.216.34"))
+		# Terminou cedo por "Destination net unreachable" de um roteador:
+		self.assertFalse(net.tracert_reached([{"ip": "10.0.0.1"}, {"ip": "192.168.1.1"}], "93.184.216.34"))
+		self.assertFalse(net.tracert_reached([{"ip": "10.0.0.1"}, {"ip": None}], "93.184.216.34"))
+		self.assertIsNone(net.tracert_reached(ok, None))
+		# Mesmo IPv6 escrito de outro jeito:
+		self.assertTrue(net.tracert_reached([{"ip": "2606:2800:220:1:0:0:0:1"}], "2606:2800:220:1::1"))
+
+
 if __name__ == "__main__":
 	unittest.main()

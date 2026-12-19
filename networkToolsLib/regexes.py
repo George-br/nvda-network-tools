@@ -83,8 +83,15 @@ RX_PING_DEST_IP = re.compile(r"\[(\d{1,3}(?:\.\d{1,3}){3})\]")
 # IPv6 dependendo do que o usuario escolher (ou do que o Windows resolver
 # sozinho, se deixado em automatico), nao precisar de duas expressoes
 # separadas.
-RX_TRACERT = re.compile(r"^\s*(\d+)\s+((?:(?:<?\d+\s*ms|\*)\s+){1,3})\s*(\S+)")
-RX_TRACERT_MS = re.compile(r"<?(\d+)\s*ms")
+# A unidade do tempo muda com o idioma do Windows: "ms" (latino), "мс" (russo,
+# letras cirilicas) e "毫秒" (chines). Antes so o "ms" latino era aceito, e o
+# traceroute em russo ou chines mostrava todos os saltos "sem resposta".
+_TR_UNIDADE = r"(?:[mм][sс]|毫秒)"
+RX_TRACERT = re.compile(r"^\s*(\d+)\s+((?:(?:<?\d+\s*" + _TR_UNIDADE + r"|\*)\s+){1,3})\s*(\S+)", re.I)
+RX_TRACERT_MS = re.compile(r"(<?)(\d+)\s*" + _TR_UNIDADE, re.I)
+# Destino do traceroute: o cabecalho traz o IP entre colchetes, em qualquer
+# idioma ("Tracing route to host [1.2.3.4] ...", "Traza a host [1.2.3.4]...").
+RX_TRACERT_TARGET = re.compile(r"\[([0-9A-Fa-f:.]+)(?:%\d+)?\]")
 
 # --- wi-fi (netsh wlan show interfaces / show profile) ---
 RX_SSID = re.compile(r"^\s*SSID\s*:\s*(.+)$", re.I | re.M)
