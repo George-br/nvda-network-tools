@@ -2216,199 +2216,223 @@ def explain_http_failure(detail):
 	return ""
 
 
+def _cf_connect(url, timeout):
+	"""Abre a conexao (DNS + TCP + TLS) com o servidor da URL e devolve
+	(conexao, caminho). Separado do pedido de proposito: o teste de
+	velocidade precisa que o tempo de montar a conexao NAO entre na medida
+	de transferencia nem na de latencia."""
+	partes = urlsplit(url)
+	caminho = partes.path + ("?" + partes.query if partes.query else "")
+	if partes.scheme == "http":
+		conn = http.client.HTTPConnection(partes.hostname, partes.port or 80, timeout=timeout)
+	else:
+		conn = http.client.HTTPSConnection(partes.hostname, partes.port or 443, timeout=timeout,
+			context=ssl.create_default_context())
+	conn.connect()
+	return conn, caminho
+
+
+_CF_HEADERS = {"User-Agent": _CF_USER_AGENT, "Referer": _CF_REFERER}
+
+
+def _inicio_do_grupo(estado, lock, barreira, timeout):
+	"""Espera todas as conexoes ficarem prontas (cabecalhos recebidos, ou
+	corpo pronto para enviar) e marca UM instante de inicio comum. Se alguma
+	conexao falhou antes, a barreira e quebrada: as outras seguem e o inicio
+	e o instante em que cada uma ficou pronta (a primeira a chegar marca)."""
+	if barreira is not None:
+		try:
+			barreira.wait(timeout)
+		except threading.BrokenBarrierError:
+			pass
+	with lock:
+		if estado["inicio"] is None:
+			estado["inicio"] = time.perf_counter()
+
+
 def _speedtest_download_mbps(num_bytes=25_000_000, timeout=20, connections=1, cancel=None, progress=None):
-	"""Baixa um bloco de tamanho conhecido e cronometra apenas o tempo de
-	transferencia (sem contar o tempo de montagem da requisicao).
+	"""Baixa um bloco de tamanho conhecido e cronometra apenas a
+	transferencia: primeiro abre a conexao (DNS, TCP, TLS) e recebe os
+	cabecalhos da resposta; so entao o cronometro comeca e conta os bytes
+	do corpo. (Antes o cronometro comecava antes de abrir a conexao, entao
+	a latencia e o handshake entravam no tempo e a velocidade saia menor,
+	principalmente em blocos pequenos e links rapidos.)
 
 	connections>1: em vez de UMA conexao baixando o bloco inteiro, abre
 	VARIAS conexoes TCP em PARALELO, cada uma baixando "num_bytes"
 	INTEIRO (nao dividido entre elas - dividir um bloco pequeno demais
 	entre varias conexoes terminava rapido demais pra sair do slow
-	start mesmo rodando em paralelo, confirmado ao vivo numa conexao de
-	1 Gbps) - importante em links rapidos: uma unica conexao TCP muitas
-	vezes nao consegue saturar o link sozinha, porque o proprio TCP
-	aumenta a janela de congestionamento aos poucos (slow start) - o
-	link "e rapido o bastante" mas o protocolo ainda esta "acelerando"
-	quando o bloco de teste ja acabou de chegar, subestimando a
-	velocidade real. Multiplas conexoes em paralelo, cada uma com tempo
-	suficiente pra sair do slow start, e a mesma tecnica que ferramentas
-	profissionais de teste de velocidade usam pra medir link rapido com
-	precisao.
+	start, confirmado ao vivo numa conexao de 1 Gbps). Uma unica
+	conexao TCP muitas vezes nao satura o link sozinha (slow start); varias
+	em paralelo, cada uma com tempo para sair dele, e o que as ferramentas
+	profissionais fazem. No modo paralelo todas as conexoes ficam prontas
+	primeiro e o cronometro do grupo comeca junto para todas (ver
+	_inicio_do_grupo); mede o throughput AGREGADO: soma dos bytes dividida
+	pelo tempo do inicio comum ate o fim da ultima.
 
 	Devolve (mbps, erro): erro e None em caso de sucesso, ou uma string
-	com o motivo real da falha (nome da excecao + mensagem) - sem isso,
-	uma falha em blocos grandes ("Grande" = 100 MB) so aparecia como
-	"falhou" sem nenhuma pista do porque."""
-	if connections <= 1:
-		try:
-			req = urllib.request.Request(
-				_CF_DOWN_URL.format(n=num_bytes),
-				headers={"User-Agent": _CF_USER_AGENT, "Referer": _CF_REFERER},
-			)
-			total = 0
-			start = time.perf_counter()
-			with urllib.request.urlopen(req, timeout=timeout) as r:
-				while True:
-					chunk = r.read(65536)
-					if not chunk:
-						break
-					total += len(chunk)
-					if progress is not None:
-						progress.tick(len(chunk))
-					if cancel is not None and cancel.is_set():
-						return None, "cancelado"
-			elapsed = time.perf_counter() - start
-			if elapsed <= 0 or total == 0:
-				return None, "resposta vazia do servidor"
-			if total < num_bytes:
-				# Servidor entregou menos bytes do que foi pedido (conexao
-				# cortada no meio) - a medicao com esse total parcial nao e
-				# confiavel, melhor reportar como falha do que um numero
-				# artificialmente baixo.
-				return None, f"conexão interrompida ({total} de {num_bytes} bytes recebidos)"
-			return (total * 8) / elapsed / 1_000_000, None
-		except Exception as e:
-			return None, f"{type(e).__name__}: {e}"
+	com o motivo real da falha (nome da excecao + mensagem)."""
+	url = _CF_DOWN_URL.format(n=num_bytes)
+	lock = threading.Lock()
+	estado = {"inicio": None, "fim": None, "total": 0, "erro": None, "incompleto": False}
+	barreira = threading.Barrier(connections) if connections > 1 else None
 
-	# Modo paralelo: CADA conexao baixa "num_bytes" (nao o total dividido
-	# entre elas) - um bloco pequeno por conexao terminaria rapido
-	# demais pra sair do slow start mesmo rodando em paralelo (foi
-	# exatamente o problema encontrado ao vivo: dividir 50 MB entre 4
-	# conexoes dava so 12.5 MB cada, insuficiente). Mede o throughput
-	# AGREGADO - soma dos bytes de todas as conexoes, dividido pelo
-	# tempo do grupo inteiro (do inicio da primeira ate o fim da
-	# ultima).
-	por_conexao = num_bytes
-	total_lock = threading.Lock()
-	estado = {"total": 0, "erro": None, "algum_incompleto": False}
 	def _uma():
+		conn = None
 		try:
-			req = urllib.request.Request(
-				_CF_DOWN_URL.format(n=por_conexao),
-				headers={"User-Agent": _CF_USER_AGENT, "Referer": _CF_REFERER},
-			)
-			recebido = 0
-			with urllib.request.urlopen(req, timeout=timeout) as r:
-				while True:
-					chunk = r.read(65536)
-					if not chunk:
-						break
-					recebido += len(chunk)
-					if progress is not None:
-						progress.tick(len(chunk))
-					if cancel is not None and cancel.is_set():
-						with total_lock:
-							estado["erro"] = estado["erro"] or "cancelado"
-						return
-			with total_lock:
-				estado["total"] += recebido
-				if recebido < por_conexao:
-					estado["algum_incompleto"] = True
+			conn, caminho = _cf_connect(url, timeout)
+			conn.request("GET", caminho, headers=_CF_HEADERS)
+			resp = conn.getresponse()
+			if resp.status != 200:
+				raise OSError("HTTP %s" % resp.status)
 		except Exception as e:
-			with total_lock:
-				if not estado["erro"]:
-					estado["erro"] = f"{type(e).__name__}: {e}"
-	inicio = time.perf_counter()
-	ts = [threading.Thread(target=_uma, daemon=True) for _i in range(connections)]
-	for t in ts: t.start()
-	for t in ts: t.join()
-	elapsed = time.perf_counter() - inicio
-	if elapsed <= 0 or estado["total"] == 0:
+			if barreira is not None:
+				barreira.abort()
+			with lock:
+				estado["erro"] = estado["erro"] or f"{type(e).__name__}: {e}"
+			if conn is not None:
+				conn.close()
+			return
+		try:
+			_inicio_do_grupo(estado, lock, barreira, timeout)
+			recebido = 0
+			while True:
+				chunk = resp.read(65536)
+				if not chunk:
+					break
+				recebido += len(chunk)
+				if progress is not None:
+					progress.tick(len(chunk))
+				if cancel is not None and cancel.is_set():
+					with lock:
+						estado["erro"] = estado["erro"] or "cancelado"
+					return
+			agora = time.perf_counter()
+			with lock:
+				estado["total"] += recebido
+				estado["fim"] = max(estado["fim"] or 0, agora)
+				if recebido < num_bytes:
+					estado["incompleto"] = True
+		except Exception as e:
+			with lock:
+				estado["erro"] = estado["erro"] or f"{type(e).__name__}: {e}"
+		finally:
+			conn.close()
+
+	if connections <= 1:
+		_uma()
+	else:
+		ts = [threading.Thread(target=_uma, daemon=True) for _i in range(connections)]
+		for t in ts: t.start()
+		for t in ts: t.join()
+	if estado["erro"] == "cancelado":
+		return None, "cancelado"
+	if estado["inicio"] is None or estado["fim"] is None or estado["total"] == 0:
 		return None, estado["erro"] or "resposta vazia do servidor"
-	if estado["algum_incompleto"] and estado["total"] < por_conexao * connections * 0.9:
+	elapsed = estado["fim"] - estado["inicio"]
+	if elapsed <= 0:
+		return None, "resposta vazia do servidor"
+	if connections <= 1:
+		if estado["incompleto"]:
+			# Servidor entregou menos bytes do que o pedido (conexao cortada
+			# no meio): o total parcial nao e confiavel - melhor falha do que
+			# um numero artificialmente baixo.
+			return None, f"conexão interrompida ({estado['total']} de {num_bytes} bytes recebidos)"
+	elif estado["incompleto"] and estado["total"] < num_bytes * connections * 0.9:
 		return None, (estado["erro"] or "conexão interrompida em uma ou mais conexões paralelas")
 	return (estado["total"] * 8) / elapsed / 1_000_000, None
 
 
 def _speedtest_upload_mbps(num_bytes=5_000_000, timeout=20, connections=1, cancel=None, progress=None):
 	"""Envia um bloco de bytes irrelevantes (o conteudo nao importa, so o
-	tamanho) via POST e cronometra o tempo ate a resposta do servidor.
-	connections>1: mesma ideia do download em paralelo (ver
-	_speedtest_download_mbps) - varias conexoes enviando ao mesmo tempo,
-	throughput agregado, pra nao ficar limitado pelo slow start de uma
-	unica conexao TCP em links rapidos. Devolve (mbps, erro) pelo mesmo
-	motivo do download acima."""
+	tamanho) via POST. A conexao (DNS, TCP, TLS) e aberta ANTES e o
+	cronometro so comeca quando o envio do corpo vai comecar, terminando
+	quando a resposta do servidor chega. connections>1: varias conexoes
+	enviando ao mesmo tempo, com inicio comum e throughput agregado (ver
+	_speedtest_download_mbps). Devolve (mbps, erro) como o download."""
 	if cancel is not None and cancel.is_set():
 		return None, "cancelado"
-	if connections <= 1:
+	dados = b"0" * num_bytes
+	lock = threading.Lock()
+	estado = {"inicio": None, "fim": None, "ok": 0, "erro": None}
+	barreira = threading.Barrier(connections) if connections > 1 else None
+	headers = dict(_CF_HEADERS, **{"Content-Type": "application/octet-stream"})
+
+	def _uma():
+		conn = None
 		try:
-			data = b"0" * num_bytes
-			req = urllib.request.Request(
-				_CF_UP_URL, data=data, method="POST",
-				headers={
-					"User-Agent": _CF_USER_AGENT,
-					"Referer": _CF_REFERER,
-					"Content-Type": "application/octet-stream",
-				},
-			)
-			start = time.perf_counter()
-			with urllib.request.urlopen(req, timeout=timeout) as r:
-				r.read()
+			conn, caminho = _cf_connect(_CF_UP_URL, timeout)
+		except Exception as e:
+			if barreira is not None:
+				barreira.abort()
+			with lock:
+				estado["erro"] = estado["erro"] or f"{type(e).__name__}: {e}"
+			return
+		try:
+			_inicio_do_grupo(estado, lock, barreira, timeout)
+			conn.request("POST", caminho, body=dados, headers=headers)
+			resp = conn.getresponse()
+			resp.read()
+			agora = time.perf_counter()
+			if resp.status >= 400:
+				raise OSError("HTTP %s" % resp.status)
 			if progress is not None:
 				progress.tick(num_bytes)
-			elapsed = time.perf_counter() - start
-			if elapsed <= 0:
-				return None, "resposta vazia do servidor"
-			return (num_bytes * 8) / elapsed / 1_000_000, None
+			with lock:
+				estado["ok"] += 1
+				estado["fim"] = max(estado["fim"] or 0, agora)
 		except Exception as e:
-			return None, f"{type(e).__name__}: {e}"
+			with lock:
+				estado["erro"] = estado["erro"] or f"{type(e).__name__}: {e}"
+		finally:
+			conn.close()
 
-	por_conexao = num_bytes
-	dados_conexao = b"0" * por_conexao
-	total_lock = threading.Lock()
-	estado = {"ok_count": 0, "erro": None}
-	def _uma():
-		try:
-			req = urllib.request.Request(
-				_CF_UP_URL, data=dados_conexao, method="POST",
-				headers={
-					"User-Agent": _CF_USER_AGENT,
-					"Referer": _CF_REFERER,
-					"Content-Type": "application/octet-stream",
-				},
-			)
-			with urllib.request.urlopen(req, timeout=timeout) as r:
-				r.read()
-			if progress is not None:
-				progress.tick(por_conexao)
-			with total_lock:
-				estado["ok_count"] += 1
-		except Exception as e:
-			with total_lock:
-				if not estado["erro"]:
-					estado["erro"] = f"{type(e).__name__}: {e}"
-	inicio = time.perf_counter()
-	ts = [threading.Thread(target=_uma, daemon=True) for _i in range(connections)]
-	for t in ts: t.start()
-	for t in ts: t.join()
-	elapsed = time.perf_counter() - inicio
-	if elapsed <= 0 or estado["ok_count"] == 0:
+	if connections <= 1:
+		_uma()
+	else:
+		ts = [threading.Thread(target=_uma, daemon=True) for _i in range(connections)]
+		for t in ts: t.start()
+		for t in ts: t.join()
+	if estado["ok"] == 0 or estado["inicio"] is None or estado["fim"] is None:
 		return None, estado["erro"] or "resposta vazia do servidor"
-	total_enviado = por_conexao * estado["ok_count"]
-	return (total_enviado * 8) / elapsed / 1_000_000, None
+	elapsed = estado["fim"] - estado["inicio"]
+	if elapsed <= 0:
+		return None, "resposta vazia do servidor"
+	return (num_bytes * estado["ok"] * 8) / elapsed / 1_000_000, None
 
 
 def _speedtest_latency_ms(samples=3, timeout=10, cancel=None):
-	# Mede a latencia ate o servidor do Cloudflare usado no teste de
-	# velocidade, pedindo um "download" de 0 bytes (so o cabecalho de
-	# resposta, sem corpo relevante) e cronometrando o tempo de ida e
-	# volta. Faz algumas amostras e tira a media, do mesmo jeito que o
-	# Ping Inteligente faz com o ICMP, para suavizar picos isolados.
+	"""Latencia (ms) ate o servidor do teste: pede um "download" de 0 bytes
+	(so cabecalhos) e cronometra a ida e volta. Usa UMA conexao ja aberta e
+	descarta a primeira resposta (aquecimento): o primeiro pedido paga DNS,
+	TCP e TLS, e isso nao e latencia de rede. As amostras seguintes reusam a
+	conexao, como o ping mede so a viagem do pacote. Se a conexao for
+	fechada pelo servidor no meio, reabre e pula essa amostra."""
+	url = _CF_DOWN_URL.format(n=0)
 	times = []
-	for _ in range(samples):
-		if cancel is not None and cancel.is_set():
-			break
-		try:
-			req = urllib.request.Request(
-				_CF_DOWN_URL.format(n=0),
-				headers={"User-Agent": _CF_USER_AGENT, "Referer": _CF_REFERER},
-			)
-			start = time.perf_counter()
-			with urllib.request.urlopen(req, timeout=timeout) as r:
+	conn = None
+	try:
+		for i in range(samples + 1):  # +1: o aquecimento
+			if cancel is not None and cancel.is_set():
+				break
+			try:
+				if conn is None:
+					conn, caminho = _cf_connect(url, timeout)
+				inicio = time.perf_counter()
+				conn.request("GET", caminho, headers=_CF_HEADERS)
+				r = conn.getresponse()
 				r.read()
-			times.append((time.perf_counter() - start) * 1000)
-		except Exception:
-			continue
+				dt = (time.perf_counter() - inicio) * 1000
+				if i > 0:
+					times.append(dt)
+			except Exception:
+				if conn is not None:
+					conn.close()
+				conn = None
+				continue
+	finally:
+		if conn is not None:
+			conn.close()
 	if not times:
 		return None
 	return round(sum(times) / len(times))
@@ -2529,15 +2553,30 @@ def internet_speed_test(download_bytes=25_000_000, upload_bytes=5_000_000,
 	down_timeout = max(20, download_bytes // 1_000_000)
 	up_timeout = max(20, upload_bytes // 1_000_000)
 
+	# Ordem: latencia -> (metadados em paralelo com) perda/jitter -> download
+	# -> upload. A perda e o jitter medem a rede em REPOUSO: com o ICMP
+	# nativo levam cerca de 1 s, entao rodam ANTES do download/upload em vez
+	# de em paralelo (em paralelo disputavam o link e a latencia saia
+	# inflada). Sem o ICMP nativo o ping.exe leva ~20 s, e ai a perda volta a
+	# rodar em paralelo com as transferencias (melhor que alongar o teste).
 	extras = {}
-	def _extras_worker():
+	def _meta_worker():
 		extras["meta"] = speedtest_meta()
+	def _loss_worker():
 		extras["loss"] = _packet_loss_test(loss_host, count=loss_count)
-	extras_thread = threading.Thread(target=_extras_worker, daemon=True)
-	extras_thread.start()
+	extras_thread = threading.Thread(target=_meta_worker, daemon=True)
+	loss_thread = None
 
 	_stage("latency")
 	latency_ms = _speedtest_latency_ms(cancel=cancel)
+	extras_thread.start()
+	if icmp_available():
+		if not (cancel is not None and cancel.is_set()):
+			_loss_worker()
+	else:
+		loss_thread = threading.Thread(target=_loss_worker, daemon=True)
+		loss_thread.start()
+	extras_thread.join(timeout=10)  # os metadados nao disputam o link com o download
 	_stage("download")
 	down_mbps, down_err = _speedtest_download_mbps(
 		num_bytes=download_bytes, timeout=down_timeout, connections=connections, cancel=cancel,
@@ -2552,6 +2591,8 @@ def internet_speed_test(download_bytes=25_000_000, upload_bytes=5_000_000,
 	# blocos pequenos, por exemplo) - join() so bloqueia se realmente
 	# precisar esperar, nao adiciona demora nenhuma no caso comum.
 	extras_thread.join(timeout=30)
+	if loss_thread is not None:
+		loss_thread.join(timeout=30)
 	meta = extras.get("meta") or {"ip": None, "protocol": None, "colo": None,
 		"country": None, "city": None, "error": "tempo esgotado"}
 	loss_dados = extras.get("loss")

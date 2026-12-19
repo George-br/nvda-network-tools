@@ -4,7 +4,9 @@
 # Python padrao.
 
 import ast
+import contextlib
 import os
+import time
 import struct
 import sys
 import unittest
@@ -14,6 +16,9 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
 	sys.path.insert(0, ROOT)
+_AQUI = os.path.dirname(os.path.abspath(__file__))
+if _AQUI not in sys.path:
+	sys.path.insert(0, _AQUI)
 
 from networkToolsLib import netinfo as net  # noqa: E402
 from networkToolsLib import firewall as fw  # noqa: E402
@@ -398,6 +403,90 @@ class DhcpDetectionTests(unittest.TestCase):
 			self.assertIs(su.native_dhcp("ethernet"), True)
 			self.assertIs(su.native_dhcp("Wi-Fi"), False)
 			self.assertIsNone(su.native_dhcp("Outro"))
+
+
+class SpeedtestTimingTests(unittest.TestCase):
+	"""Item 8: o cronometro comecava antes da conexao (DNS+TCP+TLS entrava
+	na velocidade e na latencia)."""
+	ATRASO = 0.3
+
+	def _patch(self, base, atrasos=None):
+		real = net._cf_connect
+		contador = {"n": 0}
+
+		def conecta(url, timeout):
+			i = contador["n"]
+			contador["n"] += 1
+			time.sleep((atrasos or [self.ATRASO])[i % len(atrasos or [self.ATRASO])])
+			return real(url, timeout)
+		return [mock.patch.object(net, "_CF_DOWN_URL", base + "/__down?bytes={n}"),
+			mock.patch.object(net, "_CF_UP_URL", base + "/__up"),
+			mock.patch.object(net, "_cf_connect", conecta)]
+
+	def _com(self, patches):
+		stack = contextlib.ExitStack()
+		for p in patches:
+			stack.enter_context(p)
+		return stack
+
+	def test_download_excludes_connect_time(self):
+		from tests_speed_server import servidor_local
+		n = 2_000_000
+		with servidor_local() as (base, _s), self._com(self._patch(base)):
+			mbps, err = net._speedtest_download_mbps(num_bytes=n, connections=1)
+		self.assertIsNone(err)
+		# Contando o atraso de 0,3 s o maximo seria n*8/0,3 = ~53 Mbps.
+		self.assertGreater(mbps, n * 8 / self.ATRASO / 1e6 * 2)
+
+	def test_upload_excludes_connect_time(self):
+		from tests_speed_server import servidor_local
+		n = 2_000_000
+		with servidor_local() as (base, _s), self._com(self._patch(base)):
+			mbps, err = net._speedtest_upload_mbps(num_bytes=n, connections=1)
+		self.assertIsNone(err)
+		self.assertGreater(mbps, n * 8 / self.ATRASO / 1e6 * 2)
+
+	def test_parallel_uses_common_start(self):
+		from tests_speed_server import servidor_local
+		n = 1_000_000
+		with servidor_local() as (base, _s), self._com(self._patch(base, atrasos=[0.05, 0.4, 0.2, 0.3])):
+			t0 = time.perf_counter()
+			mbps, err = net._speedtest_download_mbps(num_bytes=n, connections=4)
+			total = time.perf_counter() - t0
+		self.assertIsNone(err)
+		self.assertGreater(total, 0.4)
+		# 4 MB no total: se o atraso entrasse, ficaria abaixo de 4e6*8/0,4/1e6 = 80 Mbps.
+		self.assertGreater(mbps, 160)
+
+	def test_latency_excludes_connect_and_reuses_connection(self):
+		from tests_speed_server import servidor_local
+		with servidor_local() as (base, stats), self._com(self._patch(base)):
+			ms = net._speedtest_latency_ms(samples=3)
+		self.assertIsNotNone(ms)
+		self.assertLess(ms, 100)  # antes: ~300 ms por amostra
+		self.assertEqual(stats["conexoes_pedidos"], 4)  # aquecimento + 3 amostras
+
+	def test_connect_failure_reports_error(self):
+		def falha(url, timeout):
+			raise OSError("sem rede")
+		with mock.patch.object(net, "_cf_connect", falha):
+			self.assertEqual(net._speedtest_download_mbps(num_bytes=10, connections=2)[0], None)
+			mbps, err = net._speedtest_upload_mbps(num_bytes=10, connections=1)
+		self.assertIsNone(mbps)
+		self.assertIn("sem rede", err)
+
+	def test_loss_test_runs_before_download_with_native_icmp(self):
+		ordem = []
+		with mock.patch.object(net, "icmp_available", return_value=True), \
+				mock.patch.object(net, "_speedtest_latency_ms", lambda **k: ordem.append("lat") or 5), \
+				mock.patch.object(net, "speedtest_meta", lambda: ordem.append("meta") or {"error": None}), \
+				mock.patch.object(net, "_packet_loss_test", lambda *a, **k: ordem.append("loss") or {"loss": 0}), \
+				mock.patch.object(net, "_speedtest_download_mbps", lambda **k: ordem.append("down") or (1.0, None)), \
+				mock.patch.object(net, "_speedtest_upload_mbps", lambda **k: ordem.append("up") or (1.0, None)):
+			r = net.internet_speed_test()
+		self.assertLess(ordem.index("loss"), ordem.index("down"))
+		self.assertLess(ordem.index("meta"), ordem.index("down"))
+		self.assertEqual(r["packet_loss_pct"], 0)
 
 
 if __name__ == "__main__":

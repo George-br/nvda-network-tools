@@ -19,6 +19,9 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
 	sys.path.insert(0, ROOT)
+_AQUI = os.path.dirname(os.path.abspath(__file__))
+if _AQUI not in sys.path:
+	sys.path.insert(0, _AQUI)
 
 from networkToolsLib import netinfo as net  # noqa: E402
 from networkToolsLib import firewall as fw  # noqa: E402
@@ -763,22 +766,15 @@ class SpeedtestCancelTests(unittest.TestCase):
 
 class SpeedtestProgressTests(unittest.TestCase):
 	def test_download_and_upload_report_bytes(self):
-		class FakeResp:
-			def __init__(self, n): self.n = n
-			def read(self, k=-1):
-				if k is None or k < 0:
-					return b""
-				d = min(k, self.n); self.n -= d
-				return b"x" * d
-			def __enter__(self): return self
-			def __exit__(self, *a): return False
-		p = su.Progress(30000)
-		with mock.patch.object(net.urllib.request, "urlopen", side_effect=lambda req, timeout=0: FakeResp(20000)):
-			mbps, err = net._speedtest_download_mbps(num_bytes=20000, progress=p)
-		self.assertIsNone(err)
-		self.assertEqual(p.done, 20000)
-		with mock.patch.object(net.urllib.request, "urlopen", side_effect=lambda req, timeout=0: FakeResp(0)):
-			net._speedtest_upload_mbps(num_bytes=10000, progress=p)
+		from tests_speed_server import servidor_local
+		with servidor_local() as (base, _stats):
+			p = su.Progress(30000)
+			with mock.patch.object(net, "_CF_DOWN_URL", base + "/__down?bytes={n}"), \
+					mock.patch.object(net, "_CF_UP_URL", base + "/__up"):
+				mbps, err = net._speedtest_download_mbps(num_bytes=20000, progress=p)
+				self.assertIsNone(err)
+				self.assertEqual(p.done, 20000)
+				net._speedtest_upload_mbps(num_bytes=10000, progress=p)
 		self.assertEqual(p.done, 30000)
 
 
