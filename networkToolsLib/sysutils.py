@@ -521,6 +521,7 @@ _IF_TYPE_ETHERNET = 6    # IF_TYPE_ETHERNET_CSMACD
 _GAA_FLAGS_MINIMO = 0x1 | 0x2 | 0x4 | 0x8  # sem unicast/anycast/multicast/DNS: so o essencial
 _ERROR_BUFFER_OVERFLOW = 111
 _OPER_UP = 1
+_IP_ADAPTER_DHCP_ENABLED = 0x4
 _OPER_FORA = (2, 5, 6, 7)  # Down, Dormant, NotPresent, LowerLayerDown
 
 
@@ -608,12 +609,31 @@ def native_adapters():
 				"if_index": a.IfIndex,
 				"if_type": a.IfType,
 				"oper": a.OperStatus,
+				# IP_ADAPTER_DHCP_ENABLED (0x4): DHCP do IPv4 ligado. Numero,
+				# nao texto: nao depende do idioma do Windows.
+				"dhcp": bool(a.Flags & _IP_ADAPTER_DHCP_ENABLED),
 			})
 			atual = a.Next
 		return lista
 	except Exception:
 		log.debugWarning("Network Tools: native adapter listing failed", exc_info=True)
 		return None
+
+
+def native_dhcp(iface_name):
+	"""True/False se o DHCP (IPv4) esta ligado no adaptador de nome amigavel
+	`iface_name`, lido pela API nativa; None se nao foi possivel saber (API
+	indisponivel ou adaptador nao listado)."""
+	if not iface_name:
+		return None
+	lista = native_adapters()
+	if not lista:
+		return None
+	alvo = iface_name.strip().casefold()
+	for a in lista:
+		if a["name"].strip().casefold() == alvo and "dhcp" in a:
+			return a["dhcp"]
+	return None
 
 
 def native_adapter_info(iface_name):

@@ -48,7 +48,7 @@ except Exception:
 		return texto
 
 from . import regexes as rx
-from .sysutils import run, run_rc, run_rc_multi, format_speed, icmp_ping, icmp_available, arp_table_native, native_adapter_info, log
+from .sysutils import run, run_rc, run_rc_multi, format_speed, icmp_ping, icmp_available, arp_table_native, native_adapter_info, native_dhcp, log
 
 def speedtest_sizes():
 	"""Presets de tamanho do Teste de Velocidade - fonte UNICA de
@@ -340,7 +340,17 @@ def _parse_ip_show_config_blocks(out):
 		m = rx.RX_DHCP.search(block)
 		if m:
 			val = m.group(1).strip().strip(".").lower()
-			dhcp = val in rx.DHCP_YES_WORDS
+			# Tres estados: palavra de "sim" conhecida, palavra de "nao"
+			# conhecida, ou DESCONHECIDA (None). Antes tudo que nao era
+			# "sim" virava "estatico", e um idioma nao listado fazia uma
+			# conexao por DHCP parecer IP fixo.
+			dhcp = (True if val in rx.DHCP_YES_WORDS
+				else False if val in rx.NO_WORDS else None)
+		# O Windows diz pela API nativa, sem depender de idioma: vale mais
+		# que o texto quando responde.
+		nativo = native_dhcp(iface)
+		if nativo is not None:
+			dhcp = nativo
 		return {"ipv4": ip, "mask": mask, "gateway": gw, "dns": dns, "iface": iface, "dhcp": dhcp}
 
 	non_virtual = []

@@ -358,5 +358,47 @@ class PortRulesAnalysisTests(unittest.TestCase):
 		self.assertEqual((r["estado"], r["fonte"]), ("blocked", "netsh"))
 
 
+NETSH_CONFIG_RU = (
+	"Конфигурация интерфейса \"Ethernet\"\n"
+	"    DHCP включен:                         Да\n"
+	"    IP-адрес:                           192.168.1.20\n"
+	"    Маска подсети:                      192.168.1.0/24 (маска 255.255.255.0)\n"
+	"    Основной шлюз:                      192.168.1.1\n")
+NETSH_CONFIG_UNKNOWN = (
+	"Configuration for interface \"Ethernet\"\n"
+	"    DHCP enabled:                         Sí-ish\n"
+	"    IP Address:                           192.168.1.20\n"
+	"    Subnet Prefix:                        192.168.1.0/24 (mask 255.255.255.0)\n"
+	"    Default Gateway:                      192.168.1.1\n")
+
+
+class DhcpDetectionTests(unittest.TestCase):
+	"""DHCP em idioma desconhecido virava "IP estatico"."""
+
+	def _cfg(self, texto, nativo):
+		with mock.patch.object(net, "native_dhcp", return_value=nativo), \
+				mock.patch.object(net, "_all_macs", return_value={}):
+			nv, _v = net._parse_ip_show_config_blocks(texto)
+		return nv[0]["dhcp"] if nv else "sem bloco"
+
+	def test_native_wins_over_unknown_text(self):
+		self.assertIs(self._cfg(NETSH_CONFIG_UNKNOWN, True), True)
+		self.assertIs(self._cfg(NETSH_CONFIG_UNKNOWN, False), False)
+
+	def test_unknown_text_without_native_is_unknown_not_static(self):
+		self.assertIsNone(self._cfg(NETSH_CONFIG_UNKNOWN, None))
+
+	def test_known_words_without_native(self):
+		self.assertIs(self._cfg(NETSH_CONFIG_UNKNOWN.replace("Sí-ish", "Yes"), None), True)
+		self.assertIs(self._cfg(NETSH_CONFIG_UNKNOWN.replace("Sí-ish", "No"), None), False)
+
+	def test_native_flag_read_from_adapter_flags(self):
+		ad = [{"name": "Ethernet", "dhcp": True}, {"name": "Wi-Fi", "dhcp": False}]
+		with mock.patch.object(su, "native_adapters", return_value=ad):
+			self.assertIs(su.native_dhcp("ethernet"), True)
+			self.assertIs(su.native_dhcp("Wi-Fi"), False)
+			self.assertIsNone(su.native_dhcp("Outro"))
+
+
 if __name__ == "__main__":
 	unittest.main()
