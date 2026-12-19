@@ -270,5 +270,93 @@ class FirewallProfilesTests(unittest.TestCase):
 		self.assertIsNone(r[0]["ativa"])
 
 
+class FakeRule:
+	def __init__(self, nome, acao=1, proto=6, portas="80", hab=True, perfis=0x7FFFFFFF,
+			remoto="*", app="", servico="", direcao=1):
+		self.Name, self.Action, self.Protocol, self.LocalPorts = nome, acao, proto, portas
+		self.Enabled, self.Profiles, self.RemoteAddresses = hab, perfis, remoto
+		self.ApplicationName, self.ServiceName, self.Direction = app, servico, direcao
+
+
+class PortRulesAnalysisTests(unittest.TestCase):
+	"""Item 3: so as regras de permissao eram lidas; bloqueio, perfil, IP
+	remoto, programa e firewall desligado eram ignorados."""
+
+	def _a(self, regras, estados=None, atual=2, proto="TCP", porta=80):
+		pol = FakePolicy(estados or {1: True, 2: True, 4: True}, atual=atual, regras=regras)
+		with mock.patch.object(fw, "_policy", com_falso(pol)):
+			return fw.analyze_port_rules(proto, porta, "in")
+
+	def test_plain_allow(self):
+		r = self._a([FakeRule("Web")])
+		self.assertEqual((r["estado"], r["regra"], r["especifica"]), ("allowed", "Web", True))
+		self.assertEqual(r["fonte"], "com")
+
+	def test_block_wins_over_allow(self):
+		r = self._a([FakeRule("Web"), FakeRule("Bloqueia 80", acao=0)])
+		self.assertEqual((r["estado"], r["regra"]), ("blocked", "Bloqueia 80"))
+
+	def test_disabled_block_is_ignored(self):
+		r = self._a([FakeRule("Web"), FakeRule("Bloqueia 80", acao=0, hab=False)])
+		self.assertEqual(r["estado"], "allowed")
+
+	def test_rule_for_other_profile_does_not_count(self):
+		r = self._a([FakeRule("So publico", perfis=4)], atual=2)
+		self.assertEqual(r["estado"], "none")
+		self.assertEqual(r["restricoes"], ["other_profile"])
+
+	def test_remote_ip_restricted_is_partial(self):
+		r = self._a([FakeRule("So um IP", remoto="192.168.1.10")])
+		self.assertEqual(r["estado"], "partial")
+		self.assertIn("remote", r["restricoes"])
+
+	def test_program_restricted_is_partial(self):
+		r = self._a([FakeRule("Programa", app="C:\\x\\a.exe")])
+		self.assertEqual(r["estado"], "partial")
+		self.assertIn("program", r["restricoes"])
+
+	def test_service_restricted_is_partial(self):
+		self.assertEqual(self._a([FakeRule("Servico", servico="Spooler")])["estado"], "partial")
+
+	def test_restricted_block_with_open_allow_is_partial(self):
+		r = self._a([FakeRule("Web"), FakeRule("Bloq prog", acao=0, app="C:\\x\\a.exe")])
+		self.assertEqual(r["estado"], "partial")
+		self.assertIn("block_partial", r["restricoes"])
+
+	def test_firewall_off_in_active_profile(self):
+		r = self._a([FakeRule("Web")], estados={1: True, 2: False, 4: True}, atual=2)
+		self.assertEqual(r["estado"], "off")
+
+	def test_firewall_off_in_inactive_profile_only_is_irrelevant(self):
+		r = self._a([FakeRule("Web")], estados={1: True, 2: True, 4: False}, atual=2)
+		self.assertEqual(r["estado"], "allowed")
+
+	def test_other_protocol_and_port_do_not_match(self):
+		self.assertEqual(self._a([FakeRule("UDP", proto=17)])["estado"], "none")
+		self.assertEqual(self._a([FakeRule("Outra", portas="81")])["estado"], "none")
+		self.assertEqual(self._a([FakeRule("Qualquer", proto=256, portas=None)])["estado"], "allowed")
+
+	def test_generic_rule_not_specific(self):
+		r = self._a([FakeRule("Generica", portas=None)])
+		self.assertEqual((r["estado"], r["especifica"]), ("allowed", False))
+
+	def test_test_port_local_reports_block(self):
+		pol = FakePolicy({1: True, 2: True, 4: True}, atual=2, regras=[FakeRule("Web"), FakeRule("Bloqueio", acao=0)])
+		with mock.patch.object(fw, "_policy", com_falso(pol)), \
+				mock.patch.object(fw, "list_listening_ports", return_value=[]), \
+				mock.patch.object(fw.socket, "create_connection", side_effect=OSError):
+			r = fw.test_port_local("TCP", 80, timeout=0.1)
+		self.assertEqual(r["regra_bloqueio"], "Bloqueio")
+		self.assertFalse(r["regra_permite"])
+
+	def test_netsh_fallback_sees_block_rule(self):
+		bloco = ("Rule Name: Bloqueio\n" + "-" * 30 + "\nEnabled: Yes\nDirection: In\nProfiles: Domain,Private,Public\n"
+			"Grouping:\nLocalIP: Any\nRemoteIP: Any\nProtocol: TCP\nLocalPort: 80\nRemotePort: Any\nEdge traversal: No\nAction: Block\n")
+		with mock.patch.object(fw, "run", return_value=(True, bloco)), \
+				mock.patch.object(fw, "_policy", com_falso(None)):
+			r = fw.analyze_port_rules("TCP", 80, "in")
+		self.assertEqual((r["estado"], r["fonte"]), ("blocked", "netsh"))
+
+
 if __name__ == "__main__":
 	unittest.main()

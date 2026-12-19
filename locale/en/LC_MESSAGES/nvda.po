@@ -3075,3 +3075,36 @@ msgstr "Public profile"
 
 msgid "Não foi possível determinar"
 msgstr "Could not be determined"
+
+msgid "Desligado nos perfis em uso"
+msgstr "Off in the profiles in use"
+
+msgid "Regra de bloqueio"
+msgstr "Blocking rule"
+
+msgid "Regra com restrições"
+msgstr "Rule with restrictions"
+
+msgid "Resultado das regras"
+msgstr "Rules result"
+
+msgid "Não dá para afirmar se a porta está liberada"
+msgstr "Cannot tell whether the port is open"
+
+msgid "vale só para um programa ou serviço"
+msgstr "applies only to one program or service"
+
+msgid "vale só para certos endereços remotos"
+msgstr "applies only to certain remote addresses"
+
+msgid "existe só em outros perfis de rede"
+msgstr "exists only in other network profiles"
+
+msgid "há também uma regra de bloqueio restrita a um programa ou endereço"
+msgstr "there is also a blocking rule limited to a program or address"
+
+msgid "o programa da regra não pôde ser lido"
+msgstr "the rule's program could not be read"
+
+msgid "Restrições"
+msgstr "Restrictions"

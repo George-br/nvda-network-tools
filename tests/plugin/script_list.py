@@ -426,6 +426,13 @@ NT.fw.test_port_local = lambda pr, po: {"escutando": True, "processo": "a.exe", 
 pg._fw_local_test_run("9000", "TCP")
 t2 = shg[-1][1]
 check("Processo 1" in t2 and "Processo 2" in t2 and "a.exe" in t2 and "b.exe" in t2 and t2.count("Escutando em") == 2 and t2.count("Conexão local de teste") == 2, "teste de porta: um bloco por processo")
+# regra de bloqueio e regra restrita aparecem no resultado
+NT.fw.test_port_local = lambda pr, po: {"escutando": False, "processo": None, "pid": None, "regra_permite": False, "regra_nome": None, "so_regra_generica": False, "regra_estado": "blocked", "regra_bloqueio": "Bloqueia 80", "regra_parcial": None, "regra_restricoes": [], "firewall_desligado": False, "conexao_local_ok": False, "porta_comumente_bloqueada_pelo_provedor": False}
+pg._fw_local_test_run("80", "TCP")
+check("Regra de bloqueio" in shg[-1][1] and "Bloqueia 80" in shg[-1][1], "teste de porta mostra a regra de bloqueio")
+NT.fw.test_port_local = lambda pr, po: {"escutando": False, "processo": None, "pid": None, "regra_permite": False, "regra_nome": None, "so_regra_generica": False, "regra_estado": "partial", "regra_bloqueio": None, "regra_parcial": "So um IP", "regra_restricoes": ["remote"], "firewall_desligado": True, "conexao_local_ok": False, "porta_comumente_bloqueada_pelo_provedor": False}
+pg._fw_local_test_run("80", "TCP")
+check("Não dá para afirmar" in shg[-1][1] and "So um IP" in shg[-1][1] and "Restrições" in shg[-1][1] and "Desligado nos perfis em uso" in shg[-1][1], "teste de porta: regra restrita e firewall desligado")
 class FD:
     ShowModal = lambda s: NT.wx.ID_OK
     porta = "8080"; protocolo = "UDP"

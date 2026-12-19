@@ -691,6 +691,175 @@ def find_matching_active_rule(protocolo, porta, direction="in"):
 	return None, False
 
 
+_PROTOCOLOS_COM = {6: "TCP", 17: "UDP", 256: "ANY"}
+
+
+def _regras_com(pol, direction):
+	"""Regras do COM no formato comum da analise de porta (ver
+	analyze_port_rules). Propriedades numericas/booleanas: nada depende do
+	idioma. Uma regra que o COM nao deixa ler e pulada."""
+	dir_com = 1 if direction == "in" else 2
+	regras = []
+	for r in pol.Rules:
+		try:
+			if int(r.Direction) != dir_com:
+				continue
+			proto = _PROTOCOLOS_COM.get(int(r.Protocol), str(int(r.Protocol)))
+			portas = (r.LocalPorts or "").strip()
+			regras.append({
+				"nome": (r.Name or "").strip(),
+				"ativa": bool(r.Enabled),
+				"acao": "allow" if int(r.Action) == 1 else "block",
+				"protocolo": proto,
+				"portas": portas if portas and portas != "*" else "Any",
+				"perfis": int(r.Profiles),
+				"remoto_qualquer": (r.RemoteAddresses or "*").strip() in ("*", ""),
+				"programa": bool((r.ApplicationName or "").strip() or (r.ServiceName or "").strip()),
+			})
+		except Exception:
+			continue
+	return regras
+
+
+def _regras_netsh(direction):
+	"""Mesmo formato, a partir do netsh (so se o COM falhar). O netsh nao
+	mostra o programa da regra (so no modo verbose), entao "programa" fica
+	None = desconhecido."""
+	regras = []
+	for r in list_firewall_rules(direction):
+		acao_txt = (r.get("action") or "").strip().lower()
+		acao = ("allow" if acao_txt in rx.ALLOW_WORDS
+			else "block" if acao_txt in rx.BLOCK_WORDS else None)
+		perfis_txt = (r.get("profiles") or "").strip()
+		regras.append({
+			"nome": r["nome"],
+			"ativa": r.get("ativa"),
+			"acao": acao,
+			"protocolo": _proto_normalizado(r.get("protocol")),
+			"portas": (r.get("localport") or "").strip(),
+			"perfis": 0x7FFFFFFF if _eh_any(perfis_txt, r.get("any_word", "")) else None,
+			"remoto_qualquer": (not (r.get("remoteip") or "").strip()
+				or _eh_any(r.get("remoteip"), r.get("any_word", ""))),
+			"programa": None,
+			"any_word": r.get("any_word", ""),
+		})
+	return regras
+
+
+def analyze_port_rules(protocolo, porta, direction="in"):
+	"""Diz o que as regras do Firewall do Windows fazem com UMA porta,
+	sem afirmar mais do que se sabe. Devolve um dict:
+
+	  "estado": "off" (firewall desligado em todos os perfis em uso),
+	            "blocked" (uma regra ATIVA bloqueia a porta, sem restricao),
+	            "allowed" (uma regra ativa libera a porta para qualquer
+	            programa e qualquer IP remoto, em perfil em uso),
+	            "partial" (so ha regras que valem para um programa ou IP
+	            remoto especificos - nao da para afirmar a porta toda),
+	            "none" (nenhuma regra ativa cobre a porta) ou
+	            "unknown" (nao consegui ler as regras).
+	  "regra": nome da regra principal (ou None)
+	  "especifica": True se a regra lista a porta; False se e generica
+	  "restricoes": lista de codigos: "program", "remote", "other_profile",
+	            "block_partial", "program_unknown"
+	  "fonte": "com" ou "netsh"
+
+	Regras de bloqueio contam (o Windows aplica o bloqueio antes da
+	permissao), so valem as ativas, e so as dos perfis em uso agora. Antes,
+	so as regras de permissao eram lidas: uma porta bloqueada por regra
+	aparecia como "nenhuma regra permitindo", e uma regra restrita a outro
+	programa ou IP virava "permitida"."""
+	protocolo = (protocolo or "").strip().upper()
+	porta = int(porta)
+	fonte = "netsh"
+	regras = None
+	ativos = None
+	desligado = False
+	try:
+		with _policy() as pol:
+			if pol is not None:
+				regras = _regras_com(pol, direction)
+				fonte = "com"
+				ativos = _perfis_ativos_com(pol)
+				if ativos:
+					bits = [bit for _i, bit in _PERFIS_COM if ativos & bit]
+					desligado = bool(bits) and not any(_com_enabled(pol, b) for b in bits)
+	except Exception:
+		regras, fonte, ativos, desligado = None, "netsh", None, False
+	if regras is None:
+		regras = _regras_netsh(direction)
+	resultado = {"estado": "unknown", "regra": None, "especifica": False,
+		"restricoes": [], "fonte": fonte}
+	if desligado:
+		resultado["estado"] = "off"
+		return resultado
+	if not regras:
+		return resultado
+
+	bloqueios, permissoes, parciais, outro_perfil = [], [], [], False
+	for r in regras:
+		if not r["ativa"] or r["acao"] is None:
+			continue
+		proto = r["protocolo"]
+		campo = (r["portas"] or "").strip()
+		if proto in ("TCP", "UDP"):
+			if proto != protocolo:
+				continue
+		elif proto in ("ANY", "") or _eh_any(proto, r.get("any_word", "")):
+			campo = campo or "Any"
+		else:
+			continue  # ICMP, GRE... nao cobrem porta TCP/UDP
+		if not _porta_bate_localport(campo or "Any", porta, r.get("any_word", "")):
+			continue
+		if r["perfis"] is not None and ativos and not (r["perfis"] & ativos):
+			outro_perfil = True
+			continue
+		restr = []
+		if r["programa"]:
+			restr.append("program")
+		elif r["programa"] is None:
+			restr.append("program_unknown")
+		if not r["remoto_qualquer"]:
+			restr.append("remote")
+		especifica = bool(re.fullmatch(r"[\d,\-\s]+", campo or ""))
+		item = (r["nome"], especifica, restr)
+		firme = not [x for x in restr if x in ("program", "remote")]
+		if r["acao"] == "block":
+			(bloqueios if firme else parciais).append(item + ("block",))
+		else:
+			(permissoes if firme else parciais).append(item + ("allow",))
+
+	def _ordena(lista):
+		return sorted(lista, key=lambda x: not x[1])  # especificas primeiro
+
+	if bloqueios:
+		nome, esp, restr, _a = _ordena(bloqueios)[0]
+		resultado.update(estado="blocked", regra=nome, especifica=esp)
+		return resultado
+	if permissoes:
+		nome, esp, restr, _a = _ordena(permissoes)[0]
+		resultado.update(estado="allowed", regra=nome, especifica=esp, restricoes=restr)
+		if any(x[3] == "block" for x in parciais):
+			resultado["estado"] = "partial"
+			resultado["restricoes"] = ["block_partial"]
+		return resultado
+	if parciais:
+		nome, esp, restr, acao = _ordena(parciais)[0]
+		todas = []
+		for x in parciais:
+			for c in x[2]:
+				if c not in todas:
+					todas.append(c)
+			if x[3] == "block" and "block_partial" not in todas:
+				todas.append("block_partial")
+		resultado.update(estado="partial", regra=nome, especifica=esp, restricoes=todas)
+		return resultado
+	resultado["estado"] = "none"
+	if outro_perfil:
+		resultado["restricoes"] = ["other_profile"]
+	return resultado
+
+
 def _alvos_de_conexao(enderecos):
 	"""Enderecos onde o teste de conexao deve tentar, a partir dos enderecos
 	em que a porta escuta. "0.0.0.0" e "::" (todos os enderecos) viram o
@@ -789,7 +958,9 @@ def test_port_local(protocolo, porta, timeout=2):
 			if a not in enderecos:
 				enderecos.append(a)
 
-	regra, regra_especifica = find_matching_active_rule(protocolo, porta_int, "in")
+	analise = analyze_port_rules(protocolo, porta_int, "in")
+	permitida = analise["estado"] == "allowed"
+	regra_especifica = permitida and analise["especifica"]
 
 	conexao_local_ok = None
 	endereco_testado = None
@@ -828,10 +999,15 @@ def test_port_local(protocolo, porta, timeout=2):
 		"escutando": escutando,
 		"processo": processo,
 		"pid": pid,
-		"regra_permite": bool(regra and regra_especifica),
-		"regra_nome": regra.get("nome") if (regra and regra_especifica) else None,
-		"regra_especifica": True if (regra and regra_especifica) else None,
-		"so_regra_generica": bool(regra and not regra_especifica),
+		"regra_permite": bool(regra_especifica),
+		"regra_nome": analise["regra"] if regra_especifica else None,
+		"regra_especifica": True if regra_especifica else None,
+		"so_regra_generica": bool(permitida and not analise["especifica"]),
+		"regra_estado": analise["estado"],
+		"regra_bloqueio": analise["regra"] if analise["estado"] == "blocked" else None,
+		"regra_parcial": analise["regra"] if analise["estado"] == "partial" else None,
+		"regra_restricoes": analise["restricoes"],
+		"firewall_desligado": analise["estado"] == "off",
 		"conexao_local_ok": conexao_local_ok,
 		"enderecos_escuta": enderecos,
 		"endereco_testado": endereco_testado,

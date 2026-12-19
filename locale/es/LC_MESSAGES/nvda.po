@@ -3115,3 +3115,36 @@ msgstr "Perfil público"
 
 msgid "Não foi possível determinar"
 msgstr "No se pudo determinar"
+
+msgid "Desligado nos perfis em uso"
+msgstr "Desactivado en los perfiles en uso"
+
+msgid "Regra de bloqueio"
+msgstr "Regla de bloqueo"
+
+msgid "Regra com restrições"
+msgstr "Regla con restricciones"
+
+msgid "Resultado das regras"
+msgstr "Resultado de las reglas"
+
+msgid "Não dá para afirmar se a porta está liberada"
+msgstr "No se puede afirmar si el puerto está abierto"
+
+msgid "vale só para um programa ou serviço"
+msgstr "vale solo para un programa o servicio"
+
+msgid "vale só para certos endereços remotos"
+msgstr "vale solo para ciertas direcciones remotas"
+
+msgid "existe só em outros perfis de rede"
+msgstr "existe solo en otros perfiles de red"
+
+msgid "há também uma regra de bloqueio restrita a um programa ou endereço"
+msgstr "también hay una regla de bloqueo limitada a un programa o dirección"
+
+msgid "o programa da regra não pôde ser lido"
+msgstr "no se pudo leer el programa de la regla"
+
+msgid "Restrições"
+msgstr "Restricciones"

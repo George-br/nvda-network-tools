@@ -4431,6 +4431,28 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 				_("Regra de firewall permitindo"),
 				_("Sim") if r["regra_permite"] else _("Não encontrada"),
 			))
+			if r.get("firewall_desligado"):
+				linhas.append((_("Firewall"), _("Desligado nos perfis em uso")))
+			if r.get("regra_bloqueio"):
+				linhas.append((_("Regra de bloqueio"), r["regra_bloqueio"]))
+			if r.get("regra_parcial"):
+				# So ha regras que valem para um programa ou IP: nao da para
+				# afirmar que a porta esta liberada nem bloqueada.
+				linhas.append((_("Regra com restrições"), r["regra_parcial"]))
+				linhas.append((_("Resultado das regras"), _("Não dá para afirmar se a porta está liberada")))
+			textos = {
+				"program": _("vale só para um programa ou serviço"),
+				"remote": _("vale só para certos endereços remotos"),
+				"other_profile": _("existe só em outros perfis de rede"),
+				"block_partial": _("há também uma regra de bloqueio restrita a um programa ou endereço"),
+				"program_unknown": _("o programa da regra não pôde ser lido"),
+			}
+			codigos = [c for c in (r.get("regra_restricoes") or []) if c in textos]
+			if codigos == ["program_unknown"]:
+				codigos = []  # so o aviso de leitura: nao polui o resultado
+			restr = [textos[c] for c in codigos]
+			if restr:
+				linhas.append((_("Restrições"), "; ".join(restr)))
 			if r["regra_permite"]:
 				linhas.append((_("Nome da regra"), r["regra_nome"]))
 				linhas.append((_("Tipo de regra"), _("Específica desta porta")))

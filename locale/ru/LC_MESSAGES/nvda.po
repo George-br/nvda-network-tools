@@ -3101,3 +3101,36 @@ msgstr "Общий профиль"
 
 msgid "Não foi possível determinar"
 msgstr "Не удалось определить"
+
+msgid "Desligado nos perfis em uso"
+msgstr "Отключён в используемых профилях"
+
+msgid "Regra de bloqueio"
+msgstr "Правило блокировки"
+
+msgid "Regra com restrições"
+msgstr "Правило с ограничениями"
+
+msgid "Resultado das regras"
+msgstr "Результат по правилам"
+
+msgid "Não dá para afirmar se a porta está liberada"
+msgstr "Нельзя утверждать, что порт открыт"
+
+msgid "vale só para um programa ou serviço"
+msgstr "действует только для одной программы или службы"
+
+msgid "vale só para certos endereços remotos"
+msgstr "действует только для определённых удалённых адресов"
+
+msgid "existe só em outros perfis de rede"
+msgstr "есть только в других сетевых профилях"
+
+msgid "há também uma regra de bloqueio restrita a um programa ou endereço"
+msgstr "есть также правило блокировки для программы или адреса"
+
+msgid "o programa da regra não pôde ser lido"
+msgstr "не удалось прочитать программу правила"
+
+msgid "Restrições"
+msgstr "Ограничения"

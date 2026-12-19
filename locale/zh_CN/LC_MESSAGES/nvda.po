@@ -2945,3 +2945,36 @@ msgstr "公用配置文件"
 
 msgid "Não foi possível determinar"
 msgstr "无法确定"
+
+msgid "Desligado nos perfis em uso"
+msgstr "在当前使用的配置文件中已关闭"
+
+msgid "Regra de bloqueio"
+msgstr "阻止规则"
+
+msgid "Regra com restrições"
+msgstr "带限制的规则"
+
+msgid "Resultado das regras"
+msgstr "规则结果"
+
+msgid "Não dá para afirmar se a porta está liberada"
+msgstr "无法确定端口是否已放行"
+
+msgid "vale só para um programa ou serviço"
+msgstr "仅适用于某个程序或服务"
+
+msgid "vale só para certos endereços remotos"
+msgstr "仅适用于某些远程地址"
+
+msgid "existe só em outros perfis de rede"
+msgstr "仅存在于其他网络配置文件中"
+
+msgid "há também uma regra de bloqueio restrita a um programa ou endereço"
+msgstr "还有一条仅限某个程序或地址的阻止规则"
+
+msgid "o programa da regra não pôde ser lido"
+msgstr "无法读取规则的程序"
+
+msgid "Restrições"
+msgstr "限制"

@@ -3128,3 +3128,36 @@ msgstr "Öffentliches Profil"
 
 msgid "Não foi possível determinar"
 msgstr "Konnte nicht ermittelt werden"
+
+msgid "Desligado nos perfis em uso"
+msgstr "Aus in den verwendeten Profilen"
+
+msgid "Regra de bloqueio"
+msgstr "Blockierregel"
+
+msgid "Regra com restrições"
+msgstr "Regel mit Einschränkungen"
+
+msgid "Resultado das regras"
+msgstr "Ergebnis der Regeln"
+
+msgid "Não dá para afirmar se a porta está liberada"
+msgstr "Es lässt sich nicht sagen, ob der Port freigegeben ist"
+
+msgid "vale só para um programa ou serviço"
+msgstr "gilt nur für ein Programm oder einen Dienst"
+
+msgid "vale só para certos endereços remotos"
+msgstr "gilt nur für bestimmte Remoteadressen"
+
+msgid "existe só em outros perfis de rede"
+msgstr "existiert nur in anderen Netzwerkprofilen"
+
+msgid "há também uma regra de bloqueio restrita a um programa ou endereço"
+msgstr "es gibt auch eine Blockierregel für ein Programm oder eine Adresse"
+
+msgid "o programa da regra não pôde ser lido"
+msgstr "das Programm der Regel konnte nicht gelesen werden"
+
+msgid "Restrições"
+msgstr "Einschränkungen"
