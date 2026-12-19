@@ -94,5 +94,89 @@ class PythonCompatTests(unittest.TestCase):
 			self.assertEqual(net.host_from_text("exemplo.com/caminho"), "exemplo.com")
 
 
+def _resposta_dns(qid, rcode=0, an=1, qr=True, curta=False):
+	if curta:
+		return b"\x00" * 5
+	flags = (0x8000 if qr else 0) | 0x0100 | rcode
+	return struct.pack(">HHHHHH", qid, flags, 1, an, 0, 0) + b"\x00" * 4
+
+
+class _FakeHttpResp:
+	def __init__(self, corpo, status=200):
+		self._c, self.status = corpo, status
+
+	def read(self):
+		return self._c
+
+	def __enter__(self):
+		return self
+
+	def __exit__(self, *a):
+		return False
+
+
+class DohValidationTests(unittest.TestCase):
+	"""Item 6: DoH aceitava qualquer corpo >= 12 bytes (REFUSED = "funciona")."""
+
+	def _doh(self, **kw):
+		def fake(req, timeout=None):
+			import base64
+			b64 = req.full_url.split("dns=")[1]
+			qid = struct.unpack(">H", base64.urlsafe_b64decode(b64 + "=" * (-len(b64) % 4))[:2])[0]
+			return _FakeHttpResp(_resposta_dns(qid, **kw))
+		with mock.patch.object(net.urllib.request, "urlopen", fake):
+			return net.test_doh("1.1.1.1")
+
+	def test_valid(self):
+		self.assertTrue(self._doh())
+
+	def test_refused_servfail_nxdomain_are_failures(self):
+		for rc in (5, 2, 3):
+			self.assertFalse(self._doh(rcode=rc), rc)
+
+	def test_no_answers(self):
+		self.assertFalse(self._doh(an=0))
+
+	def test_not_a_response(self):
+		self.assertFalse(self._doh(qr=False))
+
+	def test_truncated(self):
+		self.assertFalse(self._doh(curta=True))
+
+	def test_wrong_id(self):
+		self.assertEqual(net.validate_dns_response(_resposta_dns(1), qid=2)[0], "invalid")
+
+	def test_validator_matches_udp_semantics(self):
+		self.assertEqual(net.validate_dns_response(_resposta_dns(7, rcode=5), 7), ("rcode", 5, 1))
+		self.assertEqual(net.validate_dns_response(_resposta_dns(7), 7)[0], "ok")
+
+
+class BestDnsLossTests(unittest.TestCase):
+	"""Item 5: o ranking do melhor DNS ignorava a perda de consultas."""
+
+	def test_loss_beats_latency(self):
+		def lat(ip, domain, timeout):
+			return 10 if ip == "1.1.1.1" else 12
+
+		def multi(ip, domain, samples, timeout):
+			if ip == "1.1.1.1":
+				return {"avg": 10, "jitter": 1, "std": 1, "loss": 60}
+			return {"avg": 12, "jitter": 1, "std": 1, "loss": 0}
+		with mock.patch.object(net, "measure_dns_latency", lat), \
+				mock.patch.object(net, "measure_dns_latency_multi", multi), \
+				mock.patch.object(net, "identify_dns_provider", lambda ip: None):
+			r = net.find_best_dns(candidates=["1.1.1.1", "8.8.8.8"], samples=5, finalists=2)
+		self.assertEqual([x["ip"] for x in r], ["8.8.8.8", "1.1.1.1"])
+
+	def test_equal_loss_sorts_by_latency(self):
+		def multi(ip, domain, samples, timeout):
+			return {"avg": 5 if ip == "9.9.9.9" else 9, "jitter": 0, "std": 0, "loss": 0}
+		with mock.patch.object(net, "measure_dns_latency", lambda ip, d, t: 7), \
+				mock.patch.object(net, "measure_dns_latency_multi", multi), \
+				mock.patch.object(net, "identify_dns_provider", lambda ip: None):
+			r = net.find_best_dns(candidates=["8.8.8.8", "9.9.9.9"], samples=3, finalists=2)
+		self.assertEqual(r[0]["ip"], "9.9.9.9")
+
+
 if __name__ == "__main__":
 	unittest.main()

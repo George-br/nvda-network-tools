@@ -1744,6 +1744,30 @@ def dns_rcode_name(codigo):
 	return _DNS_RCODES.get(codigo, str(codigo))
 
 
+def validate_dns_response(dados, qid=None):
+	"""Valida um pacote de resposta DNS (o mesmo formato por UDP e por
+	DNS-over-HTTPS). Devolve (reason, rcode, answers):
+
+	  "ok"        resposta de verdade: bit QR, NOERROR e >= 1 resposta;
+	  "rcode"     o servidor respondeu com erro (SERVFAIL, REFUSED...);
+	  "noanswer"  NOERROR mas sem nenhuma resposta;
+	  "invalid"   curto demais, nao e resposta ou id diferente de `qid`.
+
+	Antes o teste DoH aceitava qualquer corpo com 12 bytes ou mais: um
+	REFUSED ou SERVFAIL vindo por HTTPS aparecia como "DoH funciona"."""
+	if not dados or len(dados) < 12:
+		return "invalid", None, 0
+	rid, flags, _qd, an = struct.unpack(">HHHH", dados[:8])
+	if (qid is not None and rid != qid) or not (flags & 0x8000):
+		return "invalid", None, 0
+	rcode = flags & 0x000F
+	if rcode != 0:
+		return "rcode", rcode, an
+	if an < 1:
+		return "noanswer", rcode, an
+	return "ok", rcode, an
+
+
 def dns_query(server_ip, domain="example.com", timeout=2.0, attempts=1):
 	"""Consulta DNS (tipo A) direta a UM servidor, com a RESPOSTA VALIDADA.
 	Devolve um dict:
@@ -1798,18 +1822,11 @@ def dns_query(server_ip, domain="example.com", timeout=2.0, attempts=1):
 					rtt = (time.perf_counter() - inicio) * 1000
 					if len(dados) < 12:
 						continue
-					rid, flags, _qd, an = struct.unpack(">HHHH", dados[:8])
-					if rid != qid or not (flags & 0x8000):
+					motivo, rcode, an = validate_dns_response(dados, qid)
+					if motivo == "invalid":
 						continue  # nao e a resposta a esta consulta
-					rcode = flags & 0x000F
-					resultado.update(rtt_ms=rtt, rcode=rcode, answers=an)
-					if rcode != 0:
-						resultado["reason"] = "rcode"
-					elif an < 1:
-						resultado["reason"] = "noanswer"
-					else:
-						resultado["ok"] = True
-						resultado["reason"] = "ok"
+					resultado.update(rtt_ms=rtt, rcode=rcode, answers=an, reason=motivo)
+					resultado["ok"] = motivo == "ok"
 					return resultado
 		except OSError:
 			# Porta/rede inacessivel (ICMP do destino, rede fora do ar):
@@ -1902,7 +1919,8 @@ def find_best_dns(candidates=None, extra_ip=None, domain="example.com", timeout=
 
 	Devolve uma lista de dicts (ip, latency_ms, provider, e - so quando
 	samples>1 - jitter_ms/std_ms/loss_pct), ordenada do mais rapido para
-	o mais lento pela media (latency_ms). Servidores que nao
+	o mais lento pela media (latency_ms); na fase 2, menor perda
+	(loss_pct) vem antes da latencia. Servidores que nao
 	responderem ficam de fora."""
 	ips = list(candidates) if candidates is not None else list(DEFAULT_DNS_CANDIDATES)
 	if extra_ip and extra_ip not in ips:
@@ -1956,7 +1974,10 @@ def find_best_dns(candidates=None, extra_ip=None, domain="example.com", timeout=
 					"std_ms": stats["std"],
 					"loss_pct": stats["loss"],
 				})
-	fase2.sort(key=lambda r: r["latency_ms"])
+	# Estavel primeiro: quem perdeu consultas fica atras de quem respondeu
+	# todas, mesmo que a media de quem perdeu seja menor (a media so conta as
+	# respostas que chegaram). Entre perdas iguais, vale a menor latencia.
+	fase2.sort(key=lambda r: (r["loss_pct"], r["latency_ms"]))
 	return fase2
 
 
@@ -2035,9 +2056,10 @@ def test_doh(ip, domain="example.com", timeout=3.0):
 		)
 		with urllib.request.urlopen(req, timeout=timeout) as r:
 			corpo = r.read()
-			# Um cabecalho DNS valido tem 12 bytes - qualquer resposta menor
-			# que isso nao pode ser uma resposta DNS de verdade.
-			return r.status == 200 and len(corpo) >= 12
+			# Valida o conteudo (id, QR, NOERROR e >= 1 resposta): um
+			# REFUSED/SERVFAIL por HTTPS nao e "DoH funcionando".
+			qid = struct.unpack(">H", consulta[:2])[0]
+			return r.status == 200 and validate_dns_response(corpo, qid)[0] == "ok"
 	except Exception:
 		log.debugWarning("Network Tools: DoH test failed for %s", ip, exc_info=True)
 		return False
