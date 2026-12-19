@@ -2809,9 +2809,6 @@ msgstr "证书有效期至"
 msgid "Conexão recusada por {host}."
 msgstr "{host} 拒绝了连接。"
 
-msgid "Código de resposta"
-msgstr "响应代码"
-
 msgid "Endereço final"
 msgstr "最终地址"
 
@@ -2900,3 +2897,36 @@ msgstr "在此地址上测试 TCP 端口"
 
 msgid "Testar este endereço web"
 msgstr "测试此网址"
+
+msgid "Escutando em"
+msgstr "监听地址"
+
+msgid "Redirecionamentos"
+msgstr "重定向"
+
+msgid "{n}, código {status}"
+msgstr "{n} 次，状态码 {status}"
+
+msgid "Etapa {n}"
+msgstr "第 {n} 步"
+
+msgid "Código final"
+msgstr "最终状态码"
+
+msgid "HTTPS, criptografada"
+msgstr "HTTPS，已加密"
+
+msgid "HTTP, sem criptografia"
+msgstr "HTTP，未加密"
+
+msgid "este computador"
+msgstr "本机"
+
+msgid "rede local"
+msgstr "局域网"
+
+msgid "rede do provedor ou VPN"
+msgstr "运营商或 VPN 网络"
+
+msgid "internet"
+msgstr "互联网"

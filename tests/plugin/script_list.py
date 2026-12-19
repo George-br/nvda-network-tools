@@ -417,6 +417,10 @@ NT.fw.test_port_local = lambda pr, po: {"escutando": True, "processo": "x.exe", 
 NT.su.run_bg = lambda f: f()
 pg._fw_local_test_run("80", "TCP")
 check(shg and shg[-1][0] == "Teste de Porta Local" and "x.exe" in shg[-1][1] and "HTTP" in shg[-1][1], "_fw_local_test_run: mesmo resultado de antes")
+# com enderecos: mostra onde escuta e onde o teste foi feito
+NT.fw.test_port_local = lambda pr, po: {"escutando": True, "processo": "py.exe", "pid": 7, "regra_permite": False, "regra_nome": None, "so_regra_generica": False, "conexao_local_ok": True, "enderecos_escuta": ["172.20.56.57"], "endereco_testado": "172.20.56.57", "porta_comumente_bloqueada_pelo_provedor": False}
+pg._fw_local_test_run("80", "TCP")
+check("Escutando em" in shg[-1][1] and "Endereço testado" in shg[-1][1] and shg[-1][1].count("172.20.56.57") == 2, "teste de porta mostra endereco de escuta e endereco testado")
 class FD:
     ShowModal = lambda s: NT.wx.ID_OK
     porta = "8080"; protocolo = "UDP"

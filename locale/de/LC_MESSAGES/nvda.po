@@ -2986,9 +2986,6 @@ msgstr "Zertifikat gültig bis"
 msgid "Conexão recusada por {host}."
 msgstr "Verbindung von {host} abgelehnt."
 
-msgid "Código de resposta"
-msgstr "Antwortcode"
-
 msgid "Endereço final"
 msgstr "Endgültige Adresse"
 
@@ -3083,3 +3080,36 @@ msgstr "Einen TCP-Port auf dieser Adresse testen"
 
 msgid "Testar este endereço web"
 msgstr "Diese Webadresse testen"
+
+msgid "Escutando em"
+msgstr "Lauscht auf"
+
+msgid "Redirecionamentos"
+msgstr "Weiterleitungen"
+
+msgid "{n}, código {status}"
+msgstr "{n}, Code {status}"
+
+msgid "Etapa {n}"
+msgstr "Schritt {n}"
+
+msgid "Código final"
+msgstr "Endgültiger Code"
+
+msgid "HTTPS, criptografada"
+msgstr "HTTPS, verschlüsselt"
+
+msgid "HTTP, sem criptografia"
+msgstr "HTTP, unverschlüsselt"
+
+msgid "este computador"
+msgstr "dieser Computer"
+
+msgid "rede local"
+msgstr "lokales Netzwerk"
+
+msgid "rede do provedor ou VPN"
+msgstr "Provider- oder VPN-Netzwerk"
+
+msgid "internet"
+msgstr "Internet"

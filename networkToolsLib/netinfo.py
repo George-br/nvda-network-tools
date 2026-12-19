@@ -1533,6 +1533,45 @@ def _cert_info(sock):
 	return info
 
 
+_CGNAT = ipaddress.ip_network("100.64.0.0/10")
+
+
+def ip_scope(ip, local_ip=None):
+	"""Onde fica um IP: "self" (este computador), "lan" (rede local),
+	"cgnat" (rede compartilhada do provedor ou VPN, 100.64.0.0/10),
+	"internet", ou None se nao for um endereco comum (invalido, multicast,
+	nao especificado). Aceita IPv4 e IPv6 (inclusive IPv4 embutido em IPv6
+	e sufixo de zona %indice). `local_ip` e o IP local da conexao: quando
+	o destino e igual a ele, o destino e este computador, mesmo sendo um
+	IP da rede. O loopback e conferido ANTES do IP privado, porque o
+	modulo ipaddress tambem considera 127.0.0.1 privado."""
+	def _norm(valor):
+		try:
+			a = ipaddress.ip_address(str(valor).split("%", 1)[0].strip())
+		except ValueError:
+			return None
+		if a.version == 6 and a.ipv4_mapped is not None:
+			a = a.ipv4_mapped
+		return a
+	a = _norm(ip)
+	if a is None:
+		return None
+	if a.is_loopback:
+		return "self"
+	b = _norm(local_ip) if local_ip else None
+	if b is not None and a == b:
+		return "self"
+	if a.is_unspecified or a.is_multicast:
+		return None
+	if a.is_link_local or a.is_private:
+		return "lan"
+	if a.version == 4 and a in _CGNAT:
+		return "cgnat"
+	if a.is_global:
+		return "internet"
+	return None
+
+
 def web_check(url, timeout=10):
 	"""Testa um endereco web (http:// ou https://): resolve o nome, conecta,
 	faz um GET e segue os redirecionamentos (ate WEB_MAX_REDIRECTS). A
@@ -1545,6 +1584,8 @@ def web_check(url, timeout=10):
 	  chain            [{"url", "status", "ms"}] um item por consulta
 	  status           codigo da ultima resposta (None se nao houve)
 	  ip               IP que respondeu na ultima consulta
+	  local_ip         IP local da conexao da ultima consulta (serve para
+	                   saber se o destino e este proprio computador)
 	  dns_ms           tempo da resolucao do nome na primeira consulta
 	  total_ms         tempo total, de ponta a ponta
 	  cert             _cert_info() da ultima consulta HTTPS, ou None
@@ -1555,7 +1596,7 @@ def web_check(url, timeout=10):
 	                   "conn", "redirects", "url"
 	"""
 	r = {"url": url, "final_url": url, "chain": [], "status": None, "ip": None,
-		"dns_ms": None, "total_ms": None, "cert": None, "host": None,
+		"local_ip": None, "dns_ms": None, "total_ms": None, "cert": None, "host": None,
 		"error_kind": None, "error_detail": None}
 	ctx = ssl.create_default_context()
 	inicio = time.monotonic()
@@ -1593,6 +1634,10 @@ def web_check(url, timeout=10):
 			conn.connect()
 			try:
 				r["ip"] = conn.sock.getpeername()[0]
+			except OSError:
+				pass
+			try:
+				r["local_ip"] = conn.sock.getsockname()[0]
 			except OSError:
 				pass
 			r["cert"] = _cert_info(conn.sock) if https else None

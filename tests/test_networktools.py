@@ -388,6 +388,89 @@ Ação:                                 Permitir
 """
 
 
+NETSTAT_IP_ESPECIFICO = """
+  Proto  Local Address          Foreign Address        State           PID
+  TCP    172.20.56.57:80        0.0.0.0:0              LISTENING       1480
+  TCP    127.0.0.1:8080         0.0.0.0:0              LISTENING       500
+  TCP    192.168.1.5:8080       0.0.0.0:0              LISTENING       500
+  TCP    [::1]:9000             [::]:0                 LISTENING       600
+  TCP    [::]:3000              [::]:0                 LISTENING       700
+  TCP    0.0.0.0:3000           0.0.0.0:0              LISTENING       700
+"""
+
+
+class PortLocalAddressTests(unittest.TestCase):
+	"""O teste de conexao deve ir ao endereco em que o servico escuta, nao
+	sempre a 127.0.0.1 (servico preso a um IP da rede nao atende no loopback)."""
+
+	def _escuta(self):
+		with mock.patch.object(fw, "run", return_value=(True, NETSTAT_IP_ESPECIFICO)), \
+				mock.patch.object(fw, "_mapa_pid_processo", return_value={1480: "pythonw.exe"}):
+			return fw.list_listening_ports()
+
+	def test_listening_keeps_all_addresses(self):
+		por = {(i["protocolo"], i["porta"]): i for i in self._escuta()}
+		self.assertEqual(por[("TCP", 80)]["enderecos"], ["172.20.56.57"])
+		self.assertEqual(por[("TCP", 8080)]["enderecos"], ["127.0.0.1", "192.168.1.5"])
+		self.assertEqual(por[("TCP", 9000)]["enderecos"], ["::1"])
+		self.assertEqual(por[("TCP", 3000)]["enderecos"], ["::", "0.0.0.0"])
+		self.assertEqual(por[("TCP", 3000)]["endereco_local"], "[::]:3000")
+
+	def test_targets(self):
+		self.assertEqual(fw._alvos_de_conexao(["172.20.56.57"]), ["172.20.56.57"])
+		self.assertEqual(fw._alvos_de_conexao(["0.0.0.0"]), ["127.0.0.1"])
+		self.assertEqual(fw._alvos_de_conexao(["::", "0.0.0.0"]), ["::1", "127.0.0.1"])
+		self.assertEqual(fw._alvos_de_conexao([]), ["127.0.0.1"])
+
+	def _testar(self, porta, aceita):
+		tentados = []
+
+		def conecta(endereco, timeout=None):
+			tentados.append(endereco[0])
+			if endereco[0] not in aceita:
+				raise OSError("recusada")
+			return mock.MagicMock()
+
+		with mock.patch.object(fw, "list_listening_ports", return_value=self._escuta()), \
+				mock.patch.object(fw, "find_matching_active_rule", return_value=(None, False)), \
+				mock.patch.object(fw.socket, "create_connection", side_effect=conecta):
+			r = fw.test_port_local("TCP", porta, timeout=0.1)
+		return r, tentados
+
+	def test_service_bound_to_lan_ip_is_ok(self):
+		r, tentados = self._testar(80, {"172.20.56.57"})
+		self.assertTrue(r["escutando"])
+		self.assertTrue(r["conexao_local_ok"])
+		self.assertEqual(tentados, ["172.20.56.57"])
+		self.assertEqual(r["endereco_testado"], "172.20.56.57")
+		self.assertEqual(r["enderecos_escuta"], ["172.20.56.57"])
+
+	def test_second_address_answers(self):
+		r, tentados = self._testar(8080, {"192.168.1.5"})
+		self.assertTrue(r["conexao_local_ok"])
+		self.assertEqual(tentados, ["127.0.0.1", "192.168.1.5"])
+		self.assertEqual(r["endereco_testado"], "192.168.1.5")
+
+	def test_failure_lists_tested_addresses(self):
+		r, tentados = self._testar(3000, set())
+		self.assertFalse(r["conexao_local_ok"])
+		self.assertEqual(r["endereco_testado"], "::1, 127.0.0.1")
+
+	def test_nothing_listening_tests_loopback(self):
+		r, tentados = self._testar(5555, set())
+		self.assertFalse(r["escutando"])
+		self.assertFalse(r["conexao_local_ok"])
+		self.assertEqual(tentados, ["127.0.0.1"])
+		self.assertEqual(r["enderecos_escuta"], [])
+
+	def test_udp_has_no_connection_test(self):
+		with mock.patch.object(fw, "list_listening_ports", return_value=[]), \
+				mock.patch.object(fw, "find_matching_active_rule", return_value=(None, False)):
+			r = fw.test_port_local("UDP", 5353)
+		self.assertIsNone(r["conexao_local_ok"])
+		self.assertIsNone(r["endereco_testado"])
+
+
 class FirewallRulesTests(unittest.TestCase):
 	def _rules(self, saida):
 		with mock.patch.object(fw, "run", return_value=(True, saida)):
@@ -719,6 +802,32 @@ class MenuItemsTests(unittest.TestCase):
 			self.assertIn(esperado, ids)
 
 
+class IpScopeTests(unittest.TestCase):
+	def test_scopes(self):
+		casos = [
+			("127.0.0.1", "self"), ("::1", "self"), ("::ffff:127.0.0.1", "self"),
+			("10.0.0.5", "lan"), ("192.168.1.1", "lan"), ("172.16.0.1", "lan"), ("172.31.255.254", "lan"),
+			("169.254.10.10", "lan"), ("fe80::1%12", "lan"), ("fd00::1", "lan"), ("::ffff:192.168.1.9", "lan"),
+			("100.64.0.1", "cgnat"), ("100.127.255.254", "cgnat"),
+			("8.8.8.8", "internet"), ("93.184.216.34", "internet"), ("2001:4860:4860::8888", "internet"),
+			("172.32.0.1", "internet"), ("100.128.0.1", "internet"),
+			("0.0.0.0", None), ("::", None), ("224.0.0.1", None), ("ff02::1", None), ("nao-e-ip", None), ("", None), (None, None),
+		]
+		for ip, esperado in casos:
+			self.assertEqual(net.ip_scope(ip), esperado, ip)
+
+	def test_loopback_is_checked_before_private(self):
+		# o modulo ipaddress considera 127.0.0.1 privado; aqui ele e "este computador"
+		self.assertTrue(__import__("ipaddress").ip_address("127.0.0.1").is_private)
+		self.assertEqual(net.ip_scope("127.0.0.1"), "self")
+
+	def test_own_address_is_this_computer(self):
+		self.assertEqual(net.ip_scope("172.20.56.57", "172.20.56.57"), "self")
+		self.assertEqual(net.ip_scope("172.20.56.57", "172.20.56.10"), "lan")
+		self.assertEqual(net.ip_scope("fe80::1%3", "fe80::1"), "self")
+		self.assertEqual(net.ip_scope("8.8.8.8", "8.8.8.8"), "self")
+
+
 class WebCheckTests(unittest.TestCase):
 	"""net.web_check() contra servidores locais (127.0.0.1): nada de internet."""
 
@@ -766,6 +875,7 @@ class WebCheckTests(unittest.TestCase):
 		self.assertEqual(d["status"], 200)
 		self.assertEqual(d["ip"], "127.0.0.1")
 		self.assertEqual([c["status"] for c in d["chain"]], [200])
+		self.assertEqual(d["local_ip"], "127.0.0.1")
 		self.assertIsNone(d["cert"])
 		self.assertIsNotNone(d["total_ms"])
 

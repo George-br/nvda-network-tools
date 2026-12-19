@@ -110,19 +110,27 @@ def list_listening_ports():
 			"protocolo": proto,
 			"porta": int(porta),
 			"endereco_local": local,
+			"endereco": _addr.strip("[]"),
 			"pid": pid,
 			"processo": pid_map.get(pid, "?"),
 		})
-	# Remove duplicatas (o mesmo par protocolo/porta/pid pode aparecer
-	# 2 vezes, uma para IPv4 e outra para IPv6).
-	vistos = set()
+	# Junta as linhas repetidas (o mesmo par protocolo/porta/pid aparece
+	# 2 vezes quando escuta em IPv4 e IPv6, ou em varios IPs). Fica um item
+	# por porta, mas "enderecos" guarda TODOS os enderecos em que ela
+	# escuta - o teste de conexao precisa saber onde o servico atende.
+	por_chave = {}
 	unicos = []
 	for item in achados:
 		chave = (item["protocolo"], item["porta"], item["pid"])
-		if chave in vistos:
-			continue
-		vistos.add(chave)
-		unicos.append(item)
+		existente = por_chave.get(chave)
+		if existente is None:
+			item["enderecos"] = [item["endereco"]]
+			por_chave[chave] = item
+			unicos.append(item)
+		elif item["endereco"] not in existente["enderecos"]:
+			existente["enderecos"].append(item["endereco"])
+	for item in unicos:
+		del item["endereco"]
 	unicos.sort(key=lambda i: (i["porta"], i["protocolo"]))
 	return unicos
 
@@ -563,6 +571,24 @@ def find_matching_active_rule(protocolo, porta, direction="in"):
 	return None, False
 
 
+def _alvos_de_conexao(enderecos):
+	"""Enderecos onde o teste de conexao deve tentar, a partir dos enderecos
+	em que a porta escuta. "0.0.0.0" e "::" (todos os enderecos) viram o
+	loopback correspondente; um IP especifico e testado nele mesmo, porque
+	um servico preso a esse IP nao atende em 127.0.0.1. Sem informacao
+	nenhuma (nada escutando), usa 127.0.0.1."""
+	alvos = []
+	for a in enderecos or []:
+		a = (a or "").strip()
+		if a in ("0.0.0.0", ""):
+			a = "127.0.0.1"
+		elif a == "::":
+			a = "::1"
+		if a not in alvos:
+			alvos.append(a)
+	return alvos or ["127.0.0.1"]
+
+
 def test_port_local(protocolo, porta, timeout=2):
 	"""Testa uma porta usando SOMENTE informacoes e conexoes locais - nunca
 	sai da maquina para a internet, entao nao pode falhar por bloqueio de
@@ -574,7 +600,9 @@ def test_port_local(protocolo, porta, timeout=2):
 	     (reaproveita a mesma logica de list_listening_ports).
 	  2) Se existe uma regra de firewall de ENTRADA ativa que permite
 	     aquela porta/protocolo (find_matching_active_rule).
-	  3) Para TCP, uma tentativa real de conexao a 127.0.0.1:porta - o
+	  3) Para TCP, uma tentativa real de conexao NO ENDERECO em que a porta
+	     escuta (127.0.0.1 quando escuta em 0.0.0.0; ::1 quando escuta em
+	     "::"; o proprio IP quando o servico escuta so em um IP da rede) - o
 	     jeito mais direto de confirmar que algo aceita conexao ali agora.
 	     Isto NAO confirma alcance vindo de fora da rede (isso dependeria
 	     do NAT do roteador e do provedor, fora do alcance de qualquer
@@ -601,6 +629,10 @@ def test_port_local(protocolo, porta, timeout=2):
 	             pelo menos uma regra generica de programa ativa que
 	             cobre a porta (o nome dela de proposito nao e devolvido).
 	  "conexao_local_ok": True/False para TCP; None para UDP (nao testavel)
+	  "enderecos_escuta": enderecos em que a porta escuta agora (vazio se
+	             nada escuta)
+	  "endereco_testado": endereco em que a conexao foi tentada (o que
+	             respondeu; se nenhum, todos os tentados); None para UDP
 	  "porta_comumente_bloqueada_pelo_provedor": True se a porta esta
 	             entre as que provedores costumam bloquear por padrao -
 	             vale avisar o usuario disso, ja que mesmo um resultado
@@ -609,22 +641,34 @@ def test_port_local(protocolo, porta, timeout=2):
 	protocolo = (protocolo or "").strip().upper()
 	porta_int = int(porta)
 
-	escutando, processo, pid = False, None, None
+	escutando, processo, pid, enderecos = False, None, None, []
 	for item in list_listening_ports():
 		if item["porta"] == porta_int and item["protocolo"] == protocolo:
-			escutando, processo, pid = True, item["processo"], item["pid"]
-			break
+			if not escutando:
+				escutando, processo, pid = True, item["processo"], item["pid"]
+			# Pode haver mais de um processo na mesma porta (enderecos
+			# diferentes): junta os enderecos de todos.
+			for a in item.get("enderecos") or []:
+				if a not in enderecos:
+					enderecos.append(a)
 
 	regra, regra_especifica = find_matching_active_rule(protocolo, porta_int, "in")
 
 	conexao_local_ok = None
+	endereco_testado = None
 	if protocolo == "TCP":
 		conexao_local_ok = False
-		try:
-			with socket.create_connection(("127.0.0.1", porta_int), timeout=timeout):
-				conexao_local_ok = True
-		except Exception:
-			conexao_local_ok = False
+		alvos = _alvos_de_conexao(enderecos)
+		for alvo in alvos:
+			try:
+				with socket.create_connection((alvo, porta_int), timeout=timeout):
+					conexao_local_ok = True
+					endereco_testado = alvo
+					break
+			except Exception:
+				continue
+		if endereco_testado is None:
+			endereco_testado = ", ".join(alvos)
 
 	return {
 		"escutando": escutando,
@@ -635,5 +679,7 @@ def test_port_local(protocolo, porta, timeout=2):
 		"regra_especifica": True if (regra and regra_especifica) else None,
 		"so_regra_generica": bool(regra and not regra_especifica),
 		"conexao_local_ok": conexao_local_ok,
+		"enderecos_escuta": enderecos,
+		"endereco_testado": endereco_testado,
 		"porta_comumente_bloqueada_pelo_provedor": porta_int in PORTAS_COMUMENTE_BLOQUEADAS_PELO_PROVEDOR,
 	}

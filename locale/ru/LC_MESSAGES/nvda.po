@@ -2964,9 +2964,6 @@ msgstr "Сертификат действителен до"
 msgid "Conexão recusada por {host}."
 msgstr "Соединение отклонено хостом {host}."
 
-msgid "Código de resposta"
-msgstr "Код ответа"
-
 msgid "Endereço final"
 msgstr "Конечный адрес"
 
@@ -3056,3 +3053,36 @@ msgstr "Проверить TCP-порт на этом адресе"
 
 msgid "Testar este endereço web"
 msgstr "Проверить этот веб-адрес"
+
+msgid "Escutando em"
+msgstr "Прослушивается на"
+
+msgid "Redirecionamentos"
+msgstr "Перенаправления"
+
+msgid "{n}, código {status}"
+msgstr "{n}, код {status}"
+
+msgid "Etapa {n}"
+msgstr "Шаг {n}"
+
+msgid "Código final"
+msgstr "Итоговый код"
+
+msgid "HTTPS, criptografada"
+msgstr "HTTPS, зашифровано"
+
+msgid "HTTP, sem criptografia"
+msgstr "HTTP, без шифрования"
+
+msgid "este computador"
+msgstr "этот компьютер"
+
+msgid "rede local"
+msgstr "локальная сеть"
+
+msgid "rede do provedor ou VPN"
+msgstr "сеть провайдера или VPN"
+
+msgid "internet"
+msgstr "интернет"

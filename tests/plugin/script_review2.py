@@ -303,17 +303,24 @@ base = {"url": "https://exemplo.com/", "final_url": "https://www.exemplo.com/", 
         "cert": {"subject": "exemplo.com", "issuer": "CA Teste", "not_after": "2027-01-10", "days_left": 24}}
 t, txt = web(base)
 check(t == "Teste Web - www.exemplo.com", "web: titulo com o host final")
-check("Resultado: O site respondeu normalmente." in txt and "Código de resposta: 200 - Sucesso" in txt, "web: resultado e codigo com a classe")
-check("Redirecionamento: 301 para https://www.exemplo.com/" in txt and "Endereço final: https://www.exemplo.com/" in txt, "web: mostra a cadeia de redirecionamento e o endereco final")
+check("Resultado: O site respondeu normalmente." in txt and "Código final: 200 - Sucesso" in txt and "Código de resposta" not in txt, "web: resultado e codigo final com a classe")
+check("Redirecionamentos: 1, código 301" in txt and "Endereço final: https://www.exemplo.com/" in txt and txt.count("https://www.exemplo.com/") == 1, "web: um redirecionamento = quantidade e codigo; o destino so no endereco final")
+linhas_web = [l.split(":")[0] for l in txt.split("\n")]
+check(linhas_web.index("Redirecionamentos") < linhas_web.index("Endereço final") < linhas_web.index("Código final") < linhas_web.index("Conexão") < linhas_web.index("IP de destino") < linhas_web.index("Tempo do DNS"), "web: ordem das linhas (redirecionamentos, endereco final, codigo final, conexao, IP, tempos)")
+check("Conexão: HTTPS, criptografada" in txt and "IP de destino: 93.184.216.34, internet" in txt, "web: conexao HTTPS e tipo do IP (internet)")
 check("IP de destino: 93.184.216.34" in txt and "Tempo do DNS: 12 ms" in txt and "Tempo total: 240 ms" in txt, "web: IP e tempos")
 check("Certificado válido até: 2027-01-10" in txt and "Certificado emitido por: CA Teste" in txt and "Aviso" not in txt, "web: certificado sem aviso com 24 dias")
 two = dict(base, chain=[{"url": "http://exemplo.com/", "status": 301, "ms": 5}, {"url": "https://exemplo.com/", "status": 302, "ms": 5}, {"url": "https://www.exemplo.com/", "status": 200, "ms": 5}])
 t, txt = web(two)
-check(txt.count("Redirecionamento: ") == 2 and "302 para https://www.exemplo.com/" in txt, "web: cada redirecionamento numa linha propria (para a lista)")
+check("Redirecionamentos: 2" in txt and "Etapa 1: 301 para https://exemplo.com/" in txt and "Etapa 2: 302 para https://www.exemplo.com/" in txt, "web: varios redirecionamentos = quantidade e uma linha por etapa, na ordem")
+t, txt = web(dict(base, final_url="http://pc.local/", url="http://pc.local/", chain=[{"url": "http://pc.local/", "status": 200, "ms": 5}], ip="172.20.56.57", local_ip="172.20.56.57"))
+check("Conexão: HTTP, sem criptografia" in txt and "IP de destino: 172.20.56.57, este computador" in txt and "Redirecionamentos" not in txt, "web: HTTP sem criptografia, destino igual ao IP local = este computador, sem linha de redirecionamento")
+t, txt = web(dict(base, ip="192.168.1.1", local_ip="192.168.1.50"))
+check("IP de destino: 192.168.1.1, rede local" in txt, "web: IP privado = rede local")
 t, txt = web(dict(base, cert=dict(base["cert"], days_left=5)))
 check("Aviso: O certificado vence em 5 dias." in txt, "web: avisa quando o certificado vence em ate 14 dias")
 t, txt = web(dict(base, status=404, chain=[{"url": "https://exemplo.com/", "status": 404, "ms": 50}], final_url="https://exemplo.com/"))
-check("Código de resposta: 404 - Página não encontrada" in txt and "O servidor respondeu, mas com um erro." in txt and "Endereço final" not in txt, "web: 404 e sem endereco final repetido")
+check("Código final: 404 - Página não encontrada" in txt and "O servidor respondeu, mas com um erro." in txt and "Endereço final" not in txt, "web: 404 e sem endereco final repetido")
 t, txt = web(dict(base, status=503, chain=base["chain"][:1]))
 check("503 - Erro do servidor" in txt, "web: 5xx = erro do servidor")
 for kind, trecho in (("dns", "Não foi possível resolver o nome www.exemplo.com"), ("timeout", "Tempo esgotado"), ("refused", "Conexão recusada"),
@@ -321,7 +328,7 @@ for kind, trecho in (("dns", "Não foi possível resolver o nome www.exemplo.com
         ("cert_other", "validar o certificado"), ("tls", "conexão segura"), ("conn", "Falha ao conectar"), ("redirects", "mais de 5")):
     t, txt = web({"url": "https://exemplo.com/", "final_url": "https://exemplo.com/", "host": "www.exemplo.com", "chain": [], "status": None,
                   "ip": None, "dns_ms": None, "total_ms": 30, "cert": None, "error_kind": kind})
-    check(trecho in txt.split("\n")[1] and "Código de resposta" not in txt, "web: falha '%s' explicada em Resultado" % kind)
+    check(trecho in txt.split("\n")[1] and "Código final" not in txt and "Conexão:" not in txt, "web: falha '%s' explicada em Resultado" % kind)
 
 
 print("== plugin: validadores dos dialogos (capturados)")

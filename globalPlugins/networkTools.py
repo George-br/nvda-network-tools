@@ -2029,23 +2029,47 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 				classe = None
 			codigo = ("%s - %s" % (status, classe) if classe else str(status)) if status else None
 			cadeia = d.get("chain") or []
-			redirs = [
-				(_("Redirecionamento"), _("{status} para {url}").format(status=c["status"], url=cadeia[i + 1]["url"]))
-				for i, c in enumerate(cadeia[:-1])
+			# Redirecionamentos, na ordem em que aconteceram. Com um so, o
+			# destino fica em "Endereco final" (sem repetir); com varios,
+			# cada etapa mostra o codigo e o endereco para onde levou.
+			passos = [
+				(c["status"], cadeia[i + 1]["url"]) for i, c in enumerate(cadeia[:-1])
 			]
+			redirs = []
+			if len(passos) == 1:
+				redirs.append((_("Redirecionamentos"), _("{n}, código {status}").format(n=1, status=passos[0][0])))
+			elif passos:
+				redirs.append((_("Redirecionamentos"), str(len(passos))))
+				for n, (cod, dest) in enumerate(passos, 1):
+					redirs.append((_("Etapa {n}").format(n=n), _("{status} para {url}").format(status=cod, url=dest)))
 			cert = d.get("cert") or {}
 			dias = cert.get("days_left")
 			aviso = None
 			if dias is not None and 0 <= dias <= 14:
 				aviso = _("O certificado vence em {n} dias.").format(n=dias)
 			final = d.get("final_url")
+			conexao = None
+			if status and not d.get("error_kind") and final:
+				if final.lower().startswith("https://"):
+					conexao = _("HTTPS, criptografada")
+				elif final.lower().startswith("http://"):
+					conexao = _("HTTP, sem criptografia")
+			ip = d.get("ip")
+			tipo = {
+				"self": _("este computador"),
+				"lan": _("rede local"),
+				"cgnat": _("rede do provedor ou VPN"),
+				"internet": _("internet"),
+			}.get(net.ip_scope(ip, d.get("local_ip"))) if ip else None
+			ip_txt = "%s, %s" % (ip, tipo) if (ip and tipo) else ip
 			wx.CallAfter(self._show_info, _("Teste Web - {host}").format(host=host), su.fmt(
 				(_("Endereço testado"), url),
 				(_("Resultado"), resultado),
-				(_("Código de resposta"), codigo),
 				*redirs,
 				(_("Endereço final"), final if final != url and not d.get("error_kind") else None),
-				(_("IP de destino"), d.get("ip")),
+				(_("Código final"), codigo),
+				(_("Conexão"), conexao),
+				(_("IP de destino"), ip_txt),
 				(_("Tempo do DNS"), _("{v} ms").format(v=d["dns_ms"]) if d.get("dns_ms") is not None else None),
 				(_("Tempo total"), _("{v} ms").format(v=d["total_ms"]) if d.get("total_ms") is not None else None),
 				(_("Certificado emitido para"), cert.get("subject")),
@@ -4371,6 +4395,8 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			]
 			if r["escutando"]:
 				linhas.append((_("Processo"), _("{proc} (PID {pid})").format(proc=r["processo"], pid=r["pid"])))
+				if r.get("enderecos_escuta"):
+					linhas.append((_("Escutando em"), ", ".join(r["enderecos_escuta"])))
 			linhas.append((
 				_("Regra de firewall permitindo"),
 				_("Sim") if r["regra_permite"] else _("Não encontrada"),
@@ -4390,6 +4416,8 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 					_("Conexão local de teste"),
 					_("Bem-sucedida") if r["conexao_local_ok"] else _("Falhou"),
 				))
+				if r.get("endereco_testado"):
+					linhas.append((_("Endereço testado"), r["endereco_testado"]))
 			if r["porta_comumente_bloqueada_pelo_provedor"]:
 				# translators: aviso mostrado quando a porta testada esta entre
 				# as que provedores de internet costumam bloquear por padrao,

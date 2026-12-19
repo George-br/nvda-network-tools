@@ -2978,9 +2978,6 @@ msgstr "Certificato valido fino al"
 msgid "Conexão recusada por {host}."
 msgstr "Connessione rifiutata da {host}."
 
-msgid "Código de resposta"
-msgstr "Codice di risposta"
-
 msgid "Endereço final"
 msgstr "Indirizzo finale"
 
@@ -3072,3 +3069,36 @@ msgstr "Testa una porta TCP su questo indirizzo"
 
 msgid "Testar este endereço web"
 msgstr "Testa questo indirizzo web"
+
+msgid "Escutando em"
+msgstr "In ascolto su"
+
+msgid "Redirecionamentos"
+msgstr "Reindirizzamenti"
+
+msgid "{n}, código {status}"
+msgstr "{n}, codice {status}"
+
+msgid "Etapa {n}"
+msgstr "Passaggio {n}"
+
+msgid "Código final"
+msgstr "Codice finale"
+
+msgid "HTTPS, criptografada"
+msgstr "HTTPS, crittografata"
+
+msgid "HTTP, sem criptografia"
+msgstr "HTTP, non crittografata"
+
+msgid "este computador"
+msgstr "questo computer"
+
+msgid "rede local"
+msgstr "rete locale"
+
+msgid "rede do provedor ou VPN"
+msgstr "rete del provider o VPN"
+
+msgid "internet"
+msgstr "internet"
