@@ -2933,3 +2933,15 @@ msgstr "互联网"
 
 msgid "Processo {n}"
 msgstr "进程 {n}"
+
+msgid "Perfil de domínio"
+msgstr "域配置文件"
+
+msgid "Perfil privado"
+msgstr "专用配置文件"
+
+msgid "Perfil público"
+msgstr "公用配置文件"
+
+msgid "Não foi possível determinar"
+msgstr "无法确定"

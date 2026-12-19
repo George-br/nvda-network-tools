@@ -10,6 +10,7 @@ import csv
 import io
 import ntpath
 import socket
+import contextlib
 
 from . import regexes as rx
 from .sysutils import run, run_rc
@@ -169,6 +170,35 @@ def _parse_valores(valores):
 	return d
 
 
+def _regra_ativa_por_palavra(valor):
+	"""True/False pela palavra do campo Enabled; None se nao reconheci."""
+	v = (valor or "").strip().lower()
+	if v in rx.DHCP_YES_WORDS:
+		return True
+	if v in rx.NO_WORDS:
+		return False
+	return None
+
+
+def _regras_ativas_com(direction):
+	"""{nome_em_minusculas: Enabled} pelo COM, ou {} se indisponivel. Se
+	duas regras tem o mesmo nome, so conta ativa se alguma das duas for."""
+	mapa = {}
+	try:
+		with _policy() as pol:
+			if pol is None:
+				return {}
+			dir_com = 1 if direction == "in" else 2
+			for r in pol.Rules:
+				if int(r.Direction) != dir_com:
+					continue
+				nome = (r.Name or "").strip().lower()
+				mapa[nome] = bool(mapa.get(nome)) or bool(r.Enabled)
+	except Exception:
+		return {}
+	return mapa
+
+
 def list_firewall_rules(direction="in"):
 	"""Le TODAS as regras de firewall na direcao pedida ("in" ou "out"),
 	independente de quem as criou (Windows, outro programa, ou este
@@ -194,8 +224,15 @@ def list_firewall_rules(direction="in"):
 		valores = [_valor_apos_dois_pontos(l) for l in demais]
 		d = _parse_valores(valores)
 		d["nome"] = nome
-		d["ativa"] = d.get("enabled", "").strip().lower() in rx.DHCP_YES_WORDS
+		d["ativa"] = _regra_ativa_por_palavra(d.get("enabled"))
 		regras.append(d)
+	if any(r["ativa"] is None for r in regras):
+		# Palavra de "Enabled" de um idioma que nao conheco: pergunta ao COM,
+		# que devolve um booleano (por nome e direcao).
+		mapa = _regras_ativas_com(direction)
+		for r in regras:
+			if r["ativa"] is None:
+				r["ativa"] = mapa.get(r["nome"].strip().lower()) if mapa else None
 	contagem = {}
 	for r in regras:
 		v = (r.get("localip") or "").strip().lower()
@@ -397,33 +434,116 @@ def service_state():
 # 7) Status do firewall por perfil
 # ---------------------------------------------------------------------------
 
+# Perfis do Firewall do Windows no COM (NET_FW_PROFILE_TYPE2): Dominio,
+# Privado e Publico. O mesmo valor sai em "CurrentProfileTypes" (mascara).
+_PERFIS_COM = (("domain", 1), ("private", 2), ("public", 4))
+
+
+@contextlib.contextmanager
+def _policy():
+	"""Abre a politica do Firewall do Windows pelo COM (HNetCfg.FwPolicy2),
+	que devolve numeros e booleanos - nao depende do idioma do Windows como
+	o texto do netsh. Usa comtypes, que o NVDA ja traz (o mesmo que o netinfo
+	usa para o WMI). Devolve None se o COM nao estiver disponivel ou falhar
+	(fora do Windows, politica bloqueada...): quem chama volta ao netsh."""
+	com = None
+	pol = None
+	try:
+		import comtypes
+		import comtypes.client
+		try:
+			comtypes.CoInitialize()
+			com = comtypes
+		except OSError:
+			com = None  # a thread ja estava inicializada: so nao desfaz depois
+		pol = comtypes.client.CreateObject("HNetCfg.FwPolicy2")
+	except Exception:
+		pol = None
+	try:
+		yield pol
+	finally:
+		if com is not None:
+			try:
+				com.CoUninitialize()
+			except Exception:
+				pass
+
+
+def _com_enabled(pol, perfil):
+	"""FirewallEnabled(perfil) do COM, com as duas sintaxes que o comtypes
+	aceita para propriedade com parametro."""
+	try:
+		return bool(pol.FirewallEnabled(perfil))
+	except TypeError:
+		return bool(pol.FirewallEnabled[perfil])
+
+
+def _perfis_ativos_com(pol):
+	"""Mascara dos perfis em uso agora (CurrentProfileTypes), ou None."""
+	try:
+		return int(pol.CurrentProfileTypes)
+	except Exception:
+		return None
+
+
+def _estado_por_palavra(valor):
+	"""True/False se o texto do netsh for uma palavra conhecida de ligado/
+	desligado; None se nao reconheci (nunca vira "desligado" por engano)."""
+	v = (valor or "").strip().lower()
+	if v in rx.ON_WORDS:
+		return True
+	if v in rx.OFF_WORDS:
+		return False
+	return None
+
+
 def firewall_profiles_state():
-	"""Le o estado (ligado/desligado) de cada perfil de rede (Dominio,
-	Privado, Publico). O rotulo "State" nao vem seguido de dois-pontos
-	neste comando especifico do netsh (formato "State    ON", com espacos,
-	nao "State: ON") - entao pegamos sempre a PRIMEIRA linha de conteudo
-	de cada bloco (logo apos o titulo e o tracejado) e usamos a ULTIMA
-	palavra dela como o valor, o que funciona tanto para "State    ON"
-	quanto para variantes traduzidas do rotulo."""
+	"""Le o estado (ligado/desligado/desconhecido) de cada perfil de rede
+	(Dominio, Privado, Publico). Cada item: {"perfil": titulo, "id":
+	"domain"/"private"/"public" (so se conhecido), "valor_bruto", "ligado":
+	True/False/None, "ativo": True se e o perfil em uso agora (None se nao
+	sei)}.
+
+	A fonte principal e o COM (FirewallEnabled), que independe do idioma.
+	O titulo vem do netsh (ja traduzido pelo Windows); se o netsh falhar, o
+	"perfil" vem vazio e quem mostra usa o "id". Sem COM, o estado sai da
+	ultima palavra da primeira linha de cada bloco do netsh ("State  ON"),
+	conferida contra palavras conhecidas: uma palavra desconhecida da
+	"ligado": None, e NAO "desligado" (antes, um idioma nao listado fazia o
+	firewall ligado aparecer como Desligado)."""
 	ok, out = run(["netsh", "advfirewall", "show", "allprofiles", "state"], timeout=15)
-	if not ok or not out.strip():
-		return []
-	blocos = re.split(r"\r?\n\s*\r?\n", out.strip())
 	perfis = []
-	for bloco in blocos:
-		linhas = [l for l in bloco.splitlines() if l.strip()]
-		if len(linhas) < 2:
-			continue
-		titulo = linhas[0].strip().rstrip(":")
-		demais = [l for l in linhas[1:] if not re.match(r"^-{3,}\s*$", l.strip())]
-		if not demais:
-			continue
-		partes = demais[0].strip().split()
-		if not partes:
-			continue
-		valor_bruto = partes[-1]
-		ligado = valor_bruto.strip().lower() in rx.ON_WORDS
-		perfis.append({"perfil": titulo, "valor_bruto": valor_bruto, "ligado": ligado})
+	if ok and out.strip():
+		blocos = re.split(r"\r?\n\s*\r?\n", out.strip())
+		for bloco in blocos:
+			linhas = [l for l in bloco.splitlines() if l.strip()]
+			if len(linhas) < 2:
+				continue
+			titulo = linhas[0].strip().rstrip(":")
+			demais = [l for l in linhas[1:] if not re.match(r"^-{3,}\s*$", l.strip())]
+			if not demais:
+				continue
+			partes = demais[0].strip().split()
+			if not partes:
+				continue
+			valor_bruto = partes[-1]
+			perfis.append({"perfil": titulo, "valor_bruto": valor_bruto,
+				"ligado": _estado_por_palavra(valor_bruto), "ativo": None})
+	try:
+		with _policy() as pol:
+			if pol is not None:
+				ativos = _perfis_ativos_com(pol)
+				do_com = []
+				for ident, bit in _PERFIS_COM:
+					do_com.append((ident, _com_enabled(pol, bit), None if ativos is None else bool(ativos & bit)))
+				if len(perfis) == 3:
+					for item, (ident, lig, atv) in zip(perfis, do_com):
+						item.update(id=ident, ligado=lig, ativo=atv)
+				else:
+					perfis = [{"perfil": "", "id": ident, "valor_bruto": "ON" if lig else "OFF",
+						"ligado": lig, "ativo": atv} for ident, lig, atv in do_com]
+	except Exception:
+		pass  # COM falhou no meio: fica o que o netsh deu
 	return perfis
 
 

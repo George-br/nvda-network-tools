@@ -3063,3 +3063,15 @@ msgstr "internet"
 
 msgid "Processo {n}"
 msgstr "Process {n}"
+
+msgid "Perfil de domínio"
+msgstr "Domain profile"
+
+msgid "Perfil privado"
+msgstr "Private profile"
+
+msgid "Perfil público"
+msgstr "Public profile"
+
+msgid "Não foi possível determinar"
+msgstr "Could not be determined"

@@ -4358,12 +4358,25 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 					"Não foi possível consultar o status do firewall. Ele pode estar "
 					"bloqueado por política de grupo ou o serviço pode não estar respondendo."))
 				return
-			linhas = [
-				_("{perfil}: {status}").format(
-					perfil=p["perfil"],
-					status=_("Ligado") if p["ligado"] else _("Desligado"),
-				) for p in perfis
-			]
+			nomes = {
+				"domain": _("Perfil de domínio"),
+				"private": _("Perfil privado"),
+				"public": _("Perfil público"),
+			}
+			linhas = []
+			for p in perfis:
+				if p["ligado"] is None:
+					# Palavra que nao reconheci e sem resposta do COM: nao
+					# afirma "Desligado" (podia estar ligado).
+					status = _("Não foi possível determinar")
+				else:
+					status = _("Ligado") if p["ligado"] else _("Desligado")
+				linha = _("{perfil}: {status}").format(
+					perfil=p["perfil"] or nomes.get(p.get("id"), p.get("id") or ""),
+					status=status)
+				if p.get("ativo"):
+					linha += _(" (em uso agora)")
+				linhas.append(linha)
 			wx.CallAfter(self._show, _("Status do Firewall por Perfil"), "\n".join(linhas))
 		su.run_bg(worker)
 

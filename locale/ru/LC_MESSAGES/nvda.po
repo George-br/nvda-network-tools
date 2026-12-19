@@ -3089,3 +3089,15 @@ msgstr "интернет"
 
 msgid "Processo {n}"
 msgstr "Процесс {n}"
+
+msgid "Perfil de domínio"
+msgstr "Профиль домена"
+
+msgid "Perfil privado"
+msgstr "Частный профиль"
+
+msgid "Perfil público"
+msgstr "Общий профиль"
+
+msgid "Não foi possível determinar"
+msgstr "Не удалось определить"

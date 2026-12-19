@@ -201,6 +201,15 @@ DHCP_YES_WORDS = {"yes", "sí", "si", "sim", "oui", "ja", "sì", "да", "是"}
 ON_WORDS = {"on", "activado", "activada", "ativado", "activé", "activada",
 	"aktiviert", "attivo", "attiva", "включено", "开启", "已启用"}
 
+# Palavras que significam "desligado" (State) e "nao" (Enabled de uma regra).
+# Servem para distinguir "sei que esta desligado" de "nao reconheci a
+# palavra": o que nao estiver em ON_WORDS nem aqui e DESCONHECIDO (None), e
+# nunca deve ser mostrado como "Desligado".
+OFF_WORDS = {"off", "desativado", "desactivado", "désactivé", "desactive",
+	"deaktiviert", "disattivato", "disattivo", "disattiva", "выключено",
+	"关闭", "已关闭", "已禁用"}
+NO_WORDS = {"no", "não", "nao", "non", "nein", "нет", "否"}
+
 # --- netsh advfirewall firewall show rule (campo "Action") ---
 # Mesmo espirito de DHCP_YES_WORDS/ON_WORDS: o rotulo de acao "Allow" vem
 # traduzido conforme o idioma do Windows. Usado por
@@ -208,6 +217,9 @@ ON_WORDS = {"on", "activado", "activada", "ativado", "activé", "activada",
 # fato PERMITEM a porta (nao as que bloqueiam).
 ALLOW_WORDS = {"allow", "permitir", "autoriser", "zulassen", "consentito",
 	"consenti", "разрешить", "允许"}
+
+BLOCK_WORDS = {"block", "bloquear", "bloquer", "blockieren", "blocca", "bloccare",
+	"блокировать", "阻止"}
 
 # --- netsh advfirewall firewall show rule (valor "Any" de LocalPort/Protocol) ---
 # Palavra que o netsh imprime quando o campo nao restringe nada ("Any" em

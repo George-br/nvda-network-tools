@@ -3116,3 +3116,15 @@ msgstr "internet"
 
 msgid "Processo {n}"
 msgstr "Processus {n}"
+
+msgid "Perfil de domínio"
+msgstr "Profil de domaine"
+
+msgid "Perfil privado"
+msgstr "Profil privé"
+
+msgid "Perfil público"
+msgstr "Profil public"
+
+msgid "Não foi possível determinar"
+msgstr "Impossible à déterminer"

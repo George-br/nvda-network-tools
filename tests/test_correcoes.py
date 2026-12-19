@@ -178,5 +178,97 @@ class BestDnsLossTests(unittest.TestCase):
 		self.assertEqual(r[0]["ip"], "9.9.9.9")
 
 
+import contextlib
+
+NETSH_STATE_ES = (
+	"Configuración del perfil de dominio:\n" + "-" * 70 + "\nEstado                                ACTIVAR\n\n"
+	"Configuración del perfil privado:\n" + "-" * 70 + "\nEstado                                ACTIVAR\n\n"
+	"Configuración del perfil público:\n" + "-" * 70 + "\nEstado                                DESACTIVAR\n")
+
+
+class FakePolicy:
+	"""Politica COM falsa: FirewallEnabled(perfil) e CurrentProfileTypes."""
+
+	def __init__(self, estados, atual=2, regras=()):
+		self._e, self.CurrentProfileTypes, self.Rules = estados, atual, list(regras)
+
+	def FirewallEnabled(self, perfil):
+		return self._e[perfil]
+
+
+def com_falso(pol):
+	@contextlib.contextmanager
+	def _p():
+		yield pol
+	return _p
+
+
+class FirewallProfilesTests(unittest.TestCase):
+	"""Item 2: palavra desconhecida virava "Desligado"."""
+
+	def test_unknown_word_is_unknown_not_off(self):
+		with mock.patch.object(fw, "run", return_value=(True, NETSH_STATE_ES)), \
+				mock.patch.object(fw, "_policy", com_falso(None)):
+			r = fw.firewall_profiles_state()
+		self.assertEqual(len(r), 3)
+		self.assertEqual([p["ligado"] for p in r], [None, None, None])
+
+	def test_com_overrides_text(self):
+		pol = FakePolicy({1: True, 2: True, 4: False}, atual=2)
+		with mock.patch.object(fw, "run", return_value=(True, NETSH_STATE_ES)), \
+				mock.patch.object(fw, "_policy", com_falso(pol)):
+			r = fw.firewall_profiles_state()
+		self.assertEqual([p["ligado"] for p in r], [True, True, False])
+		self.assertEqual([p["ativo"] for p in r], [False, True, False])
+		self.assertEqual([p["id"] for p in r], ["domain", "private", "public"])
+		self.assertIn("dominio", r[0]["perfil"])
+
+	def test_com_alone_when_netsh_fails(self):
+		pol = FakePolicy({1: False, 2: False, 4: False})
+		with mock.patch.object(fw, "run", return_value=(False, "")), \
+				mock.patch.object(fw, "_policy", com_falso(pol)):
+			r = fw.firewall_profiles_state()
+		self.assertEqual([p["ligado"] for p in r], [False, False, False])
+		self.assertEqual(r[0]["perfil"], "")
+
+	def test_com_indexing_syntax_also_works(self):
+		class Idx:
+			CurrentProfileTypes = 1
+			Rules = []
+
+			class FirewallEnabled:
+				def __getitem__(self, k):
+					return k == 1
+			FirewallEnabled = FirewallEnabled()
+		with mock.patch.object(fw, "run", return_value=(False, "")), \
+				mock.patch.object(fw, "_policy", com_falso(Idx())):
+			r = fw.firewall_profiles_state()
+		self.assertEqual([p["ligado"] for p in r], [True, False, False])
+
+	def test_known_words_still_work_without_com(self):
+		en = ("Domain Profile Settings:\n" + "-" * 70 + "\nState                                 ON\n\n"
+			"Private Profile Settings:\n" + "-" * 70 + "\nState                                 OFF\n")
+		with mock.patch.object(fw, "run", return_value=(True, en)), \
+				mock.patch.object(fw, "_policy", com_falso(None)):
+			r = fw.firewall_profiles_state()
+		self.assertEqual([p["ligado"] for p in r], [True, False])
+
+	def test_rule_enabled_unknown_word_uses_com(self):
+		class R:
+			def __init__(s, nome, hab):
+				s.Name, s.Enabled, s.Direction = nome, hab, 1
+		bloco = ("Nome da regra: Servidor X\n" + "-" * 30 + "\nHabilitada: ??\nDirection: In\nProfiles: Any\n"
+			"Grouping:\nLocalIP: Any\nRemoteIP: Any\nProtocol: TCP\nLocalPort: 80\nRemotePort: Any\nEdge traversal: No\nAction: Allow\n")
+		pol = FakePolicy({}, regras=[R("Servidor X", True)])
+		with mock.patch.object(fw, "run", return_value=(True, bloco)), \
+				mock.patch.object(fw, "_policy", com_falso(pol)):
+			r = fw.list_firewall_rules("in")
+		self.assertIs(r[0]["ativa"], True)
+		with mock.patch.object(fw, "run", return_value=(True, bloco)), \
+				mock.patch.object(fw, "_policy", com_falso(None)):
+			r = fw.list_firewall_rules("in")
+		self.assertIsNone(r[0]["ativa"])
+
+
 if __name__ == "__main__":
 	unittest.main()
