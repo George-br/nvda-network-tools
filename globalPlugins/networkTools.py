@@ -269,6 +269,17 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
+		# Tela segura (login, UAC, Ctrl+Alt+Del): desde a NVDA 2026.1 a pessoa
+		# pode copiar complementos escolhidos para la. Este roda comandos do
+		# sistema, grava arquivos e abre a rede - nada disso deve acontecer
+		# numa tela segura. Entao nao registra painel, monitor, threads nem
+		# atalhos (getScript abaixo devolve None) e nao toca em nada.
+		self._seguro = bool(getattr(getattr(globalVars, "appArgs", None), "secure", False) is True)
+		if self._seguro:
+			self._mon_stop = True
+			self._mon_wake = None
+			self._task = None
+			return
 		# Tarefa longa em andamento (su.Progress) - enquanto existir, o
 		# Escape fica ligado ao cancelamento (ver _task_start).
 		self._task = None
@@ -336,6 +347,11 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		self._prefetch_interfaces()
 		if config.conf["networkTools"]["monitorAutoStart"] and not self._oculto("monitor"):
 			self._monitor_start(announce=False)
+
+	def getScript(self, gesture):
+		if getattr(self, "_seguro", False):
+			return None
+		return super().getScript(gesture)
 
 	# Atalho NVDA+Shift+R - padrao exato do Developer Guide oficial
 	@script(
@@ -4541,6 +4557,10 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		su.run_bg(worker)
 
 	def terminate(self):
+		if getattr(self, "_seguro", False):
+			# Em tela segura nada foi registrado em __init__: so encerra.
+			super().terminate()
+			return
 		self._mon_stop = True
 		if self._mon_wake is not None:
 			self._mon_wake.set()

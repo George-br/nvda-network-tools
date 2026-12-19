@@ -9,6 +9,8 @@ M = mock.MagicMock
 msgs = []
 class GP:
     def __init__(self, *a, **k): pass
+    def getScript(self, gesture): return 'script'
+    def terminate(self): pass
 def mod(name, **kw):
     m = types.ModuleType(name); m.__dict__.update(kw); sys.modules[name] = m; return m
 wx = M(); wx.CallAfter = lambda f, *a, **k: f(*a, **k); sys.modules["wx"] = wx
