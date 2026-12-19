@@ -3113,3 +3113,6 @@ msgstr "Provider- oder VPN-Netzwerk"
 
 msgid "internet"
 msgstr "Internet"
+
+msgid "Processo {n}"
+msgstr "Prozess {n}"

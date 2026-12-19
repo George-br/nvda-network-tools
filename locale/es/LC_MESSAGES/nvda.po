@@ -3100,3 +3100,6 @@ msgstr "red del proveedor o VPN"
 
 msgid "internet"
 msgstr "internet"
+
+msgid "Processo {n}"
+msgstr "Proceso {n}"

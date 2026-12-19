@@ -421,6 +421,11 @@ check(shg and shg[-1][0] == "Teste de Porta Local" and "x.exe" in shg[-1][1] and
 NT.fw.test_port_local = lambda pr, po: {"escutando": True, "processo": "py.exe", "pid": 7, "regra_permite": False, "regra_nome": None, "so_regra_generica": False, "conexao_local_ok": True, "enderecos_escuta": ["172.20.56.57"], "endereco_testado": "172.20.56.57", "porta_comumente_bloqueada_pelo_provedor": False}
 pg._fw_local_test_run("80", "TCP")
 check("Escutando em" in shg[-1][1] and "Endereço testado" in shg[-1][1] and shg[-1][1].count("172.20.56.57") == 2, "teste de porta mostra endereco de escuta e endereco testado")
+# dois processos na mesma porta: um bloco por processo, cada um com os seus enderecos
+NT.fw.test_port_local = lambda pr, po: {"escutando": True, "processo": "a.exe", "pid": 11, "regra_permite": False, "regra_nome": None, "so_regra_generica": False, "conexao_local_ok": True, "enderecos_escuta": ["10.0.0.5", "127.0.0.1"], "endereco_testado": "127.0.0.1", "processos": [{"processo": "a.exe", "pid": 11, "enderecos": ["10.0.0.5"], "conexao_local_ok": False, "endereco_testado": "10.0.0.5"}, {"processo": "b.exe", "pid": 22, "enderecos": ["127.0.0.1"], "conexao_local_ok": True, "endereco_testado": "127.0.0.1"}], "porta_comumente_bloqueada_pelo_provedor": False}
+pg._fw_local_test_run("9000", "TCP")
+t2 = shg[-1][1]
+check("Processo 1" in t2 and "Processo 2" in t2 and "a.exe" in t2 and "b.exe" in t2 and t2.count("Escutando em") == 2 and t2.count("Conexão local de teste") == 2, "teste de porta: um bloco por processo")
 class FD:
     ShowModal = lambda s: NT.wx.ID_OK
     porta = "8080"; protocolo = "UDP"

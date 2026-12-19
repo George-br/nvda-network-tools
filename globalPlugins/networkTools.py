@@ -4393,7 +4393,24 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 				(_("Porta"),                      f"{porta}/{protocolo}"),
 				(_("Algo escutando agora"),        _("Sim") if r["escutando"] else _("Não")),
 			]
-			if r["escutando"]:
+			procs = r.get("processos") or []
+			varios = len(procs) > 1
+			if varios:
+				# Mais de um processo na mesma porta: um bloco por processo,
+				# cada um com os SEUS enderecos e o seu teste de conexao.
+				for n, pr in enumerate(procs, start=1):
+					linhas.append((
+						_("Processo {n}").format(n=n),
+						_("{proc} (PID {pid})").format(proc=pr["processo"], pid=pr["pid"])))
+					if pr.get("enderecos"):
+						linhas.append((_("Escutando em"), ", ".join(pr["enderecos"])))
+					if pr.get("conexao_local_ok") is not None:
+						linhas.append((
+							_("Conexão local de teste"),
+							_("Bem-sucedida") if pr["conexao_local_ok"] else _("Falhou")))
+						if pr.get("endereco_testado"):
+							linhas.append((_("Endereço testado"), pr["endereco_testado"]))
+			elif r["escutando"]:
 				linhas.append((_("Processo"), _("{proc} (PID {pid})").format(proc=r["processo"], pid=r["pid"])))
 				if r.get("enderecos_escuta"):
 					linhas.append((_("Escutando em"), ", ".join(r["enderecos_escuta"])))
@@ -4411,7 +4428,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 					"qualquer porta e não são exclusivas da porta {porta}. "
 					"Nenhuma regra foi criada especificamente para ela."
 				).format(porta=porta)))
-			if r["conexao_local_ok"] is not None:
+			if r["conexao_local_ok"] is not None and not varios:
 				linhas.append((
 					_("Conexão local de teste"),
 					_("Bem-sucedida") if r["conexao_local_ok"] else _("Falhou"),

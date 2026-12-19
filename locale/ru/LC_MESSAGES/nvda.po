@@ -3086,3 +3086,6 @@ msgstr "сеть провайдера или VPN"
 
 msgid "internet"
 msgstr "интернет"
+
+msgid "Processo {n}"
+msgstr "Процесс {n}"

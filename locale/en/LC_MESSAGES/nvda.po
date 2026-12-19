@@ -3060,3 +3060,6 @@ msgstr "ISP or VPN network"
 
 msgid "internet"
 msgstr "internet"
+
+msgid "Processo {n}"
+msgstr "Process {n}"

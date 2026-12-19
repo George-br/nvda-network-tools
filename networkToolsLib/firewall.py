@@ -633,6 +633,12 @@ def test_port_local(protocolo, porta, timeout=2):
 	             nada escuta)
 	  "endereco_testado": endereco em que a conexao foi tentada (o que
 	             respondeu; se nenhum, todos os tentados); None para UDP
+	  "processos": lista com UM item por processo que escuta na porta:
+	             {"processo", "pid", "enderecos", "conexao_local_ok",
+	             "endereco_testado"} - cada um com os seus proprios enderecos
+	             e o seu proprio teste de conexao. "processo"/"pid" acima sao
+	             os do primeiro; "conexao_local_ok" acima e True se algum
+	             aceitou.
 	  "porta_comumente_bloqueada_pelo_provedor": True se a porta esta
 	             entre as que provedores costumam bloquear por padrao -
 	             vale avisar o usuario disso, ja que mesmo um resultado
@@ -641,34 +647,62 @@ def test_port_local(protocolo, porta, timeout=2):
 	protocolo = (protocolo or "").strip().upper()
 	porta_int = int(porta)
 
-	escutando, processo, pid, enderecos = False, None, None, []
+	# Um item por PROCESSO que escuta na porta, cada um com os SEUS
+	# enderecos: dois processos podem dividir a mesma porta em IPs
+	# diferentes, e juntar tudo atribuiria os enderecos de um ao outro.
+	processos = []
 	for item in list_listening_ports():
 		if item["porta"] == porta_int and item["protocolo"] == protocolo:
-			if not escutando:
-				escutando, processo, pid = True, item["processo"], item["pid"]
-			# Pode haver mais de um processo na mesma porta (enderecos
-			# diferentes): junta os enderecos de todos.
+			existente = next((x for x in processos if x["pid"] == item["pid"]), None)
+			if existente is None:
+				existente = {"processo": item["processo"], "pid": item["pid"], "enderecos": []}
+				processos.append(existente)
 			for a in item.get("enderecos") or []:
-				if a not in enderecos:
-					enderecos.append(a)
+				if a not in existente["enderecos"]:
+					existente["enderecos"].append(a)
+	escutando = bool(processos)
+	processo = processos[0]["processo"] if processos else None
+	pid = processos[0]["pid"] if processos else None
+	enderecos = []
+	for pr in processos:
+		for a in pr["enderecos"]:
+			if a not in enderecos:
+				enderecos.append(a)
 
 	regra, regra_especifica = find_matching_active_rule(protocolo, porta_int, "in")
 
 	conexao_local_ok = None
 	endereco_testado = None
 	if protocolo == "TCP":
-		conexao_local_ok = False
-		alvos = _alvos_de_conexao(enderecos)
-		for alvo in alvos:
-			try:
-				with socket.create_connection((alvo, porta_int), timeout=timeout):
-					conexao_local_ok = True
-					endereco_testado = alvo
-					break
-			except Exception:
-				continue
-		if endereco_testado is None:
-			endereco_testado = ", ".join(alvos)
+		# Sem nenhum processo escutando, ainda tenta o loopback (a porta
+		# pode estar sendo atendida por algo que o netstat nao mostrou).
+		for pr in (processos or [{"processo": None, "pid": None, "enderecos": []}]):
+			alvos = _alvos_de_conexao(pr["enderecos"])
+			pr["conexao_local_ok"] = False
+			pr["endereco_testado"] = None
+			for alvo in alvos:
+				try:
+					with socket.create_connection((alvo, porta_int), timeout=timeout):
+						pr["conexao_local_ok"] = True
+						pr["endereco_testado"] = alvo
+						break
+				except Exception:
+					continue
+			if pr["endereco_testado"] is None:
+				pr["endereco_testado"] = ", ".join(alvos)
+			if not processos:
+				semproc = pr
+		if processos:
+			ok = next((x for x in processos if x["conexao_local_ok"]), None)
+			conexao_local_ok = ok is not None
+			endereco_testado = (ok or processos[0])["endereco_testado"]
+		else:
+			conexao_local_ok = semproc["conexao_local_ok"]
+			endereco_testado = semproc["endereco_testado"]
+	else:
+		for pr in processos:
+			pr["conexao_local_ok"] = None
+			pr["endereco_testado"] = None
 
 	return {
 		"escutando": escutando,
@@ -681,5 +715,6 @@ def test_port_local(protocolo, porta, timeout=2):
 		"conexao_local_ok": conexao_local_ok,
 		"enderecos_escuta": enderecos,
 		"endereco_testado": endereco_testado,
+		"processos": processos,
 		"porta_comumente_bloqueada_pelo_provedor": porta_int in PORTAS_COMUMENTE_BLOQUEADAS_PELO_PROVEDOR,
 	}

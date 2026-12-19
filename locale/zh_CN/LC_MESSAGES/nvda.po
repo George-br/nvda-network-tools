@@ -2930,3 +2930,6 @@ msgstr "运营商或 VPN 网络"
 
 msgid "internet"
 msgstr "互联网"
+
+msgid "Processo {n}"
+msgstr "进程 {n}"

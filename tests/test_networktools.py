@@ -463,6 +463,37 @@ class PortLocalAddressTests(unittest.TestCase):
 		self.assertEqual(tentados, ["127.0.0.1"])
 		self.assertEqual(r["enderecos_escuta"], [])
 
+	def test_two_processes_keep_their_own_addresses(self):
+		"""Item 7: dois PIDs na mesma porta - enderecos nao se misturam."""
+		itens = [
+			{"protocolo": "TCP", "porta": 9000, "endereco_local": "10.0.0.5:9000",
+			 "enderecos": ["10.0.0.5"], "pid": 11, "processo": "a.exe"},
+			{"protocolo": "TCP", "porta": 9000, "endereco_local": "127.0.0.1:9000",
+			 "enderecos": ["127.0.0.1"], "pid": 22, "processo": "b.exe"},
+		]
+
+		def conecta(endereco, timeout=None):
+			if endereco[0] != "127.0.0.1":
+				raise OSError("recusada")
+			return mock.MagicMock()
+		with mock.patch.object(fw, "list_listening_ports", return_value=itens), \
+				mock.patch.object(fw, "find_matching_active_rule", return_value=(None, False)), \
+				mock.patch.object(fw.socket, "create_connection", side_effect=conecta):
+			r = fw.test_port_local("TCP", 9000, timeout=0.1)
+		a, b = r["processos"]
+		self.assertEqual((a["processo"], a["pid"], a["enderecos"]), ("a.exe", 11, ["10.0.0.5"]))
+		self.assertEqual((b["processo"], b["pid"], b["enderecos"]), ("b.exe", 22, ["127.0.0.1"]))
+		self.assertFalse(a["conexao_local_ok"])
+		self.assertTrue(b["conexao_local_ok"])
+		self.assertEqual(a["endereco_testado"], "10.0.0.5")
+		self.assertTrue(r["conexao_local_ok"])
+		self.assertEqual(r["pid"], 11)
+
+	def test_single_process_has_one_entry(self):
+		r, _t = self._testar(80, {"172.20.56.57"})
+		self.assertEqual(len(r["processos"]), 1)
+		self.assertEqual(r["processos"][0]["enderecos"], ["172.20.56.57"])
+
 	def test_udp_has_no_connection_test(self):
 		with mock.patch.object(fw, "list_listening_ports", return_value=[]), \
 				mock.patch.object(fw, "find_matching_active_rule", return_value=(None, False)):
