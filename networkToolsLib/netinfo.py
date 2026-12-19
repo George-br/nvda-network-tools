@@ -533,7 +533,7 @@ def host_from_text(texto):
 	valendo; texto que ja era so um host volta igual."""
 	t = (texto or "").strip()
 	t = re.sub(r"^[A-Za-z][A-Za-z0-9+.\-]*://", "", t)
-	t = re.split(r"[/?#]", t, 1)[0]
+	t = re.split(r"[/?#]", t, maxsplit=1)[0]
 	if "@" in t:
 		t = t.rsplit("@", 1)[1]
 	m = re.match(r"^\[([^\]]+)\](?::\d+)?$", t)
@@ -1412,6 +1412,34 @@ def ipv6_verdict(conectividade_ok, tem_global, tem_link_local, tem_rota, adaptad
 	return "provider_no_ipv6"
 
 
+_RX_PING_REPLY_TIME = re.compile(r"([=<])\s*(\d+)\s*[mм][sс]?\b", re.I)
+
+
+def ping_reply_times(out):
+	"""Tempos (ms, inteiros) das RESPOSTAS de um ping.exe, uma por linha.
+
+	Uma linha so conta como resposta se tiver TTL: "host de destino
+	inacessivel" (resposta de um roteador, sem TTL) NAO e resposta do
+	destino. O tempo vem depois de "=" ou de "<": respostas abaixo de 1 ms
+	sao escritas "time<1ms" / "tiempo<1m" (sem o "s" em espanhol), e valem
+	0 ms - antes, exigir o "=" fazia o ping para 127.0.0.1 ou para o
+	roteador aparecer como perda total. O rotulo antes (time, tiempo, Zeit,
+	temps, durata, время) varia, mas "=Nms" / "<Nms" nao."""
+	tempos = []
+	for linha in (out or "").splitlines():
+		if not rx.RX_PING_TTL.search(linha):
+			continue
+		# O numero de bytes ("bytes=32") vem antes do tempo e nao tem unidade
+		# de tempo logo depois, entao o padrao com "ms"/"m" o ignora.
+		achados = _RX_PING_REPLY_TIME.findall(linha)
+		if not achados:
+			continue
+		sinal, valor = achados[-1]
+		# "<1ms": respondeu em menos de 1 ms (conta como 0 ms).
+		tempos.append(0 if sinal == "<" else int(valor))
+	return tempos
+
+
 def ping_parse(host, count=4, timeout=15):
 	"""Faz o ping e devolve um dict com media/min/max/jitter/perda/ttl, ou
 	None se o comando falhar por completo (nesse caso quem chama deve
@@ -1421,11 +1449,8 @@ def ping_parse(host, count=4, timeout=15):
 		return None
 	dest_m = rx.RX_PING_DEST_IP.search(out)
 	dest_ip = dest_m.group(1) if dest_m else host
-	# Extrai o tempo de cada linha de resposta individualmente.
-	# Busca "=Nms" ou "=N ms" (russo usa espaco antes de ms/мс). O rotulo
-	# que vem antes (time=, tiempo=, Zeit=, temps=, durata=, время=) varia,
-	# mas o formato "=NUMEROms" nunca muda em nenhuma versao do Windows.
-	times = [int(t) for t in re.findall(r"=(\d+)\s*[mм][sс]", out, re.I)]
+	# Tempo de cada resposta (ver ping_reply_times).
+	times = ping_reply_times(out)
 	recv = len(times)
 	# Pacotes enviados/recebidos de verdade, segundo o proprio ping.exe
 	# (linha-resumo), em vez de assumir que "sent" == count pedido - mais
