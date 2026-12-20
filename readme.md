@@ -17,6 +17,8 @@ Network Tools centralizes essential network diagnostics and management utilities
 - **Smart Ping** (ICMP or TCP-port mode) and **Traceroute** (IPv4, IPv6, or automatic)
 - **Device Scan** — discover devices on the local network, with an optional full IEEE MAC-vendor database for manufacturer identification
 - **Internet Speed Test** — download/upload, latency, jitter, and packet loss via Cloudflare's public infrastructure, with parallel connections for accurate results on fast links
+- **Packet Capture** — guided capture with the Windows pktmon: a summary and navigable tables (occurrences, conversations, DNS, pings, packets, statistics) that show only what was measured, filters before and after capturing (IP, port, protocol, TCP flags, MAC, VLAN), names, services and programs, a text report, and an optional lookup of who owns the IPs
+- **LAN Speed** — measures the speed between two computers on the same network (one as server, one as client) with a pairing code
 - **Static IP / DHCP**, **DNS repair** (flush, re-register, renew, Winsock/TCP-IP reset), and **Firewall management** (rules, port checks, per-profile status)
 - **Connection Monitor** — background monitoring with live alerts, tracking latency and stability separately per network visited during the session, with an event history (drops with the measured cause, disconnected adapter, high latency), an optional high-latency alert, a latency report (min/max with time, average, median, 95th percentile, jitter) over a configurable period, check-now, pause, and statistics reset
 - **Results as lists with actions** — most result screens (device scan, firewall rules, IP status, ports, and more) are lists where Enter opens actions on the selected item: ping it, test the port, copy, activate or remove a rule
@@ -42,9 +44,9 @@ This README intentionally keeps things brief — the add-on ships with a complet
 ## Compatibility
 
 - **NVDA**: 2024.1 or later (last tested with 2026.3.1)
-- **Windows**: 10 or later
+- **Windows**: 10 or later (Packet Capture needs the Windows pktmon tool, present from Windows 10 version 1809, and asks for Administrator permission)
 - Core features work with zero external dependencies — only **Advanced Adapter Diagnostics** requires PowerShell to be available on the system
-- An internet connection is needed for the **Speed Test**, **Find Best DNS**, and the optional **full MAC-vendor database download**; everything else works fully offline on the local network
+- An internet connection is needed for the **Speed Test**, **Find Best DNS**, the optional **full MAC-vendor database download** and the optional **IP owner lookup** in Packet Capture; **LAN Speed** needs two computers on the same network; everything else works fully offline on the local network
 
 ## Contributing
 

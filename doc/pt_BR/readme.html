@@ -9,6 +9,16 @@
 <p>Use as setas para navegar, Enter para ativar um item e Escape para fechar a tela atual ou voltar ao menu anterior.</p>
 <p>Mensagens curtas de erro ou aviso (por exemplo, "nenhum DNS encontrado" ou "a interface selecionada não tem IP configurado") são apenas anunciadas pelo NVDA, sem abrir nenhuma tela. Nesses casos, o menu não reabre automaticamente; para continuar usando o complemento, acione o atalho novamente (NVDA+Shift+R).</p>
 
+<h2>Novidades da V1.3.0</h2>
+<ul>
+<li><strong>Captura de Pacotes</strong> (pktmon do Windows): resumo e sete tabelas navegáveis (Ocorrências, Conversas, DNS, Pings, Pacotes e Estatísticas), que mostram só o que foi medido, sem supor causas. Inclui filtros antes de capturar (IP e porta, segundo IP e segunda porta, protocolo, flags TCP, MAC, VLAN e tipo de quadro), filtros rápidos nas tabelas, Seguir esta conversa, nomes pelo DNS capturado, serviço e programa de cada porta, relatório em texto e identificação opcional dos donos dos IPs.</li>
+<li><strong>Velocidade na Rede Local</strong>: mede a velocidade entre dois computadores da rede, um como servidor e outro como cliente, com código de pareamento e regra temporária de firewall opcional.</li>
+<li><strong>Varredura em Faixa</strong>, <strong>Ping Inteligente com endereço web</strong> (código de resposta, redirecionamentos, IP, tempos e certificado) e <strong>Teste de Porta</strong> que analisa regras de bloqueio, perfil em uso, programa e firewall desligado.</li>
+<li><strong>IP fixo</strong> confere por ARP se o IP já está em uso e pergunta antes de aplicar (padrão &quot;Não&quot;), mostra o IP anterior e confere a configuração lida de volta.</li>
+<li><strong>Correções</strong>: estado do firewall e do DHCP lidos por API nativa, sem tomar palavra desconhecida por &quot;Desligado&quot; ou &quot;IP estático&quot;; ping abaixo de 1 ms deixa de contar como perda; Rastreio de Rota só dá o destino por alcançado quando o último salto é o destino; teste de velocidade mais preciso; Varredura marca como não confirmados os aparelhos que só aparecem na tabela ARP.</li>
+<li><strong>Tela segura</strong>: o complemento não registra atalhos, painel, monitor nem threads.</li>
+</ul>
+
 <h2>Novidades da V1.2.0</h2>
 <ul>
 <li><strong>Registro de Comandos em duas abas</strong>: os comandos acionados por você ficam separados dos que o complemento executa em segundo plano (por exemplo, as verificações do Monitor de Conexão), e o registro deixa de ser inundado.</li>
@@ -159,6 +169,6 @@
 <p>Este complemento é distribuído sob a GNU General Public License v2.</p>
 
 <h2>Requisitos</h2>
-<p>NVDA 2024.1 ou superior. Windows 10 ou superior. Algumas funções (Diagnóstico Avançado do Adaptador) exigem que o PowerShell esteja disponível no sistema; as demais funcionam sem essa dependência. A Varredura de Dispositivos e o Teste de Velocidade requerem acesso à rede local; a identificação completa de fabricantes, o Teste de Velocidade e a Busca de Melhor DNS requerem acesso à internet.</p>
+<p>NVDA 2024.1 ou superior. Windows 10 ou superior. Algumas funções (Diagnóstico Avançado do Adaptador) exigem que o PowerShell esteja disponível no sistema; as demais funcionam sem essa dependência. A Captura de Pacotes exige o pktmon do Windows (existe a partir do Windows 10 versão 1809) e pede permissão de Administrador; a Velocidade na Rede Local exige dois computadores na mesma rede; a identificação dos donos dos IPs na captura exige internet. A Varredura de Dispositivos e o Teste de Velocidade requerem acesso à rede local; a identificação completa de fabricantes, o Teste de Velocidade e a Busca de Melhor DNS requerem acesso à internet.</p>
 </body>
 </html>

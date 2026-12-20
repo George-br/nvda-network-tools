@@ -393,7 +393,7 @@ Ação:                                 Permitir
 
 NETSTAT_IP_ESPECIFICO = """
   Proto  Local Address          Foreign Address        State           PID
-  TCP    172.20.56.57:80        0.0.0.0:0              LISTENING       1480
+  TCP    192.168.1.57:80        0.0.0.0:0              LISTENING       1480
   TCP    127.0.0.1:8080         0.0.0.0:0              LISTENING       500
   TCP    192.168.1.5:8080       0.0.0.0:0              LISTENING       500
   TCP    [::1]:9000             [::]:0                 LISTENING       600
@@ -413,14 +413,14 @@ class PortLocalAddressTests(unittest.TestCase):
 
 	def test_listening_keeps_all_addresses(self):
 		por = {(i["protocolo"], i["porta"]): i for i in self._escuta()}
-		self.assertEqual(por[("TCP", 80)]["enderecos"], ["172.20.56.57"])
+		self.assertEqual(por[("TCP", 80)]["enderecos"], ["192.168.1.57"])
 		self.assertEqual(por[("TCP", 8080)]["enderecos"], ["127.0.0.1", "192.168.1.5"])
 		self.assertEqual(por[("TCP", 9000)]["enderecos"], ["::1"])
 		self.assertEqual(por[("TCP", 3000)]["enderecos"], ["::", "0.0.0.0"])
 		self.assertEqual(por[("TCP", 3000)]["endereco_local"], "[::]:3000")
 
 	def test_targets(self):
-		self.assertEqual(fw._alvos_de_conexao(["172.20.56.57"]), ["172.20.56.57"])
+		self.assertEqual(fw._alvos_de_conexao(["192.168.1.57"]), ["192.168.1.57"])
 		self.assertEqual(fw._alvos_de_conexao(["0.0.0.0"]), ["127.0.0.1"])
 		self.assertEqual(fw._alvos_de_conexao(["::", "0.0.0.0"]), ["::1", "127.0.0.1"])
 		self.assertEqual(fw._alvos_de_conexao([]), ["127.0.0.1"])
@@ -441,12 +441,12 @@ class PortLocalAddressTests(unittest.TestCase):
 		return r, tentados
 
 	def test_service_bound_to_lan_ip_is_ok(self):
-		r, tentados = self._testar(80, {"172.20.56.57"})
+		r, tentados = self._testar(80, {"192.168.1.57"})
 		self.assertTrue(r["escutando"])
 		self.assertTrue(r["conexao_local_ok"])
-		self.assertEqual(tentados, ["172.20.56.57"])
-		self.assertEqual(r["endereco_testado"], "172.20.56.57")
-		self.assertEqual(r["enderecos_escuta"], ["172.20.56.57"])
+		self.assertEqual(tentados, ["192.168.1.57"])
+		self.assertEqual(r["endereco_testado"], "192.168.1.57")
+		self.assertEqual(r["enderecos_escuta"], ["192.168.1.57"])
 
 	def test_second_address_answers(self):
 		r, tentados = self._testar(8080, {"192.168.1.5"})
@@ -493,9 +493,9 @@ class PortLocalAddressTests(unittest.TestCase):
 		self.assertEqual(r["pid"], 11)
 
 	def test_single_process_has_one_entry(self):
-		r, _t = self._testar(80, {"172.20.56.57"})
+		r, _t = self._testar(80, {"192.168.1.57"})
 		self.assertEqual(len(r["processos"]), 1)
-		self.assertEqual(r["processos"][0]["enderecos"], ["172.20.56.57"])
+		self.assertEqual(r["processos"][0]["enderecos"], ["192.168.1.57"])
 
 	def test_udp_has_no_connection_test(self):
 		with mock.patch.object(fw, "list_listening_ports", return_value=[]), \
@@ -849,8 +849,8 @@ class IpScopeTests(unittest.TestCase):
 		self.assertEqual(net.ip_scope("127.0.0.1"), "self")
 
 	def test_own_address_is_this_computer(self):
-		self.assertEqual(net.ip_scope("172.20.56.57", "172.20.56.57"), "self")
-		self.assertEqual(net.ip_scope("172.20.56.57", "172.20.56.10"), "lan")
+		self.assertEqual(net.ip_scope("192.168.1.57", "192.168.1.57"), "self")
+		self.assertEqual(net.ip_scope("192.168.1.57", "172.20.56.10"), "lan")
 		self.assertEqual(net.ip_scope("fe80::1%3", "fe80::1"), "self")
 		self.assertEqual(net.ip_scope("8.8.8.8", "8.8.8.8"), "self")
 

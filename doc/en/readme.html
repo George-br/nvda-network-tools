@@ -9,6 +9,16 @@
 <p>Use the arrow keys to navigate, Enter to activate an item, and Escape to close the current screen or return to the previous menu.</p>
 <p>Short error or warning messages (for example, "no DNS found" or "the selected interface has no IP configured") are only announced by NVDA, without opening any screen. In these cases, the menu does not reopen automatically; to keep using the add-on, trigger the shortcut again (NVDA+Shift+R).</p>
 
+<h2>What's new in V1.3.0</h2>
+<ul>
+<li><strong>Packet Capture</strong> (Windows pktmon): a summary and seven navigable tables (Occurrences, Conversations, DNS, Pings, Packets and Statistics) that show only what was measured, without guessing causes. It includes filters before capturing (IP and port, second IP and second port, protocol, TCP flags, MAC, VLAN and frame type), quick filters in the tables, Follow this conversation, names learned from the captured DNS, service and program for each port, a text report and optional identification of IP owners.</li>
+<li><strong>LAN Speed</strong>: measures the speed between two computers on the network, one as server and the other as client, with a pairing code and an optional temporary firewall rule.</li>
+<li><strong>Range Scan</strong>, <strong>Smart Ping with a web address</strong> (response code, redirects, IP, times and certificate) and <strong>Port Test</strong> that analyzes blocking rules, the profile in use, the program and a disabled firewall.</li>
+<li><strong>Static IP</strong> checks by ARP whether the IP is already in use and asks before applying (default &quot;No&quot;), shows the previous IP and checks the configuration read back.</li>
+<li><strong>Fixes</strong>: firewall and DHCP state read through the native API, without taking an unknown word for &quot;Off&quot; or &quot;static IP&quot;; pings under 1 ms no longer count as lost; Trace Route reports the destination as reached only when the last hop is the destination; more precise speed test; the Scan marks devices seen only in the ARP table as unconfirmed.</li>
+<li><strong>Secure screens</strong>: the add-on registers no shortcuts, panel, monitor or threads.</li>
+</ul>
+
 <h2>What's new in V1.2.0</h2>
 <ul>
 <li><strong>Command Log in two tabs</strong>: commands you triggered yourself are separated from the ones the add-on runs in the background (for example, Connection Monitor checks), so the log is no longer flooded.</li>
@@ -159,6 +169,6 @@
 <p>This add-on is distributed under the GNU General Public License v2.</p>
 
 <h2>Requirements</h2>
-<p>NVDA 2024.1 or later. Windows 10 or later. Some functions (Advanced Adapter Diagnostics) require PowerShell to be available on the system; everything else works without it. Device Scan and the Speed Test require access to the local network; full vendor identification, the Speed Test, and Find Best DNS require internet access.</p>
+<p>NVDA 2024.1 or later. Windows 10 or later. Some functions (Advanced Adapter Diagnostics) require PowerShell to be available on the system; everything else works without it. Packet Capture requires the Windows pktmon tool (present from Windows 10 version 1809) and asks for Administrator permission; LAN Speed requires two computers on the same network; identifying IP owners in the capture requires internet access. Device Scan and the Speed Test require access to the local network; full vendor identification, the Speed Test, and Find Best DNS require internet access.</p>
 </body>
 </html>

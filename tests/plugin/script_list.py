@@ -425,9 +425,9 @@ NT.su.run_bg = lambda f: f()
 pg._fw_local_test_run("80", "TCP")
 check(shg and shg[-1][0] == "Teste de Porta Local" and "x.exe" in shg[-1][1] and "HTTP" in shg[-1][1], "_fw_local_test_run: mesmo resultado de antes")
 # com enderecos: mostra onde escuta e onde o teste foi feito
-NT.fw.test_port_local = lambda pr, po: {"escutando": True, "processo": "py.exe", "pid": 7, "regra_permite": False, "regra_nome": None, "so_regra_generica": False, "conexao_local_ok": True, "enderecos_escuta": ["172.20.56.57"], "endereco_testado": "172.20.56.57", "porta_comumente_bloqueada_pelo_provedor": False}
+NT.fw.test_port_local = lambda pr, po: {"escutando": True, "processo": "py.exe", "pid": 7, "regra_permite": False, "regra_nome": None, "so_regra_generica": False, "conexao_local_ok": True, "enderecos_escuta": ["192.168.1.57"], "endereco_testado": "192.168.1.57", "porta_comumente_bloqueada_pelo_provedor": False}
 pg._fw_local_test_run("80", "TCP")
-check("Escutando em" in shg[-1][1] and "Endereço testado" in shg[-1][1] and shg[-1][1].count("172.20.56.57") == 2, "teste de porta mostra endereco de escuta e endereco testado")
+check("Escutando em" in shg[-1][1] and "Endereço testado" in shg[-1][1] and shg[-1][1].count("192.168.1.57") == 2, "teste de porta mostra endereco de escuta e endereco testado")
 # dois processos na mesma porta: um bloco por processo, cada um com os seus enderecos
 NT.fw.test_port_local = lambda pr, po: {"escutando": True, "processo": "a.exe", "pid": 11, "regra_permite": False, "regra_nome": None, "so_regra_generica": False, "conexao_local_ok": True, "enderecos_escuta": ["10.0.0.5", "127.0.0.1"], "endereco_testado": "127.0.0.1", "processos": [{"processo": "a.exe", "pid": 11, "enderecos": ["10.0.0.5"], "conexao_local_ok": False, "endereco_testado": "10.0.0.5"}, {"processo": "b.exe", "pid": 22, "enderecos": ["127.0.0.1"], "conexao_local_ok": True, "endereco_testado": "127.0.0.1"}], "porta_comumente_bloqueada_pelo_provedor": False}
 pg._fw_local_test_run("9000", "TCP")
