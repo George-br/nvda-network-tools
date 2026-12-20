@@ -43,7 +43,7 @@ This README intentionally keeps things brief — the add-on ships with a complet
 
 ## Compatibility
 
-- **NVDA**: 2024.1 or later (last tested with 2026.3.1)
+- **NVDA**: 2026.1 or later (last tested with 2026.3.1)
 - **Windows**: 10 or later (Packet Capture needs the Windows pktmon tool, present from Windows 10 version 1809, and asks for Administrator permission)
 - Core features work with zero external dependencies — only **Advanced Adapter Diagnostics** requires PowerShell to be available on the system
 - An internet connection is needed for the **Speed Test**, **Find Best DNS**, the optional **full MAC-vendor database download** and the optional **IP owner lookup** in Packet Capture; **LAN Speed** needs two computers on the same network; everything else works fully offline on the local network
