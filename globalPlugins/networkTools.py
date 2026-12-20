@@ -70,6 +70,7 @@ from networkToolsLib import dialogs as dlg
 from networkToolsLib import pshell as psh
 from networkToolsLib import menuitems
 from networkToolsLib import monitor as mon
+from networkToolsLib import lanspeed as lan
 from networkToolsLib.settingsPanel import NetworkToolsSettingsPanel
 from gui.settingsDialogs import NVDASettingsDialog
 
@@ -256,6 +257,23 @@ _SCAN_MENU = [
 	("scan_range", _("Varredura em Faixa")),
 	# translators: item do submenu de varredura - baixa a base completa de fabricantes por MAC da IEEE (opcional, usa internet, so quando pedido)
 	("oui_update", _("Atualizar Base de Fabricantes Completa")),
+]
+
+# ---------------------------------------------------------------------------
+# Submenu Velocidade na Rede Local
+# ---------------------------------------------------------------------------
+# Teste de velocidade ENTRE DOIS COMPUTADORES da rede local (sem internet),
+# parecido com o iPerf: um lado liga o "modo servidor" e mostra um codigo de
+# 8 digitos; o outro faz o teste informando IP, porta e codigo. Toda a logica
+# fica em networkToolsLib/lanspeed.py (que tambem roda sozinho, via Python,
+# em outro computador sem NVDA).
+_LANSPEED_MENU = [
+	# translators: item do submenu de velocidade na rede local - mede a velocidade contra outro computador que esta em modo servidor
+	("lan_test",   _("Testar contra outro computador")),
+	# translators: item do submenu de velocidade na rede local - liga ou desliga o modo servidor deste computador
+	("lan_server", _("Modo servidor: ligar ou desligar")),
+	# translators: item do submenu de velocidade na rede local - grava o script Python do servidor para usar em outro computador
+	("lan_save",   _("Salvar o script do servidor (Python)")),
 ]
 
 # ---------------------------------------------------------------------------
@@ -745,6 +763,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			"tracert":   self._tracert,
 			"scan":      self._show_scan_menu,
 			"speedtest": self._speedtest,
+			"lan_speed": self._show_lan_menu,
 			"cmdlog":    self._cmdlog,
 			"static_ip": self._static_ip,
 			"dhcp":      self._dhcp,
@@ -879,6 +898,268 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			"oui_update": self._update_oui_database,
 			"scan_range": self._scan_faixa,
 		}.get(choice, lambda: None)()
+
+	# --- Velocidade na Rede Local ---
+
+	_lan_srv = None          # LanSpeedServer ligado (so em memoria)
+	_lan_regra = None        # (nome, direcao) da regra de firewall criada para ele
+	_lan_ultimo = ("", lan.DEFAULT_PORT)   # ultimo IP/porta usados no teste
+
+	def _show_lan_menu(self):
+		gui.mainFrame.prePopup()
+		with dlg.MenuDialog(gui.mainFrame, _("Velocidade na Rede Local"), _LANSPEED_MENU) as d:
+			ret = d.ShowModal()
+			chosen = d.chosen
+		gui.mainFrame.postPopup()
+		if ret == wx.ID_OK and chosen:
+			wx.CallAfter(self._dispatch_lan, chosen)
+		else:
+			wx.CallAfter(self._show_menu)
+
+	def _dispatch_lan(self, choice):
+		self._return_menu = self._show_lan_menu
+		{
+			"lan_test":   self._lan_test,
+			"lan_server": self._lan_server,
+			"lan_save":   self._lan_save_script,
+		}.get(choice, lambda: None)()
+
+	@staticmethod
+	def _lan_erro_texto(err):
+		"""Frase falada para cada tipo de falha do teste na rede local."""
+		kind = getattr(err, "kind", "")
+		if kind == "auth":
+			return _("O código foi recusado. Confira os 8 dígitos mostrados no computador servidor.")
+		if kind == "refused":
+			return _("Conexão recusada. Confira o IP e a porta, se o modo servidor está ligado e se o firewall do outro computador permite a porta.")
+		if kind == "timeout":
+			return _("O outro computador não respondeu a tempo. Confira o IP e o firewall.")
+		if kind == "busy":
+			return _("O servidor está ocupado com outros testes. Tente de novo em instantes.")
+		if kind == "protocol":
+			return _("O outro lado não respondeu como um servidor de velocidade do Network Tools.")
+		return _("Não foi possível medir a velocidade na rede local ({detail}).").format(
+			detail=getattr(err, "detail", "") or getattr(err, "kind", "") or _("motivo desconhecido"))
+
+	def _lan_test(self):
+		host0, porta0 = self._lan_ultimo
+		def valida(v):
+			host = v["host"]
+			try:
+				ipaddress.ip_address(host)
+			except ValueError:
+				return _("Valor inválido em {campo}: {valor}").format(campo=_("IP do computador servidor"), valor=host), "host"
+			if not lan.peer_allowed(host):
+				return _("O teste só funciona com computadores da rede local (IP privado). Este endereço não é da rede local."), "host"
+			if not self._valida_porta(v["port"]):
+				return _("Valor inválido em {campo}: {valor}").format(campo=_("Porta"), valor=v["port"]), "port"
+			if lan.normalize_token(v["code"]) is None:
+				return _("O código tem 8 dígitos."), "code"
+			return None
+		campos = [
+			("host", _("IP do computador servidor") + ":", host0),
+			("port", _("Porta") + ":", str(porta0)),
+			("code", _("Código de 8 dígitos") + ":", ""),
+		]
+		gui.mainFrame.prePopup()
+		with dlg.FieldsDialog(gui.mainFrame, _("Testar contra outro computador"), campos, validate=valida) as d:
+			ret = d.ShowModal()
+			v = d.values
+		gui.mainFrame.postPopup()
+		if ret != wx.ID_OK:
+			self._back()
+			return
+		host, porta, codigo = v["host"], int(v["port"]), lan.normalize_token(v["code"])
+		self._lan_ultimo = (host, porta)
+		secs = lan.DEFAULT_SECS
+		streams = 2
+		ui.message(_("Testando a velocidade na rede local, isso leva cerca de {s} segundos.").format(s=secs * 2 + 2))
+		prog = self._task_start((1 + 2 * secs) * 1000, beeps=True, tick_beeps=False)
+		ui.message(_("Pressione Escape para cancelar."))
+		def on_stage(nome):
+			if nome == "download":
+				wx.CallAfter(ui.message, _("Medindo download."))
+			elif nome == "upload":
+				wx.CallAfter(ui.message, _("Medindo upload."))
+		def worker():
+			try:
+				r = lan.run_test(host, porta, codigo, secs=secs, streams=streams,
+					cancel=prog.cancel_event, progress=prog, on_stage=on_stage)
+			except lan.LanSpeedError as e:
+				r = {"error": e, "cancelled": False}
+			except Exception:
+				su.log.debugWarning("Network Tools: LAN speed test failed", exc_info=True)
+				r = {"error": lan.LanSpeedError("network", "erro inesperado"), "cancelled": False}
+			finally:
+				self._task_end(prog)
+			if r.get("cancelled"):
+				wx.CallAfter(self._say, _("Teste de velocidade cancelado."))
+				return
+			if r.get("error"):
+				wx.CallAfter(self._say, self._lan_erro_texto(r["error"]))
+				return
+			lat = r.get("latency") or {}
+			def mbps(val, err):
+				if val is not None:
+					return _("{v} Mbps").format(v=round(val, 1) if val < 100 else round(val))
+				return _("falhou ({detail})").format(detail=self._lan_erro_texto(err)) if err else _("falhou")
+			if lat.get("avg") is not None:
+				lat_txt = _("{avg} ms (mínimo {min} ms, máximo {max} ms)").format(avg=lat["avg"], min=lat["min"], max=lat["max"])
+				jit_txt = _("{j} ms").format(j=lat["jitter"])
+			else:
+				lat_txt = jit_txt = _("sem resposta")
+			linhas = [
+				(_("Servidor"), "{}:{}".format(host, porta)),
+				(_("Latência"), lat_txt),
+				(_("Jitter"), jit_txt),
+				(_("Perda de pacotes ({n} pacotes)").format(n=lat.get("sent", 0)), _("{pct}%").format(pct=lat.get("loss", 0))),
+				(_("Download"), mbps(r.get("download_mbps"), r.get("download_error"))),
+				(_("Upload"), mbps(r.get("upload_mbps"), r.get("upload_error"))),
+				(_("Duração de cada direção"), _("{s} segundos").format(s=secs)),
+				(_("Conexões paralelas usadas"), str(streams)),
+			]
+			wx.CallAfter(self._show_info, _("Velocidade na Rede Local"), su.fmt(*linhas))
+		su.run_bg(worker)
+
+	def _lan_evento(self, tipo, dados):
+		"""Chamado pelas threads do servidor: so fala (via wx.CallAfter)."""
+		if tipo == "test":
+			wx.CallAfter(ui.message, _("Teste de velocidade recebido de {ip}.").format(ip=dados.get("ip")))
+		elif tipo == "auth_fail":
+			wx.CallAfter(ui.message, _("Código errado vindo de {ip}.").format(ip=dados.get("ip")))
+		elif tipo == "stopped":
+			razao = dados.get("reason")
+			extra = " " + _("A regra de firewall temporária continua criada: ela é removida ao ligar e desligar o servidor de novo, ou pelo menu Firewall.") if self._lan_regra else ""
+			if razao == "idle":
+				wx.CallAfter(ui.message, _("Servidor de velocidade desligado por inatividade.") + extra)
+			elif razao == "locked":
+				wx.CallAfter(ui.message, _("Servidor de velocidade desligado por excesso de códigos errados.") + extra)
+
+	def _lan_server_stop(self):
+		srv, self._lan_srv = self._lan_srv, None
+		regra, self._lan_regra = self._lan_regra, None
+		if srv is not None:
+			try:
+				srv.stop()
+			except Exception:
+				su.log.debugWarning("Network Tools: could not stop the LAN speed server", exc_info=True)
+		return regra
+
+	def _lan_server(self):
+		srv = self._lan_srv
+		if srv is not None and srv.running:
+			regra = self._lan_server_stop()
+			if regra:
+				def apaga():
+					fw.delete_rule(regra[0], regra[1])
+					self._fw_registra(regra[0], regra[1], False)
+				su.run_bg(apaga)
+				self._back_say(_("Servidor de velocidade desligado. A regra de firewall temporária foi removida."))
+			else:
+				self._back_say(_("Servidor de velocidade desligado."))
+			return
+		velha = self._lan_server_stop()
+		if velha:
+			# O servidor anterior parou sozinho (inatividade ou codigos errados):
+			# a regra temporaria dele nao pode ficar para tras.
+			def apaga_velha():
+				fw.delete_rule(velha[0], velha[1])
+				self._fw_registra(velha[0], velha[1], False)
+			su.run_bg(apaga_velha)
+		def valida(v):
+			if v["allow"]:
+				try:
+					ipaddress.ip_address(v["allow"])
+				except ValueError:
+					return _("Valor inválido em {campo}: {valor}").format(campo=_("IP do computador autorizado"), valor=v["allow"]), "allow"
+				if not lan.peer_allowed(v["allow"]):
+					return _("Só endereços da rede local são aceitos."), "allow"
+			if not self._valida_porta(v["port"]):
+				return _("Valor inválido em {campo}: {valor}").format(campo=_("Porta"), valor=v["port"]), "port"
+			return None
+		campos = [
+			("allow", _("IP do computador autorizado (deixe vazio para aceitar qualquer computador da rede local)") + ":", ""),
+			("port", _("Porta") + ":", str(lan.DEFAULT_PORT)),
+		]
+		gui.mainFrame.prePopup()
+		with dlg.FieldsDialog(gui.mainFrame, _("Modo servidor: ligar ou desligar"), campos, validate=valida) as d:
+			ret = d.ShowModal()
+			v = d.values
+		gui.mainFrame.postPopup()
+		if ret != wx.ID_OK:
+			self._back()
+			return
+		permitido = v["allow"] or None
+		porta = int(v["port"])
+		novo = lan.LanSpeedServer(port=porta, allow_ip=permitido, on_event=self._lan_evento)
+		try:
+			novo.start()
+		except OSError as e:
+			self._back_say(_("Não foi possível ligar o servidor na porta {porta}: {erro}").format(porta=porta, erro=e))
+			return
+		self._lan_srv = novo
+		def mostra(regra_txt):
+			ips = lan._local_ips()
+			linhas = [
+				(_("Servidor"), _("ligado")),
+				(_("IP deste computador"), ", ".join(ips) or _("não foi possível descobrir")),
+				(_("Porta"), str(novo.port)),
+				(_("Código"), lan.format_token(novo.token)),
+				(_("Permitido para"), permitido or _("qualquer computador da rede local")),
+				(_("Regra de firewall"), regra_txt),
+				(_("Desliga sozinho"), _("depois de {m} minutos sem uso, ou com 5 códigos errados").format(m=int(lan.IDLE_TIMEOUT // 60))),
+			]
+			self._show_info(_("Modo servidor: ligar ou desligar"), su.fmt(*linhas))
+		if not self._confirm(_("Modo servidor"), _(
+			"Criar uma regra temporária no Firewall do Windows para permitir a entrada na porta {porta} "
+			"(somente {quem})? Ela é removida quando você desligar o servidor. Requer Administrador."
+		).format(porta=novo.port, quem=permitido or _("computadores da rede local")), padrao_nao=True):
+			mostra(None)
+			return
+		ui.message(_("Criando regra de firewall, aguarde."))
+		def worker():
+			nome = fw.RULE_PREFIX + _("Servidor de velocidade local")
+			rc, _out, nome_criado = fw.add_custom_rule(
+				nome, "in", "allow", protocolo="TCP", porta=str(novo.port), programa=None,
+				ip_remoto=permitido or "LocalSubnet", perfis=["private", "domain"],
+				descricao=_("Regra temporária do servidor de velocidade do Network Tools"))
+			if rc == 0 and self._lan_srv is novo:
+				self._lan_regra = (nome_criado, "in")
+				self._fw_registra(nome_criado, "in", True)
+				txt = _("Regra de firewall temporária criada.")
+			elif rc == 0:
+				# O servidor foi desligado enquanto a regra era criada.
+				fw.delete_rule(nome_criado, "in")
+				txt = None
+			else:
+				txt = _("Não foi possível criar a regra de firewall. O outro computador só conseguirá conectar se o firewall já permitir a porta.")
+			wx.CallAfter(mostra, txt)
+		su.run_bg(worker)
+
+	def _lan_save_script(self):
+		gui.mainFrame.prePopup()
+		with wx.DirDialog(gui.mainFrame, _("Escolha a pasta onde salvar o script do servidor")) as d:
+			ret = d.ShowModal()
+			pasta = d.GetPath()
+		gui.mainFrame.postPopup()
+		if ret != wx.ID_OK or not pasta:
+			self._back()
+			return
+		destino = os.path.join(pasta, "nt_speed_server.py")
+		try:
+			import shutil
+			shutil.copyfile(lan.__file__.replace(".pyc", ".py"), destino)
+		except Exception as e:
+			su.log.debugWarning("Network Tools: could not save the LAN speed script", exc_info=True)
+			self._back_say(_("Não foi possível salvar o script: {erro}").format(erro=e))
+			return
+		self._show(_("Salvar o script do servidor (Python)"), _(
+			"Script salvo em {arq}.\n"
+			"No outro computador (precisa do Python 3.8 ou mais novo), abra o Prompt de Comando na pasta do arquivo e rode: "
+			"python nt_speed_server.py serve\n"
+			"Ele mostra a porta, o código de 8 dígitos e o IP. Depois, aqui, use Testar contra outro computador. "
+			"Também dá para testar do outro computador para este: python nt_speed_server.py test IP --code 1234 5678"
+		).format(arq=destino))
 
 	def _show_firewall_menu(self):
 		gui.mainFrame.prePopup()
@@ -4591,6 +4872,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			# Em tela segura nada foi registrado em __init__: so encerra.
 			super().terminate()
 			return
+		self._lan_server_stop()
 		self._mon_stop = True
 		if self._mon_wake is not None:
 			self._mon_wake.set()

@@ -2997,3 +2997,184 @@ msgstr "（之前见过，当前未确认）"
 
 msgid "Confirmados agora: {c}; vistos antes e não confirmados: {a}"
 msgstr "当前已确认：{c}；之前见过但未确认：{a}"
+
+msgid ""
+"A regra de firewall temporária continua criada: ela é removida ao ligar e "
+"desligar o servidor de novo, ou pelo menu Firewall."
+msgstr "临时防火墙规则仍然存在：再次开启并关闭服务器，或通过防火墙菜单即可删除。"
+
+msgid ""
+"Conexão recusada. Confira o IP e a porta, se o modo servidor está ligado e "
+"se o firewall do outro computador permite a porta."
+msgstr "连接被拒绝。请检查 IP 和端口、服务器模式是否已开启，以及对方电脑的防火墙是否允许该端口。"
+
+msgid ""
+"Criar uma regra temporária no Firewall do Windows para permitir a entrada na"
+" porta {porta} (somente {quem})? Ela é removida quando você desligar o "
+"servidor. Requer Administrador."
+msgstr ""
+"是否创建临时的 Windows 防火墙规则，允许端口 {porta} 的入站连接（仅限{quem}）？关闭服务器时会删除该规则。需要管理员权限。"
+
+msgid "Código"
+msgstr "代码"
+
+msgid "Código de 8 dígitos"
+msgstr "8 位数字代码"
+
+msgid "Código errado vindo de {ip}."
+msgstr "来自 {ip} 的代码错误。"
+
+msgid "Desliga sozinho"
+msgstr "自动关闭"
+
+msgid "Duração de cada direção"
+msgstr "每个方向的时长"
+
+msgid "Escolha a pasta onde salvar o script do servidor"
+msgstr "请选择保存服务器脚本的文件夹"
+
+msgid "IP deste computador"
+msgstr "本机 IP"
+
+msgid "IP do computador autorizado"
+msgstr "授权电脑的 IP"
+
+msgid ""
+"IP do computador autorizado (deixe vazio para aceitar qualquer computador da"
+" rede local)"
+msgstr "授权电脑的 IP（留空则接受本地网络中的任何电脑）"
+
+msgid "IP do computador servidor"
+msgstr "服务器电脑的 IP"
+
+msgid "Modo servidor"
+msgstr "服务器模式"
+
+msgid "Modo servidor: ligar ou desligar"
+msgstr "服务器模式：开启或关闭"
+
+msgid ""
+"Não foi possível criar a regra de firewall. O outro computador só conseguirá"
+" conectar se o firewall já permitir a porta."
+msgstr "无法创建防火墙规则。只有防火墙已允许该端口时，对方电脑才能连接。"
+
+msgid "Não foi possível ligar o servidor na porta {porta}: {erro}"
+msgstr "无法在端口 {porta} 上启动服务器：{erro}"
+
+msgid "Não foi possível medir a velocidade na rede local ({detail})."
+msgstr "无法测量本地网络速度（{detail}）。"
+
+msgid "Não foi possível salvar o script: {erro}"
+msgstr "无法保存脚本：{erro}"
+
+msgid ""
+"O código foi recusado. Confira os 8 dígitos mostrados no computador "
+"servidor."
+msgstr "代码被拒绝。请核对服务器电脑上显示的 8 位数字。"
+
+msgid "O código tem 8 dígitos."
+msgstr "代码为 8 位数字。"
+
+msgid "O outro computador não respondeu a tempo. Confira o IP e o firewall."
+msgstr "对方电脑未及时响应。请检查 IP 和防火墙。"
+
+msgid ""
+"O outro lado não respondeu como um servidor de velocidade do Network Tools."
+msgstr "对方的响应不像 Network Tools 速度测试服务器。"
+
+msgid "O servidor está ocupado com outros testes. Tente de novo em instantes."
+msgstr "服务器正忙于其他测试，请稍后再试。"
+
+msgid ""
+"O teste só funciona com computadores da rede local (IP privado). Este "
+"endereço não é da rede local."
+msgstr "该测试仅适用于本地网络中的电脑（私有 IP）。此地址不在本地网络中。"
+
+msgid "Perda de pacotes ({n} pacotes)"
+msgstr "丢包（{n} 个数据包）"
+
+msgid "Permitido para"
+msgstr "允许对象"
+
+msgid "Regra de firewall"
+msgstr "防火墙规则"
+
+msgid "Regra de firewall temporária criada."
+msgstr "已创建临时防火墙规则。"
+
+msgid "Regra temporária do servidor de velocidade do Network Tools"
+msgstr "Network Tools 速度测试服务器的临时规则"
+
+msgid "Salvar o script do servidor (Python)"
+msgstr "保存服务器脚本（Python）"
+
+msgid ""
+"Script salvo em {arq}.\n"
+"No outro computador (precisa do Python 3.8 ou mais novo), abra o Prompt de Comando na pasta do arquivo e rode: python nt_speed_server.py serve\n"
+"Ele mostra a porta, o código de 8 dígitos e o IP. Depois, aqui, use Testar contra outro computador. Também dá para testar do outro computador para este: python nt_speed_server.py test IP --code 1234 5678"
+msgstr ""
+"脚本已保存到 {arq}。\n"
+"在另一台电脑上（需要 Python 3.8 或更高版本），在该文件所在文件夹打开命令提示符并运行：python nt_speed_server.py serve\n"
+"它会显示端口、8 位数字代码和 IP。然后在这里使用“与另一台电脑测试”。也可以从另一台电脑向本机测试：python nt_speed_server.py test IP --code 1234 5678"
+
+msgid "Servidor"
+msgstr "服务器"
+
+msgid "Servidor de velocidade desligado por excesso de códigos errados."
+msgstr "由于错误代码次数过多，速度测试服务器已关闭。"
+
+msgid "Servidor de velocidade desligado por inatividade."
+msgstr "速度测试服务器因闲置已关闭。"
+
+msgid "Servidor de velocidade desligado."
+msgstr "速度测试服务器已关闭。"
+
+msgid ""
+"Servidor de velocidade desligado. A regra de firewall temporária foi "
+"removida."
+msgstr "速度测试服务器已关闭。临时防火墙规则已删除。"
+
+msgid "Servidor de velocidade local"
+msgstr "本地速度测试服务器"
+
+msgid "Só endereços da rede local são aceitos."
+msgstr "仅接受本地网络地址。"
+
+msgid "Testando a velocidade na rede local, isso leva cerca de {s} segundos."
+msgstr "正在测试本地网络速度，大约需要 {s} 秒。"
+
+msgid "Testar contra outro computador"
+msgstr "与另一台电脑测试"
+
+msgid "Teste de velocidade recebido de {ip}."
+msgstr "收到来自 {ip} 的速度测试。"
+
+msgid "Velocidade na Rede Local"
+msgstr "本地网络速度"
+
+msgid "Velocidade na Rede Local (submenu)"
+msgstr "本地网络速度（子菜单）"
+
+msgid "computadores da rede local"
+msgstr "本地网络中的电脑"
+
+msgid "depois de {m} minutos sem uso, ou com 5 códigos errados"
+msgstr "闲置 {m} 分钟后，或错误代码 5 次后"
+
+msgid "ligado"
+msgstr "已开启"
+
+msgid "não foi possível descobrir"
+msgstr "无法确定"
+
+msgid "qualquer computador da rede local"
+msgstr "本地网络中的任何电脑"
+
+msgid "{avg} ms (mínimo {min} ms, máximo {max} ms)"
+msgstr "{avg} 毫秒（最小 {min} 毫秒，最大 {max} 毫秒）"
+
+msgid "{j} ms"
+msgstr "{j} 毫秒"
+
+msgid "{s} segundos"
+msgstr "{s} 秒"

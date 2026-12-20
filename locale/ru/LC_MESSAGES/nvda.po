@@ -3157,3 +3157,197 @@ msgstr "(виден ранее, сейчас не подтверждён)"
 
 msgid "Confirmados agora: {c}; vistos antes e não confirmados: {a}"
 msgstr "Подтверждено сейчас: {c}; виденных ранее и не подтверждённых: {a}"
+
+msgid ""
+"A regra de firewall temporária continua criada: ela é removida ao ligar e "
+"desligar o servidor de novo, ou pelo menu Firewall."
+msgstr ""
+"Временное правило брандмауэра всё ещё существует: оно удаляется, если снова "
+"включить и выключить сервер, или через меню «Брандмауэр»."
+
+msgid ""
+"Conexão recusada. Confira o IP e a porta, se o modo servidor está ligado e "
+"se o firewall do outro computador permite a porta."
+msgstr ""
+"Соединение отклонено. Проверьте IP и порт, включён ли режим сервера и "
+"разрешает ли брандмауэр другого компьютера этот порт."
+
+msgid ""
+"Criar uma regra temporária no Firewall do Windows para permitir a entrada na"
+" porta {porta} (somente {quem})? Ela é removida quando você desligar o "
+"servidor. Requer Administrador."
+msgstr ""
+"Создать временное правило брандмауэра Windows, разрешающее входящие "
+"подключения к порту {porta} (только {quem})? Оно удаляется при выключении "
+"сервера. Требуются права администратора."
+
+msgid "Código"
+msgstr "Код"
+
+msgid "Código de 8 dígitos"
+msgstr "8-значный код"
+
+msgid "Código errado vindo de {ip}."
+msgstr "Неверный код от {ip}."
+
+msgid "Desliga sozinho"
+msgstr "Выключается сам"
+
+msgid "Duração de cada direção"
+msgstr "Длительность каждого направления"
+
+msgid "Escolha a pasta onde salvar o script do servidor"
+msgstr "Выберите папку для сохранения скрипта сервера"
+
+msgid "IP deste computador"
+msgstr "IP этого компьютера"
+
+msgid "IP do computador autorizado"
+msgstr "IP разрешённого компьютера"
+
+msgid ""
+"IP do computador autorizado (deixe vazio para aceitar qualquer computador da"
+" rede local)"
+msgstr ""
+"IP разрешённого компьютера (оставьте пустым, чтобы принимать любой компьютер"
+" локальной сети)"
+
+msgid "IP do computador servidor"
+msgstr "IP компьютера-сервера"
+
+msgid "Modo servidor"
+msgstr "Режим сервера"
+
+msgid "Modo servidor: ligar ou desligar"
+msgstr "Режим сервера: включить или выключить"
+
+msgid ""
+"Não foi possível criar a regra de firewall. O outro computador só conseguirá"
+" conectar se o firewall já permitir a porta."
+msgstr ""
+"Не удалось создать правило брандмауэра. Другой компьютер сможет "
+"подключиться, только если брандмауэр уже разрешает этот порт."
+
+msgid "Não foi possível ligar o servidor na porta {porta}: {erro}"
+msgstr "Не удалось запустить сервер на порту {porta}: {erro}"
+
+msgid "Não foi possível medir a velocidade na rede local ({detail})."
+msgstr "Не удалось измерить скорость в локальной сети ({detail})."
+
+msgid "Não foi possível salvar o script: {erro}"
+msgstr "Не удалось сохранить скрипт: {erro}"
+
+msgid ""
+"O código foi recusado. Confira os 8 dígitos mostrados no computador "
+"servidor."
+msgstr "Код отклонён. Проверьте 8 цифр, показанных на компьютере-сервере."
+
+msgid "O código tem 8 dígitos."
+msgstr "Код состоит из 8 цифр."
+
+msgid "O outro computador não respondeu a tempo. Confira o IP e o firewall."
+msgstr "Другой компьютер не ответил вовремя. Проверьте IP и брандмауэр."
+
+msgid ""
+"O outro lado não respondeu como um servidor de velocidade do Network Tools."
+msgstr "Другая сторона ответила не как сервер скорости Network Tools."
+
+msgid "O servidor está ocupado com outros testes. Tente de novo em instantes."
+msgstr ""
+"Сервер занят другими тестами. Повторите попытку через некоторое время."
+
+msgid ""
+"O teste só funciona com computadores da rede local (IP privado). Este "
+"endereço não é da rede local."
+msgstr ""
+"Тест работает только с компьютерами локальной сети (частный IP). Этот адрес "
+"не относится к локальной сети."
+
+msgid "Perda de pacotes ({n} pacotes)"
+msgstr "Потеря пакетов ({n} пакетов)"
+
+msgid "Permitido para"
+msgstr "Разрешено для"
+
+msgid "Regra de firewall"
+msgstr "Правило брандмауэра"
+
+msgid "Regra de firewall temporária criada."
+msgstr "Временное правило брандмауэра создано."
+
+msgid "Regra temporária do servidor de velocidade do Network Tools"
+msgstr "Временное правило сервера скорости Network Tools"
+
+msgid "Salvar o script do servidor (Python)"
+msgstr "Сохранить скрипт сервера (Python)"
+
+msgid ""
+"Script salvo em {arq}.\n"
+"No outro computador (precisa do Python 3.8 ou mais novo), abra o Prompt de Comando na pasta do arquivo e rode: python nt_speed_server.py serve\n"
+"Ele mostra a porta, o código de 8 dígitos e o IP. Depois, aqui, use Testar contra outro computador. Também dá para testar do outro computador para este: python nt_speed_server.py test IP --code 1234 5678"
+msgstr ""
+"Скрипт сохранён в {arq}.\n"
+"На другом компьютере (нужен Python 3.8 или новее) откройте командную строку в папке файла и выполните: python nt_speed_server.py serve\n"
+"Он покажет порт, 8-значный код и IP. Затем здесь используйте «Проверить с другим компьютером». Можно также проверять с другого компьютера на этот: python nt_speed_server.py test IP --code 1234 5678"
+
+msgid "Servidor"
+msgstr "Сервер"
+
+msgid "Servidor de velocidade desligado por excesso de códigos errados."
+msgstr "Сервер скорости выключен из-за слишком большого числа неверных кодов."
+
+msgid "Servidor de velocidade desligado por inatividade."
+msgstr "Сервер скорости выключен из-за бездействия."
+
+msgid "Servidor de velocidade desligado."
+msgstr "Сервер скорости выключен."
+
+msgid ""
+"Servidor de velocidade desligado. A regra de firewall temporária foi "
+"removida."
+msgstr "Сервер скорости выключен. Временное правило брандмауэра удалено."
+
+msgid "Servidor de velocidade local"
+msgstr "Локальный сервер скорости"
+
+msgid "Só endereços da rede local são aceitos."
+msgstr "Принимаются только адреса локальной сети."
+
+msgid "Testando a velocidade na rede local, isso leva cerca de {s} segundos."
+msgstr "Проверка скорости в локальной сети, это займёт около {s} секунд."
+
+msgid "Testar contra outro computador"
+msgstr "Проверить с другим компьютером"
+
+msgid "Teste de velocidade recebido de {ip}."
+msgstr "Получен тест скорости от {ip}."
+
+msgid "Velocidade na Rede Local"
+msgstr "Скорость в локальной сети"
+
+msgid "Velocidade na Rede Local (submenu)"
+msgstr "Скорость в локальной сети (подменю)"
+
+msgid "computadores da rede local"
+msgstr "компьютеры локальной сети"
+
+msgid "depois de {m} minutos sem uso, ou com 5 códigos errados"
+msgstr "через {m} мин без использования или после 5 неверных кодов"
+
+msgid "ligado"
+msgstr "включён"
+
+msgid "não foi possível descobrir"
+msgstr "определить не удалось"
+
+msgid "qualquer computador da rede local"
+msgstr "любой компьютер локальной сети"
+
+msgid "{avg} ms (mínimo {min} ms, máximo {max} ms)"
+msgstr "{avg} мс (минимум {min} мс, максимум {max} мс)"
+
+msgid "{j} ms"
+msgstr "{j} мс"
+
+msgid "{s} segundos"
+msgstr "{s} секунд"

@@ -37,6 +37,8 @@ MAIN_MENU = [
 	("scan",      _("Varredura de Dispositivos (submenu)")),
 	# translators: item de menu - testar velocidade de download e upload da internet
 	("speedtest", _("Teste de Velocidade da Internet")),
+	# translators: item de menu - abre o submenu do teste de velocidade entre dois computadores da rede local (servidor, teste e script)
+	("lan_speed", _("Velocidade na Rede Local (submenu)")),
 	# translators: item de menu - definir IP estatico (requer admin)
 	("static_ip", _("Definir IP Estático (Admin)")),
 	# translators: item de menu - voltar a obter IP via DHCP (requer admin)

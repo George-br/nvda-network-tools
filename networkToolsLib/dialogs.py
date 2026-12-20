@@ -653,6 +653,46 @@ class ScanRangeDialog(wx.Dialog):
 		self.EndModal(wx.ID_OK)
 
 
+class FieldsDialog(wx.Dialog):
+	"""Dialogo generico de varios campos de texto. `fields` e uma lista de
+	(chave, rotulo, valor_inicial); o resultado fica em `self.values`
+	(dict chave -> texto). `validate` e opcional (ver _valida_campos): com
+	erro, o dialogo continua aberto e o foco volta ao campo errado."""
+
+	def __init__(self, parent, title, fields, validate=None):
+		super().__init__(parent, title=title)
+		self.values = {}
+		self._validate = validate
+		self._ctrls = {}
+		s = wx.BoxSizer(wx.VERTICAL)
+		for chave, rotulo, valor in fields:
+			s.Add(wx.StaticText(self, label=rotulo), flag=wx.LEFT | wx.TOP, border=8)
+			c = wx.TextCtrl(self, value=valor)
+			s.Add(c, flag=wx.EXPAND | wx.LEFT | wx.RIGHT, border=8)
+			self._ctrls[chave] = c
+		ok = wx.Button(self, wx.ID_OK, _("&Confirmar"))
+		ok.SetDefault()
+		ca = wx.Button(self, wx.ID_CANCEL, _("Cancelar"))
+		bs = wx.StdDialogButtonSizer()
+		bs.AddButton(ok)
+		bs.AddButton(ca)
+		bs.Realize()
+		s.Add(bs, flag=wx.ALIGN_CENTER | wx.ALL, border=8)
+		self.SetSizer(s)
+		s.Fit(self)
+		ok.Bind(wx.EVT_BUTTON, self._ok)
+		ca.Bind(wx.EVT_BUTTON, lambda e: self.EndModal(wx.ID_CANCEL))
+		primeiro = self._ctrls[fields[0][0]] if fields else None
+		self.Bind(wx.EVT_SHOW, lambda e: primeiro.SetFocus() if e.IsShown() and primeiro else None)
+
+	def _ok(self, e):
+		valores = {k: c.GetValue().strip() for k, c in self._ctrls.items()}
+		if not _valida_campos(self, self._validate, valores, self._ctrls):
+			return
+		self.values = valores
+		self.EndModal(wx.ID_OK)
+
+
 class FirewallPortDialog(wx.Dialog):
 	"""Dialogo de porta + protocolo, reutilizado tanto para "Abrir porta
 	nova" quanto para "Fechar porta" (o titulo passado por quem chama e

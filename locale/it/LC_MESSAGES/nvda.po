@@ -3173,3 +3173,201 @@ msgstr "(visto prima, non confermato ora)"
 
 msgid "Confirmados agora: {c}; vistos antes e não confirmados: {a}"
 msgstr "Confermati ora: {c}; visti prima e non confermati: {a}"
+
+msgid ""
+"A regra de firewall temporária continua criada: ela é removida ao ligar e "
+"desligar o servidor de novo, ou pelo menu Firewall."
+msgstr ""
+"La regola temporanea del firewall esiste ancora: viene rimossa riaccendendo "
+"e spegnendo il server, oppure dal menu Firewall."
+
+msgid ""
+"Conexão recusada. Confira o IP e a porta, se o modo servidor está ligado e "
+"se o firewall do outro computador permite a porta."
+msgstr ""
+"Connessione rifiutata. Controlla IP e porta, che la modalità server sia "
+"attiva e che il firewall dell'altro computer consenta la porta."
+
+msgid ""
+"Criar uma regra temporária no Firewall do Windows para permitir a entrada na"
+" porta {porta} (somente {quem})? Ela é removida quando você desligar o "
+"servidor. Requer Administrador."
+msgstr ""
+"Creare una regola temporanea nel Firewall di Windows per consentire "
+"l'ingresso sulla porta {porta} (solo {quem})? Viene rimossa quando spegni il"
+" server. Richiede Amministratore."
+
+msgid "Código"
+msgstr "Codice"
+
+msgid "Código de 8 dígitos"
+msgstr "Codice di 8 cifre"
+
+msgid "Código errado vindo de {ip}."
+msgstr "Codice errato da {ip}."
+
+msgid "Desliga sozinho"
+msgstr "Si spegne da solo"
+
+msgid "Duração de cada direção"
+msgstr "Durata di ogni direzione"
+
+msgid "Escolha a pasta onde salvar o script do servidor"
+msgstr "Scegli la cartella in cui salvare lo script del server"
+
+msgid "IP deste computador"
+msgstr "IP di questo computer"
+
+msgid "IP do computador autorizado"
+msgstr "IP del computer autorizzato"
+
+msgid ""
+"IP do computador autorizado (deixe vazio para aceitar qualquer computador da"
+" rede local)"
+msgstr ""
+"IP del computer autorizzato (lascia vuoto per accettare qualsiasi computer "
+"della rete locale)"
+
+msgid "IP do computador servidor"
+msgstr "IP del computer server"
+
+msgid "Modo servidor"
+msgstr "Modalità server"
+
+msgid "Modo servidor: ligar ou desligar"
+msgstr "Modalità server: accendere o spegnere"
+
+msgid ""
+"Não foi possível criar a regra de firewall. O outro computador só conseguirá"
+" conectar se o firewall já permitir a porta."
+msgstr ""
+"Impossibile creare la regola del firewall. L'altro computer potrà "
+"connettersi solo se il firewall consente già la porta."
+
+msgid "Não foi possível ligar o servidor na porta {porta}: {erro}"
+msgstr "Impossibile avviare il server sulla porta {porta}: {erro}"
+
+msgid "Não foi possível medir a velocidade na rede local ({detail})."
+msgstr "Impossibile misurare la velocità nella rete locale ({detail})."
+
+msgid "Não foi possível salvar o script: {erro}"
+msgstr "Impossibile salvare lo script: {erro}"
+
+msgid ""
+"O código foi recusado. Confira os 8 dígitos mostrados no computador "
+"servidor."
+msgstr ""
+"Il codice è stato rifiutato. Controlla le 8 cifre mostrate sul computer "
+"server."
+
+msgid "O código tem 8 dígitos."
+msgstr "Il codice ha 8 cifre."
+
+msgid "O outro computador não respondeu a tempo. Confira o IP e o firewall."
+msgstr "L'altro computer non ha risposto in tempo. Controlla IP e firewall."
+
+msgid ""
+"O outro lado não respondeu como um servidor de velocidade do Network Tools."
+msgstr ""
+"L'altro lato non ha risposto come un server di velocità di Network Tools."
+
+msgid "O servidor está ocupado com outros testes. Tente de novo em instantes."
+msgstr "Il server è occupato con altri test. Riprova tra poco."
+
+msgid ""
+"O teste só funciona com computadores da rede local (IP privado). Este "
+"endereço não é da rede local."
+msgstr ""
+"Il test funziona solo con computer della rete locale (IP privato). Questo "
+"indirizzo non è della rete locale."
+
+msgid "Perda de pacotes ({n} pacotes)"
+msgstr "Perdita di pacchetti ({n} pacchetti)"
+
+msgid "Permitido para"
+msgstr "Consentito a"
+
+msgid "Regra de firewall"
+msgstr "Regola del firewall"
+
+msgid "Regra de firewall temporária criada."
+msgstr "Regola temporanea del firewall creata."
+
+msgid "Regra temporária do servidor de velocidade do Network Tools"
+msgstr "Regola temporanea del server di velocità di Network Tools"
+
+msgid "Salvar o script do servidor (Python)"
+msgstr "Salva lo script del server (Python)"
+
+msgid ""
+"Script salvo em {arq}.\n"
+"No outro computador (precisa do Python 3.8 ou mais novo), abra o Prompt de Comando na pasta do arquivo e rode: python nt_speed_server.py serve\n"
+"Ele mostra a porta, o código de 8 dígitos e o IP. Depois, aqui, use Testar contra outro computador. Também dá para testar do outro computador para este: python nt_speed_server.py test IP --code 1234 5678"
+msgstr ""
+"Script salvato in {arq}.\n"
+"Sull'altro computer (serve Python 3.8 o successivo), apri il Prompt dei comandi nella cartella del file ed esegui: python nt_speed_server.py serve\n"
+"Mostra la porta, il codice di 8 cifre e l'IP. Poi, qui, usa Testa con un altro computer. Si può anche testare dall'altro computer verso questo: python nt_speed_server.py test IP --code 1234 5678"
+
+msgid "Servidor"
+msgstr "Server"
+
+msgid "Servidor de velocidade desligado por excesso de códigos errados."
+msgstr "Server di velocità spento per troppi codici errati."
+
+msgid "Servidor de velocidade desligado por inatividade."
+msgstr "Server di velocità spento per inattività."
+
+msgid "Servidor de velocidade desligado."
+msgstr "Server di velocità spento."
+
+msgid ""
+"Servidor de velocidade desligado. A regra de firewall temporária foi "
+"removida."
+msgstr ""
+"Server di velocità spento. La regola temporanea del firewall è stata "
+"rimossa."
+
+msgid "Servidor de velocidade local"
+msgstr "Server di velocità locale"
+
+msgid "Só endereços da rede local são aceitos."
+msgstr "Sono accettati solo indirizzi della rete locale."
+
+msgid "Testando a velocidade na rede local, isso leva cerca de {s} segundos."
+msgstr "Test della velocità nella rete locale, richiede circa {s} secondi."
+
+msgid "Testar contra outro computador"
+msgstr "Testa con un altro computer"
+
+msgid "Teste de velocidade recebido de {ip}."
+msgstr "Test di velocità ricevuto da {ip}."
+
+msgid "Velocidade na Rede Local"
+msgstr "Velocità nella Rete Locale"
+
+msgid "Velocidade na Rede Local (submenu)"
+msgstr "Velocità nella Rete Locale (sottomenu)"
+
+msgid "computadores da rede local"
+msgstr "computer della rete locale"
+
+msgid "depois de {m} minutos sem uso, ou com 5 códigos errados"
+msgstr "dopo {m} minuti di inattività, o dopo 5 codici errati"
+
+msgid "ligado"
+msgstr "acceso"
+
+msgid "não foi possível descobrir"
+msgstr "impossibile da determinare"
+
+msgid "qualquer computador da rede local"
+msgstr "qualsiasi computer della rete locale"
+
+msgid "{avg} ms (mínimo {min} ms, máximo {max} ms)"
+msgstr "{avg} ms (minimo {min} ms, massimo {max} ms)"
+
+msgid "{j} ms"
+msgstr "{j} ms"
+
+msgid "{s} segundos"
+msgstr "{s} secondi"
