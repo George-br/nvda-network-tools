@@ -3547,9 +3547,6 @@ msgstr "Keine Pakete."
 msgid "Nenhum ping."
 msgstr "Keine Pings."
 
-msgid "Nenhum problema detectado."
-msgstr "Keine Probleme erkannt."
-
 msgid "Nenhuma captura foi feita nesta sessão."
 msgstr "In dieser Sitzung wurde keine Aufzeichnung gemacht."
 
@@ -3617,9 +3614,6 @@ msgstr "Port (leer = alle)"
 
 msgid "Preparando a captura."
 msgstr "Aufzeichnung wird vorbereitet."
-
-msgid "Problemas encontrados:"
-msgstr "Gefundene Probleme:"
 
 msgid ""
 "Protocolos: TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, outros {outros}."
@@ -3780,9 +3774,6 @@ msgstr "Ping ohne Antwort"
 msgid "Pings"
 msgstr "Pings"
 
-msgid "Problemas"
-msgstr "Probleme"
-
 msgid "Recebidos"
 msgstr "Empfangen"
 
@@ -3842,9 +3833,6 @@ msgstr "DNS-Antwort {id}"
 
 msgid "resposta de conexão (SYN+ACK)"
 msgstr "Verbindungsantwort (SYN+ACK)"
-
-msgid "sem problema"
-msgstr "kein Problem"
 
 msgid "sem registros"
 msgstr "keine Einträge"
@@ -3997,9 +3985,6 @@ msgstr "Nur langsame DNS-Abfragen (100 ms oder mehr)"
 msgid "Só consultas DNS sem resposta ou com erro"
 msgstr "Nur DNS-Abfragen ohne Antwort oder mit Fehler"
 
-msgid "Só conversas com problema"
-msgstr "Nur Unterhaltungen mit Problem"
-
 msgid "Só de {ini} até {fim}"
 msgstr "Nur von {ini} bis {fim}"
 
@@ -4017,3 +4002,131 @@ msgstr "Nur verworfene Pakete"
 
 msgid "Só pings sem resposta"
 msgstr "Nur Pings ohne Antwort"
+
+msgid "Ocorrências"
+msgstr "Vorkommnisse"
+
+msgid "Ocorrências observadas:"
+msgstr "Beobachtete Vorkommnisse:"
+
+msgid "Nenhuma ocorrência observada."
+msgstr "Keine Vorkommnisse beobachtet."
+
+msgid "Só conversas com ocorrência"
+msgstr "Nur Unterhaltungen mit Vorkommnis"
+
+msgid "sem ocorrência"
+msgstr "kein Vorkommnis"
+
+msgid "&Seguir esta conversa (ver só os pacotes dela)"
+msgstr "Diese Unterhaltung &verfolgen (nur ihre Pakete zeigen)"
+
+msgid "Aperto de mão"
+msgstr "Handshake-Zeit"
+
+msgid "Data: {data}"
+msgstr "Datum: {data}"
+
+msgid "Duração da captura: {s} s"
+msgstr "Dauer der Aufzeichnung: {s} s"
+
+msgid "Endereço"
+msgstr "Adresse"
+
+msgid "Escolha a pasta onde salvar o relatório"
+msgstr "Wählen Sie den Ordner zum Speichern des Berichts"
+
+msgid "Estatísticas"
+msgstr "Statistik"
+
+msgid "Filtros: {filtros}"
+msgstr "Filter: {filtros}"
+
+msgid "Grupo"
+msgstr "Gruppe"
+
+msgid "IP {ip}"
+msgstr "IP {ip}"
+
+msgid "Item"
+msgstr "Element"
+
+msgid "Janela zero"
+msgstr "Null-Fenster"
+
+msgid "Nenhuma estatística."
+msgstr "Keine Statistiken."
+
+msgid "Não foi possível salvar o relatório."
+msgstr "Der Bericht konnte nicht gespeichert werden."
+
+msgid "Participação"
+msgstr "Anteil"
+
+msgid "Relatório da captura de pacotes (Network Tools)"
+msgstr "Bericht der Paketaufzeichnung (Network Tools)"
+
+msgid "Relatório salvo em {pasta}: {nome}."
+msgstr "Bericht gespeichert in {pasta}: {nome}."
+
+msgid "Retransmissões"
+msgstr "Neuübertragungen"
+
+msgid "Salvar o &relatório em texto…"
+msgstr "&Bericht als Text speichern…"
+
+msgid "Segundo de maior tráfego"
+msgstr "Verkehrsreichste Sekunde"
+
+msgid "Só a conversa desta linha"
+msgstr "Nur die Unterhaltung dieser Zeile"
+
+msgid "Só a conversa entre {a} e {b}"
+msgstr "Nur die Unterhaltung zwischen {a} und {b}"
+
+msgid "Só o grupo: {t}"
+msgstr "Nur Gruppe: {t}"
+
+msgid "porta {porta}"
+msgstr "Port {porta}"
+
+msgid "protocolo {proto}"
+msgstr "Protokoll {proto}"
+
+msgid "Consultando os donos dos IPs, aguarde."
+msgstr "Eigentümer der IPs werden abgefragt, bitte warten."
+
+msgid "Donos identificados para {n} de {m} endereços."
+msgstr "Eigentümer für {n} von {m} Adressen ermittelt."
+
+msgid "Identificar os &donos dos IPs (consulta na internet)…"
+msgstr "IP-&Eigentümer ermitteln (Internetabfrage)…"
+
+msgid "Identificar os donos dos IPs"
+msgstr "IP-Eigentümer ermitteln"
+
+msgid "Não foi possível consultar os donos dos IPs."
+msgstr "Die IP-Eigentümer konnten nicht abgefragt werden."
+
+msgid "Não há endereços públicos nesta captura para consultar."
+msgstr "Diese Aufzeichnung enthält keine öffentlichen Adressen zum Abfragen."
+
+msgid ""
+"Organizações consultadas para os {n} endereços públicos de maior tráfego; os"
+" demais não foram consultados."
+msgstr ""
+"Organisationen für die {n} öffentlichen Adressen mit dem meisten Verkehr "
+"abgefragt; die übrigen wurden nicht abgefragt."
+
+msgid ""
+"Os {n} endereços públicos de maior tráfego desta captura serão enviados ao "
+"serviço ipwho.is, um por vez, para descobrir de quem são (por exemplo Amazon"
+" ou Google). Nada é enviado sem a sua confirmação. Continuar?"
+msgstr ""
+"Die {n} öffentlichen Adressen mit dem meisten Verkehr dieser Aufzeichnung "
+"werden einzeln an den Dienst ipwho.is gesendet, um herauszufinden, wem sie "
+"gehören (zum Beispiel Amazon oder Google). Ohne Ihre Bestätigung wird nichts"
+" gesendet. Fortfahren?"
+
+msgid "Só a organização: {o}"
+msgstr "Nur die Organisation: {o}"

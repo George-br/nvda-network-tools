@@ -3505,9 +3505,6 @@ msgstr "Нет пакетов."
 msgid "Nenhum ping."
 msgstr "Нет пингов."
 
-msgid "Nenhum problema detectado."
-msgstr "Проблем не обнаружено."
-
 msgid "Nenhuma captura foi feita nesta sessão."
 msgstr "В этом сеансе захват не выполнялся."
 
@@ -3573,9 +3570,6 @@ msgstr "Порт (пусто = все)"
 
 msgid "Preparando a captura."
 msgstr "Подготовка захвата."
-
-msgid "Problemas encontrados:"
-msgstr "Обнаруженные проблемы:"
 
 msgid ""
 "Protocolos: TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, outros {outros}."
@@ -3734,9 +3728,6 @@ msgstr "Пинг без ответа"
 msgid "Pings"
 msgstr "Пинги"
 
-msgid "Problemas"
-msgstr "Проблемы"
-
 msgid "Recebidos"
 msgstr "Получено"
 
@@ -3796,9 +3787,6 @@ msgstr "DNS-ответ {id}"
 
 msgid "resposta de conexão (SYN+ACK)"
 msgstr "ответ на соединение (SYN+ACK)"
-
-msgid "sem problema"
-msgstr "без проблем"
 
 msgid "sem registros"
 msgstr "записей нет"
@@ -3951,9 +3939,6 @@ msgstr "Только медленные DNS-запросы (100 мс и боле
 msgid "Só consultas DNS sem resposta ou com erro"
 msgstr "Только DNS-запросы без ответа или с ошибкой"
 
-msgid "Só conversas com problema"
-msgstr "Только соединения с проблемой"
-
 msgid "Só de {ini} até {fim}"
 msgstr "Только с {ini} до {fim}"
 
@@ -3971,3 +3956,131 @@ msgstr "Только отброшенные пакеты"
 
 msgid "Só pings sem resposta"
 msgstr "Только пинги без ответа"
+
+msgid "Ocorrências"
+msgstr "События"
+
+msgid "Ocorrências observadas:"
+msgstr "Наблюдаемые события:"
+
+msgid "Nenhuma ocorrência observada."
+msgstr "События не обнаружены."
+
+msgid "Só conversas com ocorrência"
+msgstr "Только соединения с событием"
+
+msgid "sem ocorrência"
+msgstr "без событий"
+
+msgid "&Seguir esta conversa (ver só os pacotes dela)"
+msgstr "&Следить за этим соединением (показать только его пакеты)"
+
+msgid "Aperto de mão"
+msgstr "Время рукопожатия"
+
+msgid "Data: {data}"
+msgstr "Дата: {data}"
+
+msgid "Duração da captura: {s} s"
+msgstr "Длительность захвата: {s} с"
+
+msgid "Endereço"
+msgstr "Адрес"
+
+msgid "Escolha a pasta onde salvar o relatório"
+msgstr "Выберите папку для сохранения отчёта"
+
+msgid "Estatísticas"
+msgstr "Статистика"
+
+msgid "Filtros: {filtros}"
+msgstr "Фильтры: {filtros}"
+
+msgid "Grupo"
+msgstr "Группа"
+
+msgid "IP {ip}"
+msgstr "IP {ip}"
+
+msgid "Item"
+msgstr "Элемент"
+
+msgid "Janela zero"
+msgstr "Нулевое окно"
+
+msgid "Nenhuma estatística."
+msgstr "Статистики нет."
+
+msgid "Não foi possível salvar o relatório."
+msgstr "Не удалось сохранить отчёт."
+
+msgid "Participação"
+msgstr "Доля"
+
+msgid "Relatório da captura de pacotes (Network Tools)"
+msgstr "Отчёт о захвате пакетов (Network Tools)"
+
+msgid "Relatório salvo em {pasta}: {nome}."
+msgstr "Отчёт сохранён в {pasta}: {nome}."
+
+msgid "Retransmissões"
+msgstr "Повторные передачи"
+
+msgid "Salvar o &relatório em texto…"
+msgstr "Сохранить &отчёт в текстовом файле…"
+
+msgid "Segundo de maior tráfego"
+msgstr "Секунда с наибольшим трафиком"
+
+msgid "Só a conversa desta linha"
+msgstr "Только соединение этой строки"
+
+msgid "Só a conversa entre {a} e {b}"
+msgstr "Только соединение между {a} и {b}"
+
+msgid "Só o grupo: {t}"
+msgstr "Только группа: {t}"
+
+msgid "porta {porta}"
+msgstr "порт {porta}"
+
+msgid "protocolo {proto}"
+msgstr "протокол {proto}"
+
+msgid "Consultando os donos dos IPs, aguarde."
+msgstr "Определяю владельцев IP-адресов, подождите."
+
+msgid "Donos identificados para {n} de {m} endereços."
+msgstr "Владельцы определены для {n} из {m} адресов."
+
+msgid "Identificar os &donos dos IPs (consulta na internet)…"
+msgstr "Определить &владельцев IP (запрос в интернете)…"
+
+msgid "Identificar os donos dos IPs"
+msgstr "Определение владельцев IP"
+
+msgid "Não foi possível consultar os donos dos IPs."
+msgstr "Не удалось получить данные о владельцах IP."
+
+msgid "Não há endereços públicos nesta captura para consultar."
+msgstr "В этом захвате нет публичных адресов для запроса."
+
+msgid ""
+"Organizações consultadas para os {n} endereços públicos de maior tráfego; os"
+" demais não foram consultados."
+msgstr ""
+"Организации запрошены для {n} публичных адресов с наибольшим трафиком; "
+"остальные не запрашивались."
+
+msgid ""
+"Os {n} endereços públicos de maior tráfego desta captura serão enviados ao "
+"serviço ipwho.is, um por vez, para descobrir de quem são (por exemplo Amazon"
+" ou Google). Nada é enviado sem a sua confirmação. Continuar?"
+msgstr ""
+"{n} публичных адресов с наибольшим трафиком из этого захвата будут по одному"
+" отправлены в сервис ipwho.is, чтобы узнать, кому они принадлежат (например,"
+" Amazon или Google). Без вашего подтверждения ничего не отправляется. "
+"Продолжить?"
+
+msgid "Só a organização: {o}"
+msgstr "Только организация: {o}"

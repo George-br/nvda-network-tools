@@ -3319,9 +3319,6 @@ msgstr "没有数据包。"
 msgid "Nenhum ping."
 msgstr "没有 ping。"
 
-msgid "Nenhum problema detectado."
-msgstr "未发现问题。"
-
 msgid "Nenhuma captura foi feita nesta sessão."
 msgstr "本次会话中尚未进行抓包。"
 
@@ -3383,9 +3380,6 @@ msgstr "端口（留空 = 全部）"
 
 msgid "Preparando a captura."
 msgstr "正在准备抓包。"
-
-msgid "Problemas encontrados:"
-msgstr "发现的问题："
 
 msgid ""
 "Protocolos: TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, outros {outros}."
@@ -3534,9 +3528,6 @@ msgstr "Ping 无响应"
 msgid "Pings"
 msgstr "Ping"
 
-msgid "Problemas"
-msgstr "问题"
-
 msgid "Recebidos"
 msgstr "已接收"
 
@@ -3596,9 +3587,6 @@ msgstr "DNS 响应 {id}"
 
 msgid "resposta de conexão (SYN+ACK)"
 msgstr "连接应答 (SYN+ACK)"
-
-msgid "sem problema"
-msgstr "无问题"
 
 msgid "sem registros"
 msgstr "无记录"
@@ -3749,9 +3737,6 @@ msgstr "仅慢速 DNS 查询（100 毫秒或以上）"
 msgid "Só consultas DNS sem resposta ou com erro"
 msgstr "仅无应答或出错的 DNS 查询"
 
-msgid "Só conversas com problema"
-msgstr "仅有问题的会话"
-
 msgid "Só de {ini} até {fim}"
 msgstr "仅 {ini} 至 {fim}"
 
@@ -3769,3 +3754,127 @@ msgstr "仅被丢弃的数据包"
 
 msgid "Só pings sem resposta"
 msgstr "仅无应答的 ping"
+
+msgid "Ocorrências"
+msgstr "事件"
+
+msgid "Ocorrências observadas:"
+msgstr "观察到的事件："
+
+msgid "Nenhuma ocorrência observada."
+msgstr "未观察到任何事件。"
+
+msgid "Só conversas com ocorrência"
+msgstr "仅有事件的会话"
+
+msgid "sem ocorrência"
+msgstr "无事件"
+
+msgid "&Seguir esta conversa (ver só os pacotes dela)"
+msgstr "跟踪此会话(&F)（仅显示其数据包）"
+
+msgid "Aperto de mão"
+msgstr "握手耗时"
+
+msgid "Data: {data}"
+msgstr "日期：{data}"
+
+msgid "Duração da captura: {s} s"
+msgstr "捕获时长：{s} 秒"
+
+msgid "Endereço"
+msgstr "地址"
+
+msgid "Escolha a pasta onde salvar o relatório"
+msgstr "选择保存报告的文件夹"
+
+msgid "Estatísticas"
+msgstr "统计"
+
+msgid "Filtros: {filtros}"
+msgstr "筛选条件：{filtros}"
+
+msgid "Grupo"
+msgstr "分组"
+
+msgid "IP {ip}"
+msgstr "IP {ip}"
+
+msgid "Item"
+msgstr "项目"
+
+msgid "Janela zero"
+msgstr "零窗口"
+
+msgid "Nenhuma estatística."
+msgstr "没有统计数据。"
+
+msgid "Não foi possível salvar o relatório."
+msgstr "无法保存报告。"
+
+msgid "Participação"
+msgstr "占比"
+
+msgid "Relatório da captura de pacotes (Network Tools)"
+msgstr "数据包捕获报告（Network Tools）"
+
+msgid "Relatório salvo em {pasta}: {nome}."
+msgstr "报告已保存到 {pasta}：{nome}。"
+
+msgid "Retransmissões"
+msgstr "重传"
+
+msgid "Salvar o &relatório em texto…"
+msgstr "将报告保存为文本(&R)…"
+
+msgid "Segundo de maior tráfego"
+msgstr "流量最大的一秒"
+
+msgid "Só a conversa desta linha"
+msgstr "仅此行的会话"
+
+msgid "Só a conversa entre {a} e {b}"
+msgstr "仅 {a} 与 {b} 之间的会话"
+
+msgid "Só o grupo: {t}"
+msgstr "仅分组：{t}"
+
+msgid "porta {porta}"
+msgstr "端口 {porta}"
+
+msgid "protocolo {proto}"
+msgstr "协议 {proto}"
+
+msgid "Consultando os donos dos IPs, aguarde."
+msgstr "正在查询 IP 的所有者，请稍候。"
+
+msgid "Donos identificados para {n} de {m} endereços."
+msgstr "已识别 {m} 个地址中的 {n} 个所有者。"
+
+msgid "Identificar os &donos dos IPs (consulta na internet)…"
+msgstr "识别 IP 所有者(&O)(联网查询)…"
+
+msgid "Identificar os donos dos IPs"
+msgstr "识别 IP 所有者"
+
+msgid "Não foi possível consultar os donos dos IPs."
+msgstr "无法查询 IP 所有者。"
+
+msgid "Não há endereços públicos nesta captura para consultar."
+msgstr "此次捕获中没有可查询的公网地址。"
+
+msgid ""
+"Organizações consultadas para os {n} endereços públicos de maior tráfego; os"
+" demais não foram consultados."
+msgstr "已为流量最大的 {n} 个公网地址查询了所属组织；其余地址未查询。"
+
+msgid ""
+"Os {n} endereços públicos de maior tráfego desta captura serão enviados ao "
+"serviço ipwho.is, um por vez, para descobrir de quem são (por exemplo Amazon"
+" ou Google). Nada é enviado sem a sua confirmação. Continuar?"
+msgstr ""
+"此次捕获中流量最大的 {n} 个公网地址将逐个发送到 ipwho.is 服务，以查明所有者（例如 Amazon 或 "
+"Google）。未经您确认不会发送任何内容。是否继续？"
+
+msgid "Só a organização: {o}"
+msgstr "仅组织：{o}"

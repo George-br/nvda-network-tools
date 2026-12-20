@@ -527,6 +527,12 @@ class TableResultDialog(wx.Dialog):
 		if pg["sort"] is not None:
 			# translators: item do menu da tabela - desfaz a ordenacao e volta a ordem original
 			item(menu, _("Voltar à ordem &original"), lambda: self._ordenar(pg, None))
+		if "orgs" in self._actions:
+			# translators: item do menu da tabela - consulta na internet de quem sao os IPs de maior trafego (Amazon, Google...)
+			item(menu, _("Identificar os &donos dos IPs (consulta na internet)…"), lambda: self._escolhe(("orgs", None, None)))
+		if "report" in self._actions:
+			# translators: item do menu da tabela - salva o resumo e todas as tabelas num arquivo de texto
+			item(menu, _("Salvar o &relatório em texto…"), lambda: self._escolhe(("report", None, None)))
 		if "save" in self._actions:
 			# translators: item do menu da tabela - salva os arquivos .etl e .pcapng da captura numa pasta
 			item(menu, _("&Salvar os arquivos da captura…"), lambda: self._escolhe(("save", None, None)))
@@ -563,12 +569,36 @@ class TableResultDialog(wx.Dialog):
 				marcavel(_("Só o horário desta linha (1 segundo para cada lado)"), "hora", faixa)
 			# translators: item do submenu Mostrar so - pede um horario inicial e um final
 			item(sub, _("Intervalo de &horário…"), lambda: self._rapido_hora(pg))
+		chave = tb.conv_key(r) if r is not None else None
+		if chave is not None and tb.kind == "pacotes":
+			# translators: item do submenu Mostrar so - so os pacotes da conversa (mesma origem e destino, nos dois sentidos) da linha atual
+			marcavel(_("Só a conversa desta linha"), "conv", chave)
 		if ativos:
 			# translators: item do submenu Mostrar so - desliga todos os filtros rapidos da tabela
 			item(sub, _("Mostrar &tudo (limpar estes filtros)"), lambda: self._rapido_limpa(pg))
+		if chave is not None and tb.kind == "conversas" and any(p["tb"].kind == "pacotes" for p in self._pages):
+			# translators: item do menu da tabela Conversas - abre a aba Pacotes mostrando so os pacotes desta conversa
+			item(menu, _("&Seguir esta conversa (ver só os pacotes dela)"), lambda: self._seguir(pg, chave))
 		if sub.GetMenuItemCount():
 			# translators: submenu da tabela com filtros rapidos (protocolo, IPv4/IPv6, so problemas, horario)
 			menu.AppendSubMenu(sub, _("Mostrar &só"))
+
+	def _seguir(self, pg, chave):
+		alvo = next((p for p in self._pages if p["tb"].kind == "pacotes"), None)
+		if alvo is None:
+			return
+		alvo["filtro"].ChangeValue("")
+		alvo["rapido"] = {"conv": chave}
+		alvo["sort"] = None
+		alvo["sel"] = 0
+		self._preenche(alvo)
+		self._nb.SetSelection(self._pages.index(alvo) + 1)
+		alvo["lb"].SetFocus()
+		# o foco na aba faz o NVDA ler a aba e a linha; o aviso do filtro vem depois, sem cortar
+		wx.CallLater(900, self._rapido_aviso_agora, alvo)
+
+	def _rapido_aviso_agora(self, pg):
+		_falar(pg["tb"].quick_text(pg["rapido"]) + ". " + _("{n} de {m} linhas.").format(n=len(pg["rows"]), m=len(pg["tb"].rows)))
 
 	def _rapido_aviso(self, pg):
 		n, m = len(pg["rows"]), len(pg["tb"].rows)

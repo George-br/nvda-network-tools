@@ -3478,9 +3478,6 @@ msgstr "No packets."
 msgid "Nenhum ping."
 msgstr "No pings."
 
-msgid "Nenhum problema detectado."
-msgstr "No problems detected."
-
 msgid "Nenhuma captura foi feita nesta sessão."
 msgstr "No capture was made in this session."
 
@@ -3545,9 +3542,6 @@ msgstr "Port (empty = all)"
 
 msgid "Preparando a captura."
 msgstr "Preparing the capture."
-
-msgid "Problemas encontrados:"
-msgstr "Problems found:"
 
 msgid ""
 "Protocolos: TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, outros {outros}."
@@ -3705,9 +3699,6 @@ msgstr "Ping unanswered"
 msgid "Pings"
 msgstr "Pings"
 
-msgid "Problemas"
-msgstr "Problems"
-
 msgid "Recebidos"
 msgstr "Received"
 
@@ -3767,9 +3758,6 @@ msgstr "DNS response {id}"
 
 msgid "resposta de conexão (SYN+ACK)"
 msgstr "connection reply (SYN+ACK)"
-
-msgid "sem problema"
-msgstr "no problem"
 
 msgid "sem registros"
 msgstr "no records"
@@ -3922,9 +3910,6 @@ msgstr "Only slow DNS queries (100 ms or more)"
 msgid "Só consultas DNS sem resposta ou com erro"
 msgstr "Only DNS queries with no answer or an error"
 
-msgid "Só conversas com problema"
-msgstr "Only conversations with a problem"
-
 msgid "Só de {ini} até {fim}"
 msgstr "Only from {ini} to {fim}"
 
@@ -3942,3 +3927,131 @@ msgstr "Only dropped packets"
 
 msgid "Só pings sem resposta"
 msgstr "Only pings with no reply"
+
+msgid "Ocorrências"
+msgstr "Occurrences"
+
+msgid "Ocorrências observadas:"
+msgstr "Occurrences observed:"
+
+msgid "Nenhuma ocorrência observada."
+msgstr "No occurrences observed."
+
+msgid "Só conversas com ocorrência"
+msgstr "Only conversations with an occurrence"
+
+msgid "sem ocorrência"
+msgstr "no occurrence"
+
+msgid "&Seguir esta conversa (ver só os pacotes dela)"
+msgstr "&Follow this conversation (show only its packets)"
+
+msgid "Aperto de mão"
+msgstr "Handshake time"
+
+msgid "Data: {data}"
+msgstr "Date: {data}"
+
+msgid "Duração da captura: {s} s"
+msgstr "Capture duration: {s} s"
+
+msgid "Endereço"
+msgstr "Address"
+
+msgid "Escolha a pasta onde salvar o relatório"
+msgstr "Choose the folder to save the report in"
+
+msgid "Estatísticas"
+msgstr "Statistics"
+
+msgid "Filtros: {filtros}"
+msgstr "Filters: {filtros}"
+
+msgid "Grupo"
+msgstr "Group"
+
+msgid "IP {ip}"
+msgstr "IP {ip}"
+
+msgid "Item"
+msgstr "Item"
+
+msgid "Janela zero"
+msgstr "Zero window"
+
+msgid "Nenhuma estatística."
+msgstr "No statistics."
+
+msgid "Não foi possível salvar o relatório."
+msgstr "Could not save the report."
+
+msgid "Participação"
+msgstr "Share"
+
+msgid "Relatório da captura de pacotes (Network Tools)"
+msgstr "Packet capture report (Network Tools)"
+
+msgid "Relatório salvo em {pasta}: {nome}."
+msgstr "Report saved in {pasta}: {nome}."
+
+msgid "Retransmissões"
+msgstr "Retransmissions"
+
+msgid "Salvar o &relatório em texto…"
+msgstr "Save the &report as text…"
+
+msgid "Segundo de maior tráfego"
+msgstr "Busiest second"
+
+msgid "Só a conversa desta linha"
+msgstr "Only this row's conversation"
+
+msgid "Só a conversa entre {a} e {b}"
+msgstr "Only the conversation between {a} and {b}"
+
+msgid "Só o grupo: {t}"
+msgstr "Only group: {t}"
+
+msgid "porta {porta}"
+msgstr "port {porta}"
+
+msgid "protocolo {proto}"
+msgstr "protocol {proto}"
+
+msgid "Consultando os donos dos IPs, aguarde."
+msgstr "Looking up who owns the IPs, please wait."
+
+msgid "Donos identificados para {n} de {m} endereços."
+msgstr "Owners identified for {n} of {m} addresses."
+
+msgid "Identificar os &donos dos IPs (consulta na internet)…"
+msgstr "Identify IP &owners (internet lookup)…"
+
+msgid "Identificar os donos dos IPs"
+msgstr "Identify IP owners"
+
+msgid "Não foi possível consultar os donos dos IPs."
+msgstr "Could not look up the IP owners."
+
+msgid "Não há endereços públicos nesta captura para consultar."
+msgstr "There are no public addresses in this capture to look up."
+
+msgid ""
+"Organizações consultadas para os {n} endereços públicos de maior tráfego; os"
+" demais não foram consultados."
+msgstr ""
+"Organizations looked up for the {n} public addresses with the most traffic; "
+"the others were not looked up."
+
+msgid ""
+"Os {n} endereços públicos de maior tráfego desta captura serão enviados ao "
+"serviço ipwho.is, um por vez, para descobrir de quem são (por exemplo Amazon"
+" ou Google). Nada é enviado sem a sua confirmação. Continuar?"
+msgstr ""
+"The {n} public addresses with the most traffic in this capture will be sent "
+"to the ipwho.is service, one at a time, to find out who owns them (for "
+"example Amazon or Google). Nothing is sent without your confirmation. "
+"Continue?"
+
+msgid "Só a organização: {o}"
+msgstr "Only the organization: {o}"

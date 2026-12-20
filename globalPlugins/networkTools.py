@@ -1353,14 +1353,19 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			res.error, res.detail = "internal", "%s: %s" % (type(e).__name__, e)
 			self._back_say(self._cap_erro_texto(res))
 
-	def _cap_mostra(self, res, pergunta_salvar, estado=None):
-		a = res.analysis
-		resumo, tabelas = cap.build_tables(a, res.elapsed or res.params["secs"],
-			config.conf["networkTools"]["capHideMonitor"], owners=getattr(res, "owners", None))
+	def _cap_tabelas(self, res):
+		resumo, tabelas = cap.build_tables(res.analysis, res.elapsed or res.params["secs"],
+			config.conf["networkTools"]["capHideMonitor"], owners=getattr(res, "owners", None),
+			orgs=getattr(res, "orgs", None))
 		if res.cancelled:
 			resumo = _("Captura interrompida antes do tempo.") + "\n" + resumo
+		return resumo, tabelas
+
+	def _cap_mostra(self, res, pergunta_salvar, estado=None):
+		a = res.analysis
+		resumo, tabelas = self._cap_tabelas(res)
 		# acoes do menu da tecla Aplicacao; item oculto nas Configuracoes nao roda por aqui tambem
-		acoes = tuple(x for x, item in (("ping", "ping"), ("port", "ping"), ("whois", "whois"), ("tracert", "tracert"))
+		acoes = (("orgs",) if getattr(res, "orgs", None) is None else ()) + ("report",) + tuple(x for x, item in (("ping", "ping"), ("port", "ping"), ("whois", "whois"), ("tracert", "tracert"))
 			if not self._oculto(item))
 		if res.has_files():
 			acoes += ("save",)
@@ -1392,6 +1397,12 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		if acao == "save":
 			self._cap_save_dialog(res)
 			return
+		if acao == "report":
+			self._cap_report_dialog(res)
+			return
+		if acao == "orgs":
+			self._cap_orgs(res)
+			return
 		if not ip:
 			self._back()
 			return
@@ -1421,6 +1432,69 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			self._back_say(_("Nenhuma captura foi feita nesta sessão."))
 			return
 		self._cap_save_dialog(res)
+
+	def _cap_orgs(self, res):
+		"""Pergunta e consulta (ipwho.is) o dono dos enderecos publicos de maior trafego. So acontece a pedido."""
+		ips = cap.top_public_ips(res.analysis, 20)
+		if not ips:
+			self._back_say(_("Não há endereços públicos nesta captura para consultar."))
+			return
+		if not self._confirm(_("Identificar os donos dos IPs"), _(
+				"Os {n} endereços públicos de maior tráfego desta captura serão enviados ao serviço ipwho.is, "
+				"um por vez, para descobrir de quem são (por exemplo Amazon ou Google). Nada é enviado sem a sua confirmação. "
+				"Continuar?").format(n=len(ips)), padrao_nao=True):
+			self._back()
+			return
+		ui.message(_("Consultando os donos dos IPs, aguarde."))
+		try:
+			import languageHandler
+			lang = net.geo_lang(languageHandler.getLanguage())
+		except Exception:
+			lang = "en"
+
+		def worker():
+			orgs, falhas = {}, 0
+			for ip in ips:
+				ok, corpo = su.http(net.GEO_URL.format(ip=ip, lang=lang), timeout=8)
+				d = net.parse_geo(corpo) if ok else None
+				if d and d.get("ok"):
+					nome = d.get("org") or d.get("isp")
+					if nome:
+						orgs[ip] = nome
+					falhas = 0
+				else:
+					falhas += 1
+					if falhas >= 3:      # sem internet ou limite do servico: nao insiste
+						break
+			if orgs:
+				res.orgs = orgs
+				msg = _("Donos identificados para {n} de {m} endereços.").format(n=len(orgs), m=len(ips))
+			else:
+				msg = _("Não foi possível consultar os donos dos IPs.")
+			wx.CallAfter(self._back_say, msg)
+		su.run_bg(worker)
+
+	def _cap_report_dialog(self, res):
+		gui.mainFrame.prePopup()
+		with wx.DirDialog(gui.mainFrame, _("Escolha a pasta onde salvar o relatório")) as d:
+			ret = d.ShowModal()
+			pasta = d.GetPath()
+		gui.mainFrame.postPopup()
+		if ret != wx.ID_OK or not pasta:
+			self._back()
+			return
+		resumo, tabelas = self._cap_tabelas(res)
+		texto = cap.report_text(res, resumo, tabelas)
+
+		def worker():
+			try:
+				nome = cap.save_report(texto, pasta)
+				msg = _("Relatório salvo em {pasta}: {nome}.").format(pasta=pasta, nome=nome)
+			except Exception:
+				su.log.debugWarning("Network Tools: could not save the report", exc_info=True)
+				msg = _("Não foi possível salvar o relatório.")
+			wx.CallAfter(self._back_say, msg)
+		su.run_bg(worker)
 
 	def _cap_save_dialog(self, res):
 		gui.mainFrame.prePopup()

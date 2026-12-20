@@ -133,7 +133,7 @@ check(len(perguntas) >= 1 and perguntas[0][2] is True and "dados sensíveis" in 
 check(scripts and scripts[0][2] is True, "o script e pedido COM administrador")
 check(scripts and "'filter' 'add' 'nt_captura' '-i' '10.0.0.57' '-t' 'TCP' '-p' '443'" in scripts[0][0], "o filtro digitado entra no script")
 check(scripts and "--pkt-size 128" in scripts[0][0], "pacote truncado por padrao")
-check(abas_mostradas and [r for r, _t in abas_mostradas[0][1]] == ["Resumo", "Problemas", "Conversas", "DNS", "Pings", "Pacotes"], "mostra o resumo e as 5 tabelas")
+check(abas_mostradas and [r for r, _t in abas_mostradas[0][1]] == ["Resumo", "Ocorrências", "Conversas", "DNS", "Pings", "Pacotes", "Estatísticas"], "mostra o resumo e as 6 tabelas")
 check("5 pacotes distintos" in abas_mostradas[0][1][0][1], "resumo com os numeros certos")
 check(any("Salvar os arquivos" in q[1] for q in perguntas), "pergunta se quer salvar")
 check(any("Capturando" in m for m in stubs.msgs), "falou que comecou a capturar")
@@ -230,12 +230,14 @@ p._whois_run = lambda ip: chamadas.append(("whois", ip))
 p._tracert_run = lambda ip, h, flag=None: chamadas.append(("tracert", ip))
 salvou = []
 p._cap_save_dialog = lambda r: salvou.append(r)
+relatorio = []
+p._cap_report_dialog = lambda r: relatorio.append(r)
 p._show_cap_menu = lambda: chamadas.append("menu_cap")
 resX = p._cap_res
 abas_mostradas.clear(); FakeTabs.estados.clear()
 FakeTabs.proxima_escolha[0] = ("ping", "1.1.1.1", None)
 p._cap_mostra(resX, False)
-check(FakeTabs.estados and set(FakeTabs.estados[0][0]) == {"ping", "port", "whois", "tracert", "save"}, "menu oferece ping, porta, whois, rota e salvar")
+check(FakeTabs.estados and set(FakeTabs.estados[0][0]) == {"orgs", "report", "ping", "port", "whois", "tracert", "save"}, "menu oferece donos dos IPs, relatorio, ping, porta, whois, rota e salvar")
 check(chamadas == [("ping", "1.1.1.1", None)], "acao de ping do menu chama o ping do complemento")
 abas_mostradas.clear(); FakeTabs.estados.clear()
 p._return_menu()
@@ -248,6 +250,49 @@ for escolha, esperado in ((("port", "8.8.8.8", 443), ("ping", "8.8.8.8", 443)), 
 FakeTabs.proxima_escolha[0] = ("save", None, None)
 p._cap_mostra(resX, False)
 check(salvou == [resX], "salvar a captura pelo menu da tabela")
+FakeTabs.proxima_escolha[0] = ("report", None, None)
+p._cap_mostra(resX, False)
+check(relatorio == [resX], "salvar o relatorio pelo menu da tabela")
+# donos dos IPs (consulta na internet, so a pedido e com confirmacao)
+import json, types
+p._confirm = lambda titulo, msg, padrao_nao=False: (perguntas.append((titulo, msg, padrao_nao)), resposta_confirma[0])[1]
+chamadas_http = []
+def fake_http(url, timeout=10):
+    ip = url.split("ipwho.is/")[1].split("?")[0]
+    chamadas_http.append(ip)
+    if ip.startswith("8."):
+        return True, json.dumps({"success": True, "ip": ip, "connection": {"org": "Google LLC", "isp": "Google", "asn": 15169}})
+    return True, json.dumps({"success": True, "ip": ip, "connection": {"org": "Amazon.com, Inc.", "isp": "Amazon", "asn": 16509}})
+NT.su.http = fake_http
+resY = types.SimpleNamespace(analysis=types.SimpleNamespace(hosts={"3.1.1.1": [5, 900], "10.0.0.5": [9, 9000], "8.8.8.8": [2, 50]}), orgs=None)
+perguntas.clear(); says.clear(); fim.clear(); resposta_confirma[0] = False; backs.clear()
+p._cap_orgs(resY)
+check(len(perguntas) == 1 and "ipwho.is" in perguntas[0][1] and perguntas[0][2] is True, "pergunta antes de enviar IPs, com Nao como padrao")
+check(chamadas_http == [] and resY.orgs is None and backs, "sem confirmar, nada e consultado")
+resposta_confirma[0] = True; fim.clear(); says.clear()
+p._cap_orgs(resY)
+fim.wait(5)
+check(chamadas_http == ["3.1.1.1", "8.8.8.8"], "consulta so os IPs publicos, do maior para o menor trafego")
+check(resY.orgs == {"3.1.1.1": "Amazon.com, Inc.", "8.8.8.8": "Google LLC"}, "guarda o dono de cada IP")
+check(says and "2 de 2" in says[-1], "diz quantos donos foram identificados")
+# sem enderecos publicos: avisa e nao pergunta
+resZ = types.SimpleNamespace(analysis=types.SimpleNamespace(hosts={"10.0.0.5": [1, 1]}), orgs=None)
+perguntas.clear(); says.clear(); fim.clear()
+p._cap_orgs(resZ)
+check(not perguntas and says and "endereços públicos" in says[-1], "sem IP publico: avisa sem perguntar")
+# falhas seguidas: nao insiste
+def http_ruim(url, timeout=10):
+    chamadas_http.append(url)
+    return False, "sem rede"
+NT.su.http = http_ruim
+chamadas_http.clear(); resW = types.SimpleNamespace(analysis=types.SimpleNamespace(hosts={"3.1.1.%d" % i: [1, 10 - i] for i in range(1, 9)}), orgs=None)
+fim.clear(); says.clear(); p._cap_orgs(resW); fim.wait(5)
+check(len(chamadas_http) == 3 and resW.orgs is None and "Não foi possível" in says[-1], "apos 3 falhas seguidas para de consultar")
+# depois de identificar, o menu nao oferece de novo
+resY.analysis = resX.analysis; resY.has_files = lambda: False; resY.elapsed = 1; resY.params = {"secs": 1}; resY.cancelled = False; resY.owners = None
+FakeTabs.estados.clear(); NT.su.http = fake_http
+p._cap_mostra(resY, False)
+check("orgs" not in FakeTabs.estados[0][0], "ja identificado: o menu nao oferece de novo")
 # fechar de vez devolve o Escape ao submenu da captura
 chamadas.clear(); p._return_menu = lambda: chamadas.append("outro")
 p._cap_mostra(resX, False)
@@ -256,7 +301,7 @@ check(p._return_menu == p._show_cap_menu, "fechar os resultados volta ao submenu
 NT.config.conf["networkTools"]["hiddenMenus"] = ["whois", "ping"]
 FakeTabs.estados.clear()
 p._cap_mostra(resX, False)
-check(set(FakeTabs.estados[0][0]) == {"tracert", "save"}, "itens ocultos nao entram no menu da tabela")
+check(set(FakeTabs.estados[0][0]) == {"orgs", "report", "tracert", "save"}, "itens ocultos nao entram no menu da tabela")
 NT.config.conf["networkTools"]["hiddenMenus"] = []
 del p._show_cap_menu
 

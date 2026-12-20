@@ -3541,9 +3541,6 @@ msgstr "Aucun paquet."
 msgid "Nenhum ping."
 msgstr "Aucun ping."
 
-msgid "Nenhum problema detectado."
-msgstr "Aucun problème détecté."
-
 msgid "Nenhuma captura foi feita nesta sessão."
 msgstr "Aucune capture n'a été faite pendant cette session."
 
@@ -3610,9 +3607,6 @@ msgstr "Port (vide = tous)"
 
 msgid "Preparando a captura."
 msgstr "Préparation de la capture."
-
-msgid "Problemas encontrados:"
-msgstr "Problèmes trouvés :"
 
 msgid ""
 "Protocolos: TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, outros {outros}."
@@ -3773,9 +3767,6 @@ msgstr "Ping sans réponse"
 msgid "Pings"
 msgstr "Pings"
 
-msgid "Problemas"
-msgstr "Problèmes"
-
 msgid "Recebidos"
 msgstr "Reçus"
 
@@ -3835,9 +3826,6 @@ msgstr "réponse DNS {id}"
 
 msgid "resposta de conexão (SYN+ACK)"
 msgstr "réponse de connexion (SYN+ACK)"
-
-msgid "sem problema"
-msgstr "sans problème"
 
 msgid "sem registros"
 msgstr "sans enregistrements"
@@ -3990,9 +3978,6 @@ msgstr "Seulement les requêtes DNS lentes (100 ms ou plus)"
 msgid "Só consultas DNS sem resposta ou com erro"
 msgstr "Seulement les requêtes DNS sans réponse ou en erreur"
 
-msgid "Só conversas com problema"
-msgstr "Seulement les conversations avec un problème"
-
 msgid "Só de {ini} até {fim}"
 msgstr "Seulement de {ini} à {fim}"
 
@@ -4010,3 +3995,131 @@ msgstr "Seulement les paquets abandonnés"
 
 msgid "Só pings sem resposta"
 msgstr "Seulement les pings sans réponse"
+
+msgid "Ocorrências"
+msgstr "Occurrences"
+
+msgid "Ocorrências observadas:"
+msgstr "Occurrences observées :"
+
+msgid "Nenhuma ocorrência observada."
+msgstr "Aucune occurrence observée."
+
+msgid "Só conversas com ocorrência"
+msgstr "Seulement les conversations avec une occurrence"
+
+msgid "sem ocorrência"
+msgstr "sans occurrence"
+
+msgid "&Seguir esta conversa (ver só os pacotes dela)"
+msgstr "&Suivre cette conversation (voir seulement ses paquets)"
+
+msgid "Aperto de mão"
+msgstr "Durée de la poignée de main"
+
+msgid "Data: {data}"
+msgstr "Date : {data}"
+
+msgid "Duração da captura: {s} s"
+msgstr "Durée de la capture : {s} s"
+
+msgid "Endereço"
+msgstr "Adresse"
+
+msgid "Escolha a pasta onde salvar o relatório"
+msgstr "Choisissez le dossier où enregistrer le rapport"
+
+msgid "Estatísticas"
+msgstr "Statistiques"
+
+msgid "Filtros: {filtros}"
+msgstr "Filtres : {filtros}"
+
+msgid "Grupo"
+msgstr "Groupe"
+
+msgid "IP {ip}"
+msgstr "IP {ip}"
+
+msgid "Item"
+msgstr "Élément"
+
+msgid "Janela zero"
+msgstr "Fenêtre nulle"
+
+msgid "Nenhuma estatística."
+msgstr "Aucune statistique."
+
+msgid "Não foi possível salvar o relatório."
+msgstr "Impossible d'enregistrer le rapport."
+
+msgid "Participação"
+msgstr "Part"
+
+msgid "Relatório da captura de pacotes (Network Tools)"
+msgstr "Rapport de capture de paquets (Network Tools)"
+
+msgid "Relatório salvo em {pasta}: {nome}."
+msgstr "Rapport enregistré dans {pasta} : {nome}."
+
+msgid "Retransmissões"
+msgstr "Retransmissions"
+
+msgid "Salvar o &relatório em texto…"
+msgstr "Enregistrer le &rapport en texte…"
+
+msgid "Segundo de maior tráfego"
+msgstr "Seconde la plus chargée"
+
+msgid "Só a conversa desta linha"
+msgstr "Seulement la conversation de cette ligne"
+
+msgid "Só a conversa entre {a} e {b}"
+msgstr "Seulement la conversation entre {a} et {b}"
+
+msgid "Só o grupo: {t}"
+msgstr "Seulement le groupe : {t}"
+
+msgid "porta {porta}"
+msgstr "port {porta}"
+
+msgid "protocolo {proto}"
+msgstr "protocole {proto}"
+
+msgid "Consultando os donos dos IPs, aguarde."
+msgstr "Recherche des propriétaires des IP, patientez."
+
+msgid "Donos identificados para {n} de {m} endereços."
+msgstr "Propriétaires identifiés pour {n} adresses sur {m}."
+
+msgid "Identificar os &donos dos IPs (consulta na internet)…"
+msgstr "Identifier les &propriétaires des IP (requête Internet)…"
+
+msgid "Identificar os donos dos IPs"
+msgstr "Identifier les propriétaires des IP"
+
+msgid "Não foi possível consultar os donos dos IPs."
+msgstr "Impossible de consulter les propriétaires des IP."
+
+msgid "Não há endereços públicos nesta captura para consultar."
+msgstr "Cette capture ne contient aucune adresse publique à consulter."
+
+msgid ""
+"Organizações consultadas para os {n} endereços públicos de maior tráfego; os"
+" demais não foram consultados."
+msgstr ""
+"Organisations recherchées pour les {n} adresses publiques au plus fort "
+"trafic ; les autres n'ont pas été consultées."
+
+msgid ""
+"Os {n} endereços públicos de maior tráfego desta captura serão enviados ao "
+"serviço ipwho.is, um por vez, para descobrir de quem são (por exemplo Amazon"
+" ou Google). Nada é enviado sem a sua confirmação. Continuar?"
+msgstr ""
+"Les {n} adresses publiques au plus fort trafic de cette capture seront "
+"envoyées au service ipwho.is, une par une, pour savoir à qui elles "
+"appartiennent (par exemple Amazon ou Google). Rien n'est envoyé sans votre "
+"confirmation. Continuer ?"
+
+msgid "Só a organização: {o}"
+msgstr "Uniquement l'organisation : {o}"

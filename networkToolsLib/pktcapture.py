@@ -256,6 +256,7 @@ _RX_ENDPOINTS = re.compile(r"^(\S+) > (\S+): (.*)$")
 _RX_TCP = re.compile(r"^Flags \[([^\]]*)\](.*)$")
 _RX_SEQ = re.compile(r"\bseq (\d+)(?::(\d+))?")
 _RX_LEN_END = re.compile(r"\blength (\d+)\s*$")
+_RX_WIN = re.compile(r"\bwin (\d+)")
 _RX_DNS_Q = re.compile(r"^(\d+)[+*%|\-]*\s+([A-Za-z0-9]+)\?\s+(\S+)\s+\((\d+)\)\s*$")
 _RX_DNS_R = re.compile(r"^(\d+)[+*%|\-]*\s+(?:([A-Za-z]+)\s+)?(\d+)/(\d+)/(\d+)\s*(.*?)\s*(?:\((\d+)\))?\s*$")
 _RX_ICMP_ECHO = re.compile(r"^ICMP6?,?\s+echo (request|reply), id (\d+), seq (\d+)")
@@ -342,8 +343,9 @@ def classify(texto, sp, dp):
 		flags, resto = m.group(1), m.group(2)
 		ms = _RX_SEQ.search(resto)
 		ml = _RX_LEN_END.search(resto)
+		mw = _RX_WIN.search(resto)
 		return {"proto": "TCP", "kind": "tcp", "flags": flags,
-			"seq": ms.group(1) if ms else None,
+			"seq": ms.group(1) if ms else None, "win": int(mw.group(1)) if mw else None,
 			"payload": int(ml.group(1)) if ml else 0}
 	if dp == 53 or sp == 53:
 		if dp == 53:
@@ -459,6 +461,8 @@ class Analysis:
 		self.orphan_pings = []   # respostas de ping cujo pedido o pktmon nao registrou
 		self.first_ns = None
 		self.last_ns = None
+		self.hosts = {}          # ip remoto -> [pacotes, bytes de dados] (nos dois sentidos)
+		self.seconds = {}        # segundo (epoch) -> [pacotes, bytes de dados]
 		self._seen = {}
 		self._tcpseen = set()
 		self._dropseen = {}
@@ -521,6 +525,14 @@ class Analysis:
 			self.rx += 1
 		self.bytes += info["payload"]
 		self.protos[proto] += 1
+		rem = dh if direction == "Tx" else sh
+		if rem and (rem in self.hosts or len(self.hosts) < 5000):
+			h = self.hosts.setdefault(rem, [0, 0])
+			h[0] += 1
+			h[1] += info["payload"]
+		sg = self.seconds.setdefault(t_ns // 1000000000, [0, 0])
+		sg[0] += 1
+		sg[1] += info["payload"]
 		# conversa (local primeiro: no Tx a origem e local; no Rx, o destino)
 		if proto in ("TCP", "UDP", "DNS"):
 			ea, eb = (sh, sp or 0), (dh, dp or 0)
@@ -534,13 +546,15 @@ class Analysis:
 				a, b = (sh, sp), (dh, dp)
 			else:
 				a, b = (dh, dp), (sh, sp)
-			conv = self.convs[ck] = {"a": a, "b": b, "proto": proto, "out": 0, "in": 0, "bytes": 0}
+			conv = self.convs[ck] = {"a": a, "b": b, "proto": proto, "out": 0, "in": 0, "bytes": 0,
+				"t0": t_ns, "t1": t_ns, "hs": None, "retr": 0, "zw": 0}
 		elif proto == "DNS":
 			conv["proto"] = "DNS"
 		conv["out" if direction == "Tx" else "in"] += 1
 		conv["bytes"] += info["payload"]
+		conv["t1"] = max(conv["t1"], t_ns)
 		if kind == "tcp":
-			self._tcp(t_ns, direction, sh, sp, dh, dp, info)
+			self._tcp(t_ns, direction, sh, sp, dh, dp, info, conv)
 		elif kind == "dns_q":
 			k = (sh, sp, dh, info["id"])
 			if k not in self.queries and len(self.queries) < 20000:
@@ -577,13 +591,17 @@ class Analysis:
 		else:
 			self.unlisted += 1
 
-	def _tcp(self, t_ns, direction, sh, sp, dh, dp, info):
+	def _tcp(self, t_ns, direction, sh, sp, dh, dp, info, conv=None):
 		f = info["flags"]
 		key = (sh, sp, dh, dp)
 		rev = (dh, dp, sh, sp)
 		s = self.syns.get(rev)
 		if s is not None:
 			s["answered"] = True
+			if conv is not None and conv["hs"] is None and "S" in f and "." in f:
+				conv["hs"] = t_ns - s["t"]     # do primeiro SYN ate o SYN+ACK
+		if conv is not None and info.get("win") == 0 and "R" not in f and "S" not in f:
+			conv["zw"] += 1
 		syn = "S" in f and "." not in f
 		if syn:
 			s = self.syns.get(key)
@@ -597,6 +615,8 @@ class Analysis:
 			tk = (key, info["seq"], plen, "S" in f, "F" in f)
 			if tk in self._tcpseen:
 				self.retrans[key] += 1
+				if conv is not None:
+					conv["retr"] += 1
 				if syn and key in self.syns:
 					self.syns[key]["n"] += 1
 			elif len(self._tcpseen) < 300000:
@@ -789,10 +809,10 @@ def _tab_resumo(a, secs, hide_monitor=False):
 	prob += _mais(a.icmp_errors, lambda e: _("ICMP de erro às {hora}: {origem} para {destino}, {texto}.").format(
 		hora=fmt_time(e[0]), origem=e[1], destino=e[2], texto=e[3][:100]))
 	if prob:
-		L.append(_("Problemas encontrados:"))
+		L.append(_("Ocorrências observadas:"))
 		L += prob
 	elif a.total or a.drops:
-		L.append(_("Nenhum problema detectado."))
+		L.append(_("Nenhuma ocorrência observada."))
 	L.append("")
 	L.append(_("Protocolos: TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, outros {outros}.").format(
 		tcp=a.protos["TCP"], udp=a.protos["UDP"], icmp=a.protos["ICMP"], dns=a.protos["DNS"], outros=a.protos["OUTRO"]))
@@ -1109,12 +1129,16 @@ class Table:
 					opts.append(("proto", p, _("Só pacotes descartados")))
 				else:
 					opts.append(("proto", p, _("Só o protocolo {p}").format(p=p)))
+		co = self._col(_("Organização"))
+		if co is not None and self.kind == "conversas":
+			for o in sorted({str(r[co]) for r in self.rows if str(r[co]).strip() not in ("", "-")}):
+				opts.append(("org", o, _("Só a organização: {o}").format(o=o)))
 		if self._tem_ipv("4"):
 			opts.append(("ipv", "4", _("Só IPv4")))
 		if self._tem_ipv("6"):
 			opts.append(("ipv", "6", _("Só IPv6")))
 		if self.kind == "conversas":
-			opts.append(("prob", "sim", _("Só conversas com problema")))
+			opts.append(("prob", "sim", _("Só conversas com ocorrência")))
 		elif self.kind == "dns":
 			opts.append(("prob", "sim", _("Só consultas DNS sem resposta ou com erro")))
 			opts.append(("prob", "lento", _("Só consultas DNS lentas (100 ms ou mais)")))
@@ -1123,6 +1147,9 @@ class Table:
 		elif self.kind == "problemas":
 			for t in sorted({str(r[0]) for r in self.rows}):
 				opts.append(("tipo", t, _("Só o tipo: {t}").format(t=t)))
+		elif self.kind == "estatisticas":
+			for t in sorted({str(r[0]) for r in self.rows}):
+				opts.append(("tipo", t, _("Só o grupo: {t}").format(t=t)))
 		return opts
 
 	def _pred(self, cat, key):
@@ -1133,6 +1160,14 @@ class Table:
 			return lambda r: any((":" in ip) == (key == "6") for ip, _porta in self.endpoints(r))
 		if cat == "tipo":
 			return lambda r: str(r[0]) == key
+		if cat == "org":
+			c = self._col(_("Organização"))
+			return lambda r: str(r[c]) == key
+		if cat == "conv":
+			par = frozenset(key)
+			co, cd = self._col(_("Origem")), self._col(_("Destino"))
+			return lambda r: co is not None and cd is not None and frozenset(
+				(self._sem_nome(r[co]), self._sem_nome(r[cd]))) == par
 		if cat == "hora":
 			c = self.time_col
 			lo, hi = key
@@ -1140,7 +1175,7 @@ class Table:
 		if cat == "prob":
 			if self.kind == "conversas":
 				c = self._col(_("Estado"))
-				return lambda r: str(r[c]) != _("sem problema")
+				return lambda r: str(r[c]) != _("sem ocorrência")
 			if self.kind == "dns":
 				ct, cr = self._col(_("Tempo")), self._col(_("Resposta"))
 				if key == "lento":
@@ -1153,6 +1188,25 @@ class Table:
 				c = self._col(_("Resultado"))
 				return lambda r: str(r[c]) != _("respondeu")
 		return lambda r: True
+
+	@staticmethod
+	def _sem_nome(celula):
+		return str(celula).split(" (")[0].strip()
+
+	def conv_key(self, row):
+		"""(a, b) da conversa de uma linha das tabelas Conversas ou Pacotes (sem os nomes), ou None."""
+		if self.kind == "conversas":
+			ca, cb = 0, 1
+		elif self.kind == "pacotes":
+			ca, cb = self._col(_("Origem")), self._col(_("Destino"))
+		else:
+			return None
+		if ca is None or cb is None or max(ca, cb) >= len(row):
+			return None
+		a, b = self._sem_nome(row[ca]), self._sem_nome(row[cb])
+		if not _RX_IP_PORTA.match(a) or not _RX_IP_PORTA.match(b):
+			return None
+		return (a, b)
 
 	def quick_rows(self, rows, active):
 		if not active:
@@ -1167,6 +1221,8 @@ class Table:
 		for c, k in active.items():
 			if c == "hora":
 				partes.append(_("Só de {ini} até {fim}").format(ini=k[0][:8], fim=k[1][:8]))
+			elif c == "conv":
+				partes.append(_("Só a conversa entre {a} e {b}").format(a=k[0], b=k[1]))
 			elif (c, k) in rot:
 				partes.append(rot[(c, k)])
 		return "; ".join(partes)
@@ -1191,6 +1247,33 @@ def _resp_dns(rest, answers, rcode):
 	return txt or str(answers)
 
 
+def top_public_ips(a, n=20):
+	"""Os `n` enderecos publicos (os que um servico de registro conhece) de maior trafego da captura."""
+	out = []
+	for ip, _v in sorted(a.hosts.items(), key=lambda kv: (kv[1][1], kv[1][0]), reverse=True):
+		try:
+			if ipaddress.ip_address(ip).is_global:
+				out.append(ip)
+		except ValueError:
+			continue
+		if len(out) >= n:
+			break
+	return out
+
+
+def _fmt_pct(p):
+	return ("%.1f" % p).replace(".", ",") + "%"
+
+
+def _fmt_seg(seg):
+	"""Segundos com a precisao que importa: 0,003 / 1,25 / 42 / 300."""
+	if seg < 1:
+		return ("%.3f" % seg).replace(".", ",")
+	if seg < 100:
+		return ("%.2f" % seg).rstrip("0").rstrip(".").replace(".", ",")
+	return str(int(round(seg)))
+
+
 def _com_nome(celula, nomes):
 	"""'142.250.1.1:443' -> '142.250.1.1:443 (www.google.com)' quando o IP tem nome conhecido."""
 	if not nomes:
@@ -1202,10 +1285,11 @@ def _com_nome(celula, nomes):
 	return "%s (%s)" % (celula, nome) if nome else celula
 
 
-def build_tables(a, secs, hide_monitor=True, owners=None):
+def build_tables(a, secs, hide_monitor=True, owners=None, orgs=None):
 	"""Devolve (texto_do_resumo, [Table...]) na ordem: Problemas, Conversas,
-	DNS, Pings, Pacotes. hide_monitor esconde os pings de 16 bytes do Monitor.
-	owners (de OwnerSampler) acrescenta a coluna Programa na tabela Conversas.
+	DNS, Pings, Pacotes, Estatisticas. hide_monitor esconde os pings de 16 bytes do Monitor.
+	owners (de OwnerSampler) acrescenta a coluna Programa na tabela Conversas; orgs ({ip: organizacao},
+	consultada a pedido) acrescenta a coluna Organizacao em Conversas e Estatisticas.
 	Os IPs ganham o nome aprendido nas respostas DNS da propria captura."""
 	def monitor(plen):
 		return hide_monitor and plen == MONITOR_PLEN
@@ -1243,8 +1327,8 @@ def build_tables(a, secs, hide_monitor=True, owners=None):
 	for e in a.icmp_errors:
 		P.append((e[0], [_("Erro ICMP"), e[1], e[2], fmt_time(e[0]), e[3][:100]]))
 	P.sort(key=lambda x: x[0])
-	t_prob = Table(_("Problemas"), [_("Tipo"), _("Origem"), _("Destino"), _("Hora"), _("Detalhe")],
-		[nm(r, 1, 2) for _t, r in P], _("Nenhum problema detectado."), kind="problemas")
+	t_prob = Table(_("Ocorrências"), [_("Tipo"), _("Origem"), _("Destino"), _("Hora"), _("Detalhe")],
+		[nm(r, 1, 2) for _t, r in P], _("Nenhuma ocorrência observada."), kind="problemas")
 
 	# --- Conversas ---
 	sem_resp = set()
@@ -1266,13 +1350,22 @@ def build_tables(a, secs, hide_monitor=True, owners=None):
 		elif par in com_retr:
 			est = _("com retransmissões")
 		else:
-			est = _("sem problema")
-		linha = [fmt_ep(*c["a"]), _com_nome(fmt_ep(*c["b"]), nomes), service_name(c["b"][1], c["a"][1]) or "-"]
+			est = _("sem ocorrência")
+		linha = [fmt_ep(*c["a"]), _com_nome(fmt_ep(*c["b"]), nomes)]
+		if orgs is not None:
+			linha.append(orgs.get(c["b"][0]) or "-")
+		linha.append(service_name(c["b"][1], c["a"][1]) or "-")
 		if owners is not None:
 			linha.append(owner_of(owners, c["proto"], c["a"][1]) or "-")
-		C.append(linha + [c["proto"], str(c["out"]), str(c["in"]), str(c["bytes"]), est])
-	cols_c = [_("Local"), _("Remoto"), _("Serviço")] + ([_("Programa")] if owners is not None else []) + [
-		_("Protocolo"), _("Enviados"), _("Recebidos"), _("Bytes de dados"), _("Estado")]
+		tcp = c["proto"] == "TCP"
+		hs = _("{ms} ms").format(ms=int(round(c["hs"] / 1000000.0))) if tcp and c.get("hs") is not None else "-"
+		dur = _("{s} s").format(s=_fmt_seg((c["t1"] - c["t0"]) / 1e9))
+		C.append(linha + [c["proto"], str(c["out"]), str(c["in"]), str(c["bytes"]), dur, hs,
+			str(c["retr"]) if tcp else "-", str(c["zw"]) if tcp else "-", est])
+	cols_c = [_("Local"), _("Remoto")] + ([_("Organização")] if orgs is not None else []) + [_("Serviço")] + (
+		[_("Programa")] if owners is not None else []) + [
+		_("Protocolo"), _("Enviados"), _("Recebidos"), _("Bytes de dados"), _("Duração"), _("Aperto de mão"),
+		_("Retransmissões"), _("Janela zero"), _("Estado")]
 	t_conv = Table(_("Conversas"), cols_c, C, _("Nenhuma conversa."), kind="conversas")
 
 	# --- DNS ---
@@ -1321,7 +1414,37 @@ def build_tables(a, secs, hide_monitor=True, owners=None):
 	t_pkt = Table(_("Pacotes"), [_("Hora"), _("Sentido"), _("Origem"), _("Destino"), _("Protocolo"), _("Detalhe")],
 		[nm(r, 2, 3) for _t, r, _m in K], _("Nenhum pacote."), nota_k, kind="pacotes")
 
-	return _tab_resumo(a, secs, hide_monitor), [t_prob, t_conv, t_dns, t_ping, t_pkt]
+	# --- Estatisticas ---
+	E = []
+	total_b, total_p = a.bytes, a.total
+
+	def parte(pk, by):
+		if total_b:
+			return _fmt_pct(100.0 * by / total_b)
+		return _fmt_pct(100.0 * pk / total_p) if total_p else "-"
+	grupo_h, grupo_p, grupo_s = _("Endereço"), _("Protocolo"), _("Segundo de maior tráfego")
+	for ip, (pk, by) in sorted(a.hosts.items(), key=lambda kv: (kv[1][1], kv[1][0]), reverse=True)[:15]:
+		E.append([grupo_h, _com_nome(ip, nomes), str(pk), str(by), parte(pk, by)] + ([orgs.get(ip) or "-"] if orgs is not None else []))
+	for nome, n in a.protos.most_common():
+		if n:
+			E.append([grupo_p, nome, str(n), "-", _fmt_pct(100.0 * n / total_p) if total_p else "-"] + (["-"] if orgs is not None else []))
+	for sg, (pk, by) in sorted(a.seconds.items(), key=lambda kv: (kv[1][1], kv[1][0]), reverse=True)[:5]:
+		E.append([grupo_s, fmt_time(sg * 1000000000)[:8], str(pk), str(by), parte(pk, by)] + (["-"] if orgs is not None else []))
+	nota_e = ""
+	if orgs:
+		por_org = {}
+		for ip, (pk, by) in a.hosts.items():
+			if orgs.get(ip):
+				acc = por_org.setdefault(orgs[ip], [0, 0])
+				acc[0] += pk
+				acc[1] += by
+		for org, (pk, by) in sorted(por_org.items(), key=lambda kv: (kv[1][1], kv[1][0]), reverse=True):
+			E.append([_("Organização"), org, str(pk), str(by), parte(pk, by), org])
+		nota_e = _("Organizações consultadas para os {n} endereços públicos de maior tráfego; os demais não foram consultados.").format(n=len(orgs))
+	cols_e = [_("Grupo"), _("Item"), _("Pacotes"), _("Bytes de dados"), _("Participação")] + ([_("Organização")] if orgs is not None else [])
+	t_est = Table(_("Estatísticas"), cols_e, E, _("Nenhuma estatística."), nota_e, kind="estatisticas")
+
+	return _tab_resumo(a, secs, hide_monitor), [t_prob, t_conv, t_dns, t_ping, t_pkt, t_est]
 
 
 def render_tabs(a, secs):
@@ -1350,6 +1473,7 @@ class CaptureResult:
 		self.cancelled = False
 		self.traceback = ""
 		self.owners = None      # {(proto, porta): [programas]} do OwnerSampler, ou None
+		self.orgs = None        # {ip: organizacao} consultada a pedido no menu da tabela, ou None
 
 	def path(self, nome):
 		return os.path.join(self.workdir, nome) if self.workdir else None
@@ -1468,6 +1592,43 @@ def _executa(res, params, runner, cancel=None, on_started=None, full_packet=Fals
 			os.remove(res.path("d.pcapng"))
 		except OSError:
 			pass
+
+
+def report_text(res, resumo, tabelas, quando=None):
+	"""Relatorio em texto da captura: cabecalho, o resumo e cada tabela com colunas separadas por TAB."""
+	p = res.params or {}
+	filtros = []
+	if p.get("ip"):
+		filtros.append(_("IP {ip}").format(ip=p["ip"]))
+	if p.get("port"):
+		filtros.append(_("porta {porta}").format(porta=p["port"]))
+	if p.get("proto"):
+		filtros.append(_("protocolo {proto}").format(proto=p["proto"]))
+	L = [_("Relatório da captura de pacotes (Network Tools)"),
+		_("Data: {data}").format(data=time.strftime("%Y-%m-%d %H:%M:%S", quando or time.localtime())),
+		_("Duração da captura: {s} s").format(s=_fmt_seg(res.elapsed or p.get("secs") or 0)),
+		_("Filtros: {filtros}").format(filtros="; ".join(filtros) if filtros else _("nenhum")), "",
+		"== " + _("Resumo") + " ==", (resumo or "").rstrip(), ""]
+	for t in tabelas:
+		L.append("== %s ==" % t.name)
+		if t.note:
+			L.append(t.note)
+		L.append(t.as_text() if t.rows else t.empty)
+		L.append("")
+	return "\n".join(L)
+
+
+def save_report(texto, destino):
+	"""Grava o relatorio (UTF-8 com BOM, para o Bloco de Notas) sem sobrescrever nada. Devolve o nome do arquivo."""
+	base = "nt_relatorio_" + time.strftime("%Y%m%d_%H%M%S")
+	alvo = os.path.join(destino, base + ".txt")
+	n = 1
+	while os.path.exists(alvo):
+		n += 1
+		alvo = os.path.join(destino, "%s_%d.txt" % (base, n))
+	with open(alvo, "w", encoding="utf-8-sig", newline="\r\n") as f:
+		f.write(texto)
+	return os.path.basename(alvo)
 
 
 def save_files(res, destino):
@@ -1644,7 +1805,7 @@ def zona_de_teste(entrada=input, saida=print):
 	saida("O que a captura DEVE mostrar (confira nas abas):")
 	for linha in esperado:
 		saida(" - " + linha)
-	saida("Depois dos itens acima, a aba Resumo deve listar em 'Problemas encontrados': a consulta DNS sem resposta e a conexao sem resposta a %s." % _MUDO)
+	saida("Depois dos itens acima, a aba Resumo deve listar em 'Ocorrências observadas': a consulta DNS sem resposta e a conexao sem resposta a %s." % _MUDO)
 	saida("O trafego do proprio Windows e do Monitor de Conexao tambem aparece; e normal.")
 	return 0
 

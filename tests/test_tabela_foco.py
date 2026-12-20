@@ -77,6 +77,14 @@ class TabelaDesenhoTest(unittest.TestCase):
 		self.assertIn("wx.Choice(", trecho)
 		self.assertIn("if len(campo) > 3:", trecho)
 
+	def test_seguir_conversa_e_relatorio_no_menu(self):
+		fonte, classe = _classe()
+		texto = ast.get_source_segment(fonte, classe)
+		self.assertIn('marcavel(_("Só a conversa desta linha"), "conv", chave)', texto)
+		self.assertIn("lambda: self._seguir(pg, chave)", texto)
+		self.assertIn('self._escolhe(("report", None, None))', texto)
+		self.assertIn('alvo["rapido"] = {"conv": chave}', texto)
+
 
 class ProtocoloListaTest(unittest.TestCase):
 	def test_protocolo_da_captura_e_lista_e_nao_texto(self):

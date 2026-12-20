@@ -328,7 +328,7 @@ class LinhasSinteticasTests(unittest.TestCase):
 		a = analisa(ev)
 		self.assertEqual(a.unanswered_syns(), [])
 		self.assertFalse(a.has_problems())
-		self.assertIn("Nenhum problema detectado.", pc.render_tabs(a, 9)[0][1])
+		self.assertIn("Nenhuma ocorrência observada.", pc.render_tabs(a, 9)[0][1])
 
 	def test_syn_recente_demais_nao_conta(self):
 		ev = [evento(0, eth("10.0.0.57.1 > 10.0.0.1.2: UDP, length 5")),
@@ -692,7 +692,7 @@ class TabelasTests(unittest.TestCase):
 		self.assertEqual(len(a.orphan_dns), 1)
 		resumo, tabs = pc.build_tables(a, 10)
 		nomes = [t.name for t in tabs]
-		self.assertEqual(nomes, ["Problemas", "Conversas", "DNS", "Pings", "Pacotes"])
+		self.assertEqual(nomes, ["Ocorrências", "Conversas", "DNS", "Pings", "Pacotes", "Estatísticas"])
 		self.assertIn("respostas sem o pedido", resumo)
 		dns = tabs[2]
 		self.assertEqual(len(dns.rows), 1)
@@ -729,7 +729,7 @@ class TabelasTests(unittest.TestCase):
 		ie = tabs[1].columns.index("Estado")
 		estados = {r[1].split(" (")[0]: r[ie] for r in tabs[1].rows}
 		self.assertEqual(estados["192.0.2.1:81"], "sem resposta ao pedido de conexão")
-		self.assertEqual(estados["9.9.9.9:443"], "sem problema")
+		self.assertEqual(estados["9.9.9.9:443"], "sem ocorrência")
 		pk = tabs[4].rows[1]
 		self.assertEqual(pk[4], "TCP")
 		self.assertIn("pedido de conexão (SYN)", pk[5])
@@ -774,7 +774,7 @@ class TabelaMenuLogicaTests(unittest.TestCase):
 
 	def test_cada_tabela_tem_seu_tipo_e_coluna_de_hora(self):
 		t = self._tabs()
-		self.assertEqual(sorted(t), ["conversas", "dns", "pacotes", "pings", "problemas"])
+		self.assertEqual(sorted(t), ["conversas", "dns", "estatisticas", "pacotes", "pings", "problemas"])
 		self.assertEqual(t["problemas"].time_col, 3)
 		self.assertEqual(t["pacotes"].time_col, 0)
 		self.assertIsNone(t["conversas"].time_col)
@@ -1033,7 +1033,7 @@ class FiltrosRapidosTests(unittest.TestCase):
 		conv = tabs[1]
 		ie = conv.columns.index("Estado")
 		prob = conv.quick_rows(conv.rows, {"prob": "sim"})
-		self.assertTrue(prob and all(r[ie] != "sem problema" for r in prob))
+		self.assertTrue(prob and all(r[ie] != "sem ocorrência" for r in prob))
 		self.assertLess(len(prob), len(conv.rows))
 		dns = tabs[2]
 		self.assertEqual(len(dns.quick_rows(dns.rows, {"prob": "sim"})), 1)               # a consulta sem resposta
@@ -1071,6 +1071,192 @@ class FiltrosRapidosTests(unittest.TestCase):
 		self.assertEqual(pk.quick_text({"proto": "TCP", "ipv": "6"}), "Só o protocolo TCP; Só IPv6")
 		self.assertEqual(pk.quick_text({"hora": ("10:00:04.000", "10:00:06.999")}), "Só de 10:00:04 até 10:00:06")
 		self.assertEqual(pk.quick_text({}), "")
+
+
+class MedidasETCPEstatisticasTests(unittest.TestCase):
+	def _tcp(self):
+		ev = [evento(0, eth("10.0.0.57.5100 > 203.0.113.7.443: Flags [S], seq 1, win 65535, length 0")),
+			evento(20, eth("203.0.113.7.443 > 10.0.0.57.5100: Flags [S.], seq 9, ack 2, win 100, length 0"), "Rx"),
+			evento(25, eth("10.0.0.57.5100 > 203.0.113.7.443: Flags [P.], seq 2:12, ack 10, win 65535, length 10")),
+			evento(300, eth("10.0.0.57.5100 > 203.0.113.7.443: Flags [P.], seq 2:12, ack 10, win 65535, length 10")),
+			evento(310, eth("203.0.113.7.443 > 10.0.0.57.5100: Flags [.], ack 12, win 0, length 0"), "Rx"),
+			evento(320, eth("203.0.113.7.443 > 10.0.0.57.5100: Flags [.], ack 12, win 0, length 0"), "Rx")]
+		return analisa(ev)
+
+	def test_medidas_por_conversa(self):
+		a = self._tcp()
+		c = list(a.convs.values())[0]
+		self.assertEqual(int(round(c["hs"] / 1e6)), 20)
+		self.assertEqual(c["retr"], 1)
+		self.assertEqual(c["zw"], 2)
+		_r, tabs = pc.build_tables(a, 10)
+		conv = tabs[1]
+		r = conv.rows[0]
+		col = {n: i for i, n in enumerate(conv.columns)}
+		self.assertEqual(r[col["Aperto de mão"]], "20 ms")
+		self.assertEqual(r[col["Retransmissões"]], "1")
+		self.assertEqual(r[col["Janela zero"]], "2")
+		self.assertEqual(r[col["Duração"]], "0,320 s")
+		for linha in conv.rows:
+			self.assertEqual(len(linha), len(conv.columns))
+
+	def test_sem_aperto_de_mao_nem_tcp_mostra_traco(self):
+		ev = [evento(0, eth("10.0.0.57.5000 > 9.9.9.9.53: 7+ A? a.test. (30)")),
+			evento(10, eth("10.0.0.57.6000 > 9.9.9.9.443: Flags [P.], seq 1:5, ack 1, win 100, length 4"))]
+		_r, tabs = pc.build_tables(analisa(ev), 10)
+		col = {n: i for i, n in enumerate(tabs[1].columns)}
+		por = {r[col["Remoto"]].split(" (")[0]: r for r in tabs[1].rows}
+		self.assertEqual(por["9.9.9.9:53"][col["Retransmissões"]], "-")        # UDP/DNS: sem medidas de TCP
+		self.assertEqual(por["9.9.9.9:443"][col["Aperto de mão"]], "-")        # TCP sem SYN visto
+
+	def test_formatos(self):
+		self.assertEqual(pc._fmt_seg(0.003), "0,003")
+		self.assertEqual(pc._fmt_seg(1.25), "1,25")
+		self.assertEqual(pc._fmt_seg(42), "42")
+		self.assertEqual(pc._fmt_seg(300.4), "300")
+		self.assertEqual(pc._fmt_pct(12.345), "12,3%")
+
+	def test_estatisticas(self):
+		ev = [evento(0, eth("10.0.0.57.5000 > 9.9.9.9.53: 7+ A? www.exemplo.test. (30)")),
+			evento(20, eth("9.9.9.9.53 > 10.0.0.57.5000: 7 1/0/0 A 203.0.113.7 (80)"), "Rx"),
+			evento(100, eth("10.0.0.57.5100 > 203.0.113.7.443: Flags [P.], seq 1:101, ack 1, win 100, length 100")),
+			evento(110, eth("203.0.113.7.443 > 10.0.0.57.5100: Flags [P.], seq 1:301, ack 101, win 100, length 300"), "Rx"),
+			evento(5100, eth("10.0.0.57.5100 > 203.0.113.7.443: Flags [P.], seq 101:111, ack 301, win 100, length 10"))]
+		a = analisa(ev)
+		self.assertEqual(a.hosts["203.0.113.7"], [3, 410])
+		_r, tabs = pc.build_tables(a, 10)
+		est = tabs[5]
+		self.assertEqual(est.name, "Estatísticas")
+		self.assertEqual(est.columns, ["Grupo", "Item", "Pacotes", "Bytes de dados", "Participação"])
+		hosts = [r for r in est.rows if r[0] == "Endereço"]
+		self.assertEqual(hosts[0][1], "203.0.113.7 (www.exemplo.test)")        # o que mais trafegou vem primeiro
+		self.assertEqual(hosts[0][2:4], ["3", "410"])
+		protos = {r[1]: r for r in est.rows if r[0] == "Protocolo"}
+		self.assertEqual(protos["TCP"][2], "3")
+		picos = [r for r in est.rows if r[0] == "Segundo de maior tráfego"]
+		self.assertEqual(picos[0][1], "10:00:00")                               # 510 bytes no primeiro segundo
+		self.assertEqual(picos[0][3], "510")                                    # 30 + 80 de DNS, 100 + 300 de TCP
+		self.assertTrue(all(len(r) == 5 for r in est.rows))
+		so_grupos = {k for c, k, _r in est.quick_options() if c == "tipo"}
+		self.assertEqual(so_grupos, {"Endereço", "Protocolo", "Segundo de maior tráfego"})
+
+	def test_estatisticas_vazia(self):
+		_r, tabs = pc.build_tables(analisa([]), 10)
+		self.assertEqual(tabs[5].rows, [])
+		self.assertEqual(tabs[5].empty, "Nenhuma estatística.")
+
+
+class ConversaERelatorioTests(unittest.TestCase):
+	def _tabs(self):
+		ev = [evento(0, eth("10.0.0.57.5100 > 203.0.113.7.443: Flags [S], seq 1, win 65535, length 0")),
+			evento(20, eth("203.0.113.7.443 > 10.0.0.57.5100: Flags [S.], seq 9, ack 2, win 100, length 0"), "Rx"),
+			evento(30, eth("10.0.0.57.5200 > 198.51.100.9.80: Flags [S], seq 1, win 65535, length 0")),
+			evento(50, eth("10.0.0.57 > 1.1.1.1: ICMP echo request, id 1, seq 1, length 40")),
+			evento(60, eth("1.1.1.1 > 10.0.0.57: ICMP echo reply, id 1, seq 1, length 40"), "Rx")]
+		return pc.build_tables(analisa(ev), 10)
+
+	def test_chave_da_conversa(self):
+		_r, tabs = self._tabs()
+		conv = {r[1]: r for r in tabs[1].rows}
+		self.assertEqual(tabs[1].conv_key(conv["203.0.113.7:443"]), ("10.0.0.57:5100", "203.0.113.7:443"))
+		pk = tabs[4]
+		self.assertEqual(pk.conv_key(pk.rows[0]), ("10.0.0.57:5100", "203.0.113.7:443"))
+		self.assertIsNone(tabs[0].conv_key(["x"]))                             # so Conversas e Pacotes
+		self.assertIsNone(pk.conv_key(["10:00:00.000", "saiu", "-", "ARP", "Descartado", "x"]))
+
+	def test_seguir_conversa_pega_os_dois_sentidos(self):
+		_r, tabs = self._tabs()
+		pk = tabs[4]
+		chave = ("10.0.0.57:5100", "203.0.113.7:443")
+		so = pk.quick_rows(pk.rows, {"conv": chave})
+		self.assertEqual(len(so), 2)                                           # SYN e SYN+ACK
+		self.assertEqual({r[1] for r in so}, {"saiu", "chegou"})
+		# o ping (sem porta) tambem tem conversa propria
+		pings = pk.quick_rows(pk.rows, {"conv": ("10.0.0.57", "1.1.1.1")})
+		self.assertEqual(len(pings), 2)
+		self.assertEqual(pk.quick_text({"conv": chave}), "Só a conversa entre 10.0.0.57:5100 e 203.0.113.7:443")
+
+	def test_relatorio_tem_cabecalho_resumo_e_tabelas(self):
+		resumo, tabs = self._tabs()
+		res = pc.CaptureResult()
+		res.params = {"ip": "10.0.0.57", "port": 443, "proto": "TCP", "secs": 15}
+		res.elapsed = 14.5
+		txt = pc.report_text(res, resumo, tabs, quando=time.localtime(0))
+		linhas = txt.splitlines()
+		self.assertEqual(linhas[0], "Relatório da captura de pacotes (Network Tools)")
+		self.assertTrue(linhas[1].startswith("Data: 19"))
+		self.assertEqual(linhas[2], "Duração da captura: 14,5 s")
+		self.assertEqual(linhas[3], "Filtros: IP 10.0.0.57; porta 443; protocolo TCP")
+		for nome in ("Resumo", "Ocorrências", "Conversas", "DNS", "Pings", "Pacotes", "Estatísticas"):
+			self.assertIn("== %s ==" % nome, txt)
+		self.assertIn("Local\tRemoto\tServiço", txt)
+		self.assertIn("Nenhuma consulta DNS.", txt)                           # tabela vazia diz que esta vazia
+		res.params = {}
+		self.assertIn("Filtros: nenhum", pc.report_text(res, resumo, tabs))
+
+	def test_salvar_relatorio_nao_sobrescreve(self):
+		pasta = tempfile.mkdtemp()
+		try:
+			n1 = pc.save_report("um\ndois", pasta)
+			n2 = pc.save_report("tres", pasta)
+			self.assertNotEqual(n1, n2)
+			self.assertTrue(n1.startswith("nt_relatorio_") and n1.endswith(".txt"))
+			dados = open(os.path.join(pasta, n1), "rb").read()
+			self.assertTrue(dados.startswith(b"\xef\xbb\xbf"))                  # BOM: o Bloco de Notas abre em UTF-8
+			self.assertIn(b"um\r\ndois", dados)
+			self.assertEqual(len(os.listdir(pasta)), 2)
+		finally:
+			shutil.rmtree(pasta, ignore_errors=True)
+
+
+class OrganizacaoTests(unittest.TestCase):
+	def _a(self):
+		ev = [evento(0, eth("10.0.0.57.5100 > 3.149.173.125.443: Flags [P.], seq 1:501, ack 1, win 100, length 500")),
+			evento(10, eth("3.149.173.125.443 > 10.0.0.57.5100: Flags [P.], seq 1:901, ack 501, win 100, length 900"), "Rx"),
+			evento(20, eth("10.0.0.57.5200 > 8.8.8.8.443: Flags [P.], seq 1:101, ack 1, win 100, length 100")),
+			evento(30, eth("10.0.0.57.5300 > 3.5.93.90.443: Flags [P.], seq 1:51, ack 1, win 100, length 50")),
+			evento(40, eth("10.0.0.57.5400 > 192.168.1.1.80: Flags [P.], seq 1:9001, ack 1, win 100, length 9000"))]
+		return analisa(ev)
+
+	def test_so_ips_publicos_do_maior_trafego(self):
+		a = self._a()
+		self.assertEqual(pc.top_public_ips(a, 20), ["3.149.173.125", "8.8.8.8", "3.5.93.90"])   # 192.168.x e privado
+		self.assertEqual(pc.top_public_ips(a, 2), ["3.149.173.125", "8.8.8.8"])
+
+	def test_sem_consulta_nao_ha_coluna_organizacao(self):
+		_r, tabs = pc.build_tables(self._a(), 10)
+		self.assertNotIn("Organização", tabs[1].columns)
+		self.assertNotIn("Organização", tabs[5].columns)
+		self.assertEqual(tabs[5].note, "")
+
+	def test_colunas_e_totais_por_organizacao(self):
+		orgs = {"3.149.173.125": "Amazon.com, Inc.", "3.5.93.90": "Amazon.com, Inc.", "8.8.8.8": "Google LLC"}
+		_r, tabs = pc.build_tables(self._a(), 10, orgs=orgs)
+		conv = tabs[1]
+		self.assertEqual(conv.columns[:4], ["Local", "Remoto", "Organização", "Serviço"])
+		por_ip = {r[1]: r[2] for r in conv.rows}
+		self.assertEqual(por_ip["3.149.173.125:443"], "Amazon.com, Inc.")
+		self.assertEqual(por_ip["192.168.1.1:80"], "-")                       # nao consultado
+		est = tabs[5]
+		self.assertEqual(est.columns[-1], "Organização")
+		grupos = {r[1]: r for r in est.rows if r[0] == "Organização"}
+		self.assertEqual(grupos["Amazon.com, Inc."][2:4], ["3", "1450"])       # 3 pacotes e 500 + 900 + 50 bytes
+		self.assertEqual(grupos["Google LLC"][2:4], ["1", "100"])
+		self.assertIn("3 endereços públicos", est.note)
+		for t in tabs:
+			for r in t.rows:
+				self.assertEqual(len(r), len(t.columns))
+
+	def test_filtro_por_organizacao_so_em_conversas(self):
+		orgs = {"3.149.173.125": "Amazon.com, Inc.", "3.5.93.90": "Amazon.com, Inc.", "8.8.8.8": "Google LLC"}
+		_r, tabs = pc.build_tables(self._a(), 10, orgs=orgs)
+		conv = tabs[1]
+		opcoes = {k for c, k, _r in conv.quick_options() if c == "org"}
+		self.assertEqual(opcoes, {"Amazon.com, Inc.", "Google LLC"})
+		so = conv.quick_rows(conv.rows, {"org": "Amazon.com, Inc."})
+		self.assertEqual(len(so), 2)
+		self.assertEqual(conv.quick_text({"org": "Google LLC"}), "Só a organização: Google LLC")
+		self.assertFalse([1 for c, k, _r in tabs[5].quick_options() if c == "org"])
 
 
 if __name__ == "__main__":
