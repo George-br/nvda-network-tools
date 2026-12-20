@@ -3549,9 +3549,6 @@ msgstr "Preparing the capture."
 msgid "Problemas encontrados:"
 msgstr "Problems found:"
 
-msgid "Protocolo: TCP, UDP ou ICMP (vazio = todos)"
-msgstr "Protocol: TCP, UDP or ICMP (empty = all)"
-
 msgid ""
 "Protocolos: TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, outros {outros}."
 msgstr ""
@@ -3885,3 +3882,63 @@ msgstr "no IP address"
 
 msgid "Pacote descartado às {hora}: {tipo}, motivo: {motivo}."
 msgstr "Packet dropped at {hora}: {tipo}, reason: {motivo}."
+
+msgid "Filtros rápidos limpos."
+msgstr "Quick filters cleared."
+
+msgid "Fim (HH:MM:SS; vazio = até o final)"
+msgstr "End (HH:MM:SS; empty = to the end)"
+
+msgid "Intervalo de &horário…"
+msgstr "Time &range…"
+
+msgid "Intervalo de horário"
+msgstr "Time range"
+
+msgid "Início (HH:MM:SS; vazio = desde o começo)"
+msgstr "Start (HH:MM:SS; empty = from the beginning)"
+
+msgid "Mostrando só: {filtros}."
+msgstr "Showing only: {filtros}."
+
+msgid "Mostrar &só"
+msgstr "Show &only"
+
+msgid "Mostrar &tudo (limpar estes filtros)"
+msgstr "Show &all (clear these filters)"
+
+msgid "Serviço"
+msgstr "Service"
+
+msgid "Só IPv4"
+msgstr "IPv4 only"
+
+msgid "Só IPv6"
+msgstr "IPv6 only"
+
+msgid "Só consultas DNS lentas (100 ms ou mais)"
+msgstr "Only slow DNS queries (100 ms or more)"
+
+msgid "Só consultas DNS sem resposta ou com erro"
+msgstr "Only DNS queries with no answer or an error"
+
+msgid "Só conversas com problema"
+msgstr "Only conversations with a problem"
+
+msgid "Só de {ini} até {fim}"
+msgstr "Only from {ini} to {fim}"
+
+msgid "Só o horário desta linha (1 segundo para cada lado)"
+msgstr "Only the time of this row (1 second either side)"
+
+msgid "Só o protocolo {p}"
+msgstr "Only protocol {p}"
+
+msgid "Só o tipo: {t}"
+msgstr "Only type: {t}"
+
+msgid "Só pacotes descartados"
+msgstr "Only dropped packets"
+
+msgid "Só pings sem resposta"
+msgstr "Only pings with no reply"

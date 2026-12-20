@@ -1257,7 +1257,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		campos = [
 			("ip", _("IP ou sub-rede para filtrar (vazio = todos)") + ":", ip0),
 			("port", _("Porta (vazio = todas)") + ":", porta0),
-			("proto", _("Protocolo: TCP, UDP ou ICMP (vazio = todos)") + ":", proto0),
+			("proto", _("Protocolo") + ":", proto0, [("", _("Todos")), ("TCP", "TCP"), ("UDP", "UDP"), ("ICMP", "ICMP")]),
 			("secs", _("Duração em segundos (máximo {m})").format(m=cap.MAX_SECS) + ":", str(conf["capDefaultSecs"])),
 			("full", _("Capturar o pacote completo? (1 = sim, 0 = não)") + ":", "1" if conf["capFullPacket"] else "0"),
 		]
@@ -1286,10 +1286,16 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			while not parou.wait(0.5):
 				prog.tick(500)
 
+		def roda(args):
+			ok, txt = su.run(args, timeout=10, quiet=True)
+			return txt if ok else None
+		amostrador = cap.OwnerSampler(roda)
+
 		def iniciou():
 			wx.CallAfter(ui.message, _("Capturando. Pressione Escape para parar antes do tempo."))
 			prog.start_beeps(3.0)
 			threading.Thread(target=contagem, daemon=True).start()
+			amostrador.start()
 
 		def runner(corpo, tempo):
 			return su.run_ps_script(corpo, timeout=tempo, admin=True, nome="pktmon (captura)")
@@ -1302,6 +1308,13 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			except Exception:
 				su.log.error("Network Tools: packet capture failed", exc_info=True)
 			finally:
+				try:
+					if amostrador.started:
+						amostrador.stop()
+					if res is not None and amostrador.snapshots:
+						res.owners = amostrador.owners
+				except Exception:
+					su.log.debugWarning("Network Tools: owner sampling failed", exc_info=True)
 				parou.set()
 				self._task_end(prog)
 				wx.CallAfter(self._cap_fim, prog)
@@ -1343,7 +1356,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 	def _cap_mostra(self, res, pergunta_salvar, estado=None):
 		a = res.analysis
 		resumo, tabelas = cap.build_tables(a, res.elapsed or res.params["secs"],
-			config.conf["networkTools"]["capHideMonitor"])
+			config.conf["networkTools"]["capHideMonitor"], owners=getattr(res, "owners", None))
 		if res.cancelled:
 			resumo = _("Captura interrompida antes do tempo.") + "\n" + resumo
 		# acoes do menu da tecla Aplicacao; item oculto nas Configuracoes nao roda por aqui tambem

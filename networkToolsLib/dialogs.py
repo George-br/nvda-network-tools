@@ -306,7 +306,7 @@ class TableResultDialog(wx.Dialog):
 			painel.SetSizer(ps)
 			self._nb.AddPage(painel, tb.name)
 			pg = {"tb": tb, "filtro": filtro, "lb": lb, "rows": [], "sel": 0, "col": 0, "sort": None, "timer": None,
-				"velha": None, "guarda": False}
+				"velha": None, "guarda": False, "rapido": {}}
 			self._pages.append(pg)
 			self._preenche(pg)
 			filtro.Bind(wx.EVT_TEXT, lambda e, pg=pg: self._filtro_mudou(pg))
@@ -335,7 +335,8 @@ class TableResultDialog(wx.Dialog):
 
 	def get_state(self):
 		return {"tab": self._nb.GetSelection(), "pages": [
-			{"sel": p["sel"], "col": p["col"], "filtro": p["filtro"].GetValue(), "sort": p["sort"]} for p in self._pages]}
+			{"sel": p["sel"], "col": p["col"], "filtro": p["filtro"].GetValue(), "sort": p["sort"],
+				"rapido": dict(p["rapido"])} for p in self._pages]}
 
 	def _aplica_estado(self, st):
 		try:
@@ -345,6 +346,7 @@ class TableResultDialog(wx.Dialog):
 				srt = e.get("sort")
 				p["sort"] = (int(srt[0]), bool(srt[1])) if srt and 0 <= int(srt[0]) < n else None
 				p["filtro"].ChangeValue(str(e.get("filtro", "")))
+				p["rapido"] = dict(e.get("rapido") or {})
 				p["sel"] = max(int(e.get("sel", 0)), 0)
 				self._preenche(p)
 			tab = int(st.get("tab", 0))
@@ -360,7 +362,7 @@ class TableResultDialog(wx.Dialog):
 	def _preenche(self, pg):
 		"""Remonta a lista (filtro/ordem mudaram). Fica em silencio: quem chama fala o que for preciso."""
 		tb = pg["tb"]
-		rows = tb.filtered(pg["filtro"].GetValue())
+		rows = tb.filtered(pg["filtro"].GetValue(), pg["rapido"])
 		if pg["sort"] is not None:
 			rows = tb.sorted_rows(rows, pg["sort"][0], pg["sort"][1])
 		pg["rows"] = rows
@@ -494,6 +496,7 @@ class TableResultDialog(wx.Dialog):
 		if pg["filtro"].GetValue():
 			# translators: item do menu da tabela - apaga o texto do filtro
 			item(menu, _("Limpar o &filtro"), lambda: self._limpar_filtro(pg))
+		self._menu_rapido(menu, pg, r, item, acoes)
 		ips = tb.endpoints(r, pg["col"])[:4] if (r is not None and self._actions) else []
 		for ip, porta in ips:
 			sub = wx.Menu()
@@ -539,6 +542,90 @@ class TableResultDialog(wx.Dialog):
 			menu.Destroy()
 		if escolha[0] is not None:
 			escolha[0]()
+
+	def _menu_rapido(self, menu, pg, r, item, acoes):
+		"""Submenu 'Mostrar so': filtros rapidos por protocolo, versao do IP, problemas e horario.
+		Os ligados aparecem marcados; escolher um ligado desliga."""
+		tb = pg["tb"]
+		sub = wx.Menu()
+		ativos = pg["rapido"]
+
+		def marcavel(rotulo, cat, chave):
+			it = sub.AppendCheckItem(wx.ID_ANY, rotulo)
+			it.Check(ativos.get(cat) == chave)
+			acoes[it.GetId()] = lambda: self._rapido_alterna(pg, cat, chave)
+		for cat, chave, rotulo in tb.quick_options():
+			marcavel(rotulo, cat, chave)
+		if tb.time_col is not None and tb.rows:
+			if r is not None and str(r[tb.time_col]).strip():
+				faixa = tb.around(str(r[tb.time_col]), 1)
+				# translators: item do submenu Mostrar so - so as linhas ate 1 segundo antes ou depois do horario da linha atual
+				marcavel(_("Só o horário desta linha (1 segundo para cada lado)"), "hora", faixa)
+			# translators: item do submenu Mostrar so - pede um horario inicial e um final
+			item(sub, _("Intervalo de &horário…"), lambda: self._rapido_hora(pg))
+		if ativos:
+			# translators: item do submenu Mostrar so - desliga todos os filtros rapidos da tabela
+			item(sub, _("Mostrar &tudo (limpar estes filtros)"), lambda: self._rapido_limpa(pg))
+		if sub.GetMenuItemCount():
+			# translators: submenu da tabela com filtros rapidos (protocolo, IPv4/IPv6, so problemas, horario)
+			menu.AppendSubMenu(sub, _("Mostrar &só"))
+
+	def _rapido_aviso(self, pg):
+		n, m = len(pg["rows"]), len(pg["tb"].rows)
+		if pg["rapido"]:
+			# translators: aviso depois de mudar um filtro rapido; {filtros} lista o que esta ligado
+			txt = _("Mostrando só: {filtros}.").format(filtros=pg["tb"].quick_text(pg["rapido"]))
+		else:
+			# translators: aviso depois de desligar todos os filtros rapidos de uma tabela
+			txt = _("Filtros rápidos limpos.")
+		self._fala_depois(txt + " " + _("{n} de {m} linhas.").format(n=n, m=m))
+
+	def _rapido_alterna(self, pg, cat, chave):
+		if pg["rapido"].get(cat) == chave:
+			del pg["rapido"][cat]
+		else:
+			pg["rapido"][cat] = chave
+		pg["sel"] = 0
+		self._preenche(pg)
+		self._rapido_aviso(pg)
+
+	def _rapido_limpa(self, pg):
+		pg["rapido"] = {}
+		pg["sel"] = 0
+		self._preenche(pg)
+		self._rapido_aviso(pg)
+
+	def _rapido_hora(self, pg):
+		tb = pg["tb"]
+		horas = [str(r[tb.time_col]) for r in tb.rows if str(r[tb.time_col]).strip()]
+		if not horas:
+			return
+		atual = pg["rapido"].get("hora")
+		ini0, fim0 = (atual[0], atual[1]) if atual else (min(horas), max(horas))
+
+		def valida(v):
+			for campo, nome, fim in (("ini", _("Início"), False), ("fim", _("Fim"), True)):
+				try:
+					tb.parse_hora(v[campo], fim)
+				except ValueError:
+					return _("Valor inválido em {campo}: {valor}").format(campo=nome, valor=v[campo]), campo
+			return None
+		campos = [
+			# translators: campo do dialogo de intervalo de horario; vazio significa desde o primeiro pacote
+			("ini", _("Início (HH:MM:SS; vazio = desde o começo)") + ":", ini0[:8]),
+			# translators: campo do dialogo de intervalo de horario; vazio significa ate o ultimo pacote
+			("fim", _("Fim (HH:MM:SS; vazio = até o final)") + ":", fim0[:8]),
+		]
+		with FieldsDialog(self, _("Intervalo de horário"), campos, validate=valida) as d:
+			if d.ShowModal() != wx.ID_OK:
+				return
+			v = d.values
+		lo = tb.parse_hora(v["ini"], False) or "00:00:00.000"
+		hi = tb.parse_hora(v["fim"], True) or "23:59:59.999"
+		pg["rapido"]["hora"] = (lo, hi)
+		pg["sel"] = 0
+		self._preenche(pg)
+		self._rapido_aviso(pg)
 
 	def _fala_depois(self, texto):
 		"""Ao remontar a lista o NVDA anuncia a linha em foco sozinho; o aviso vem depois, para nao cortar."""
@@ -586,6 +673,7 @@ class TableResultDialog(wx.Dialog):
 			_falar(_("Nenhum pacote nesse horário."))
 			return
 		alvo["filtro"].ChangeValue("")
+		alvo["rapido"] = {}
 		alvo["sort"] = None
 		alvo["sel"] = i
 		self._preenche(alvo)
@@ -1051,9 +1139,11 @@ class ScanRangeDialog(wx.Dialog):
 
 
 class FieldsDialog(wx.Dialog):
-	"""Dialogo generico de varios campos de texto. `fields` e uma lista de
-	(chave, rotulo, valor_inicial); o resultado fica em `self.values`
-	(dict chave -> texto). `validate` e opcional (ver _valida_campos): com
+	"""Dialogo generico de varios campos. `fields` e uma lista de
+	(chave, rotulo, valor_inicial) para um campo de texto, ou de
+	(chave, rotulo, valor_inicial, opcoes) para uma lista suspensa, onde
+	`opcoes` e uma lista de (valor, texto_mostrado); o resultado fica em
+	`self.values` (dict chave -> texto; nas listas, o valor da opcao). `validate` e opcional (ver _valida_campos): com
 	erro, o dialogo continua aberto e o foco volta ao campo errado."""
 
 	def __init__(self, parent, title, fields, validate=None):
@@ -1062,9 +1152,17 @@ class FieldsDialog(wx.Dialog):
 		self._validate = validate
 		self._ctrls = {}
 		s = wx.BoxSizer(wx.VERTICAL)
-		for chave, rotulo, valor in fields:
+		self._opcoes = {}
+		for campo in fields:
+			chave, rotulo, valor = campo[:3]
 			s.Add(wx.StaticText(self, label=rotulo), flag=wx.LEFT | wx.TOP, border=8)
-			c = wx.TextCtrl(self, value=valor)
+			if len(campo) > 3:
+				opcoes = list(campo[3])
+				self._opcoes[chave] = [o[0] for o in opcoes]
+				c = wx.Choice(self, choices=[o[1] for o in opcoes])
+				c.SetSelection(self._opcoes[chave].index(valor) if valor in self._opcoes[chave] else 0)
+			else:
+				c = wx.TextCtrl(self, value=valor)
 			s.Add(c, flag=wx.EXPAND | wx.LEFT | wx.RIGHT, border=8)
 			self._ctrls[chave] = c
 		ok = wx.Button(self, wx.ID_OK, _("&Confirmar"))
@@ -1083,7 +1181,13 @@ class FieldsDialog(wx.Dialog):
 		self.Bind(wx.EVT_SHOW, lambda e: primeiro.SetFocus() if e.IsShown() and primeiro else None)
 
 	def _ok(self, e):
-		valores = {k: c.GetValue().strip() for k, c in self._ctrls.items()}
+		valores = {}
+		for k, c in self._ctrls.items():
+			if k in self._opcoes:
+				i = c.GetSelection()
+				valores[k] = self._opcoes[k][i] if i >= 0 else self._opcoes[k][0]
+			else:
+				valores[k] = c.GetValue().strip()
 		if not _valida_campos(self, self._validate, valores, self._ctrls):
 			return
 		self.values = valores

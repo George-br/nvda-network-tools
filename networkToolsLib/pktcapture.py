@@ -56,6 +56,25 @@ DEFAULT_MAX_LISTED = 5000     # linhas da aba "Pacotes"
 MAX_EVENTS = 2000000          # eventos analisados no maximo (depois disso o resumo e parcial)
 DEDUP_NS = 5000000            # copias do mesmo pacote dentro de 5 ms sao um pacote so
 DNS_SLOW_MS = 500
+# Nomes de servico das portas mais comuns (siglas de protocolo: nao se traduzem).
+SERVICES = {
+	20: "FTP-data", 21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS", 67: "DHCP", 68: "DHCP", 69: "TFTP",
+	80: "HTTP", 88: "Kerberos", 110: "POP3", 111: "RPC", 123: "NTP", 135: "RPC", 137: "NetBIOS", 138: "NetBIOS",
+	139: "NetBIOS", 143: "IMAP", 161: "SNMP", 162: "SNMP", 389: "LDAP", 443: "HTTPS", 445: "SMB", 465: "SMTPS",
+	514: "Syslog", 587: "SMTP", 636: "LDAPS", 993: "IMAPS", 995: "POP3S", 1433: "SQL Server", 1900: "SSDP",
+	3306: "MySQL", 3389: "RDP", 5040: "Windows", 5060: "SIP", 5353: "mDNS", 5355: "LLMNR", 5432: "PostgreSQL",
+	5900: "VNC", 8080: "HTTP", 8443: "HTTPS",
+}
+
+
+def service_name(*portas):
+	"""Nome do primeiro servico conhecido entre as portas dadas (a remota primeiro), ou ''."""
+	for p in portas:
+		if p in SERVICES:
+			return SERVICES[p]
+	return ""
+
+
 PROTOCOLS = {"TCP": "TCP", "UDP": "UDP", "ICMP": "ICMP", "ICMPV6": "ICMPv6"}
 
 # ---------------------------------------------------------------------------
@@ -258,6 +277,28 @@ def _t_ns(y, mo, d, h, mi, s, frac):
 def fmt_time(t_ns):
 	seg = (t_ns // 1000000000) % 86400
 	return "%02d:%02d:%02d.%03d" % (seg // 3600, (seg // 60) % 60, seg % 60, (t_ns // 1000000) % 1000)
+
+
+_RX_RESP_IP = re.compile(r"\b(?:AAAA|A)\s+([0-9A-Fa-f:.]+)")
+_RX_RESP_PTR = re.compile(r"\bPTR\s+([^\s,]+)")
+
+
+def _ip_do_ptr(nome):
+	"""'1.1.1.1.in-addr.arpa.' -> '1.1.1.1'; nome de ip6.arpa -> IPv6; senao None."""
+	n = nome.lower().rstrip(".")
+	try:
+		if n.endswith(".in-addr.arpa"):
+			partes = n[:-len(".in-addr.arpa")].split(".")
+			return str(ipaddress.ip_address(".".join(reversed(partes)))) if len(partes) == 4 else None
+		if n.endswith(".ip6.arpa"):
+			nib = n[:-len(".ip6.arpa")].split(".")
+			if len(nib) != 32:
+				return None
+			h = "".join(reversed(nib))
+			return str(ipaddress.ip_address(":".join(h[i:i + 4] for i in range(0, 32, 4))))
+	except ValueError:
+		return None
+	return None
 
 
 def split_endpoint(tok):
@@ -621,6 +662,32 @@ class Analysis:
 		corte = self._margem()
 		return [(k, s) for k, s in self.syns.items() if not s["answered"] and s["t"] < corte]
 
+	def names(self):
+		"""{ip: nome} aprendido com as respostas DNS desta propria captura: o nome que o programa
+		perguntou (A e AAAA) vale mais que o nome reverso (PTR), que so preenche o que faltar."""
+		out = {}
+		reversos = []
+		for q in self.queries.values():
+			rest = q.get("rest") or ""
+			if not rest or q.get("rt") is None:
+				continue
+			if q["qtype"] == "PTR":
+				reversos.append(q)
+				continue
+			nome = q["name"].rstrip(".")
+			for m in _RX_RESP_IP.finditer(rest):
+				try:
+					ip = str(ipaddress.ip_address(m.group(1)))
+				except ValueError:
+					continue
+				out.setdefault(ip, nome)
+		for q in reversos:
+			ip = _ip_do_ptr(q["name"])
+			m = _RX_RESP_PTR.search(q["rest"])
+			if ip and m:
+				out.setdefault(ip, m.group(1).rstrip("."))
+		return out
+
 	def unanswered_queries(self):
 		corte = self._margem()
 		return [q for q in self.queries.values() if q["rt"] is None and q["t"] < corte]
@@ -807,6 +874,106 @@ _RX_IP_PORTA = re.compile(r"\[([0-9A-Fa-f:.]+)\](?::(\d+))?|(?<![\d.])(\d{1,3}(?
 _RX_NUMERO = re.compile(r"^-?(\d+(?:[.,]\d+)?)\s*[A-Za-zµ%]*$")
 
 
+# ---------------------------------------------------------------------------
+# Programa dono de cada porta local
+# ---------------------------------------------------------------------------
+
+_RX_NETSTAT = re.compile(r"^\s*(TCP|UDP)\s+(\S+)\s+(\S+)(?:\s+[A-Za-z_]+)?\s+(\d+)\s*$")
+
+
+def parse_netstat(texto):
+	"""[(proto, porta_local, pid)] de 'netstat -ano' (as linhas de dados nao dependem do idioma)."""
+	out = []
+	for linha in (texto or "").splitlines():
+		m = _RX_NETSTAT.match(linha)
+		if not m:
+			continue
+		try:
+			porta = int(m.group(2).rsplit(":", 1)[1])
+		except (IndexError, ValueError):
+			continue
+		out.append((m.group(1), porta, int(m.group(4))))
+	return out
+
+
+def parse_tasklist(texto):
+	"""{pid: nome} de 'tasklist /fo csv /nh'."""
+	import csv
+	out = {}
+	for campos in csv.reader(io.StringIO(texto or "")):
+		if len(campos) >= 2 and campos[1].strip().isdigit():
+			out[int(campos[1])] = campos[0].strip()
+	return out
+
+
+class OwnerSampler:
+	"""Durante a captura, de tempos em tempos anota qual programa e dono de cada porta local
+	(netstat -ano + tasklist). Conexoes que abrem e fecham entre duas fotos nao aparecem:
+	o resultado e "o programa provavel", nunca uma certeza. `runner(args)` devolve o texto
+	do comando (ou None se falhou); fica por conta de quem chama (registro, codepage, tempo limite)."""
+
+	MAX_POR_PORTA = 3
+
+	def __init__(self, runner, intervalo=3.0):
+		self._runner = runner
+		self._intervalo = intervalo
+		self.owners = {}           # (proto, porta) -> [nomes]
+		self.snapshots = 0
+		self._parar = threading.Event()
+		self._th = None
+
+	@property
+	def started(self):
+		return self._th is not None
+
+	def snapshot(self):
+		try:
+			net = self._runner(["netstat", "-ano"])
+			tl = self._runner(["tasklist", "/fo", "csv", "/nh"])
+		except Exception:
+			return
+		if not net or not tl:
+			return
+		nomes = parse_tasklist(tl)
+		for proto, porta, pid in parse_netstat(net):
+			nome = nomes.get(pid)
+			if not nome or pid == 0:
+				continue
+			lista = self.owners.setdefault((proto, porta), [])
+			if nome not in lista and len(lista) < self.MAX_POR_PORTA:
+				lista.append(nome)
+		self.snapshots += 1
+
+	def _laco(self):
+		self.snapshot()
+		while not self._parar.wait(self._intervalo):
+			self.snapshot()
+
+	def start(self):
+		self._th = threading.Thread(target=self._laco, daemon=True)
+		self._th.start()
+
+	def stop(self):
+		"""Para e faz uma ultima foto (as conexoes ainda abertas no fim)."""
+		self._parar.set()
+		if self._th is not None:
+			self._th.join(15)
+		self.snapshot()
+		return self.owners
+
+
+def owner_of(owners, proto, porta):
+	"""Nome(s) do programa dono da porta local, ou ''. DNS conta como UDP (e tenta TCP)."""
+	if not owners or porta is None:
+		return ""
+	protos = ("TCP",) if proto == "TCP" else ("UDP", "TCP")
+	for p in protos:
+		nomes = owners.get((p, porta))
+		if nomes:
+			return ", ".join(nomes)
+	return ""
+
+
 class Table:
 	"""Uma tabela do resultado: colunas, linhas (listas de texto) e textos
 	de apoio. As funcoes de texto sao puras (testaveis sem wx)."""
@@ -879,11 +1046,131 @@ class Table:
 	def full(self, row):
 		return "; ".join("%s: %s" % (c, v) for c, v in zip(self.columns, row) if v not in ("", None))
 
-	def filtered(self, texto):
+	def filtered(self, texto, active=None):
+		base = self.quick_rows(self.rows, active) if active else list(self.rows)
 		palavras = (texto or "").lower().split()
 		if not palavras:
-			return list(self.rows)
-		return [r for r in self.rows if all(p in " ".join(str(v) for v in r).lower() for p in palavras)]
+			return base
+		return [r for r in base if all(p in " ".join(str(v) for v in r).lower() for p in palavras)]
+
+	# --- filtros rapidos ("Mostrar so ...") ---
+
+	_LENTO_MS = 100
+
+	@staticmethod
+	def parse_hora(texto, fim=False):
+		"""'14:03', '14:03:05' ou '14:03:05.250' -> 'HH:MM:SS.mmm' (fim=True completa com .999 / :59).
+		Vazio -> ''. Levanta ValueError se nao for um horario."""
+		t = (texto or "").strip()
+		if not t:
+			return ""
+		m = re.match(r"^(\d{1,2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,3}))?)?$", t)
+		if not m or int(m.group(1)) > 23 or int(m.group(2)) > 59 or (m.group(3) and int(m.group(3)) > 59):
+			raise ValueError(texto)
+		ss = m.group(3)
+		ms = (m.group(4) or "").ljust(3, "0")
+		if ss is None:
+			ss, ms = ("59", "999") if fim else ("00", "000")
+		elif not m.group(4):
+			ms = "999" if fim else "000"
+		return "%02d:%02d:%s.%s" % (int(m.group(1)), int(m.group(2)), ss, ms)
+
+	@staticmethod
+	def around(hora, segundos=1):
+		"""(inicio, fim) 'HH:MM:SS.mmm' `segundos` para cada lado de `hora`."""
+		h = str(hora)
+		ms = ((int(h[0:2]) * 60 + int(h[3:5])) * 60 + int(h[6:8])) * 1000 + int(h[9:12] or 0)
+		lim = 24 * 3600 * 1000 - 1
+
+		def fmt(v):
+			v = min(max(v, 0), lim)
+			return "%02d:%02d:%02d.%03d" % (v // 3600000, (v // 60000) % 60, (v // 1000) % 60, v % 1000)
+		return fmt(ms - segundos * 1000), fmt(ms + segundos * 1000)
+
+	def _col(self, nome):
+		return self.columns.index(nome) if nome in self.columns else None
+
+	def _tem_ipv(self, ver):
+		for r in self.rows:
+			for ip, _porta in self.endpoints(r):
+				if (":" in ip) == (ver == "6"):
+					return True
+		return False
+
+	def quick_options(self):
+		"""[(categoria, chave, rotulo)] dos filtros rapidos que mostram alguma coisa nesta tabela."""
+		opts = []
+		cp = self._col(_("Protocolo"))
+		if cp is not None:
+			vistos = sorted({str(r[cp]) for r in self.rows if str(r[cp]).strip()})
+			for p in vistos:
+				if p == _("Descartado"):
+					# translators: filtro rapido da tabela Pacotes - so os pacotes que o Windows descartou
+					opts.append(("proto", p, _("Só pacotes descartados")))
+				else:
+					opts.append(("proto", p, _("Só o protocolo {p}").format(p=p)))
+		if self._tem_ipv("4"):
+			opts.append(("ipv", "4", _("Só IPv4")))
+		if self._tem_ipv("6"):
+			opts.append(("ipv", "6", _("Só IPv6")))
+		if self.kind == "conversas":
+			opts.append(("prob", "sim", _("Só conversas com problema")))
+		elif self.kind == "dns":
+			opts.append(("prob", "sim", _("Só consultas DNS sem resposta ou com erro")))
+			opts.append(("prob", "lento", _("Só consultas DNS lentas (100 ms ou mais)")))
+		elif self.kind == "pings":
+			opts.append(("prob", "sim", _("Só pings sem resposta")))
+		elif self.kind == "problemas":
+			for t in sorted({str(r[0]) for r in self.rows}):
+				opts.append(("tipo", t, _("Só o tipo: {t}").format(t=t)))
+		return opts
+
+	def _pred(self, cat, key):
+		if cat == "proto":
+			c = self._col(_("Protocolo"))
+			return lambda r: str(r[c]) == key
+		if cat == "ipv":
+			return lambda r: any((":" in ip) == (key == "6") for ip, _porta in self.endpoints(r))
+		if cat == "tipo":
+			return lambda r: str(r[0]) == key
+		if cat == "hora":
+			c = self.time_col
+			lo, hi = key
+			return lambda r: c is not None and lo <= str(r[c]) <= hi
+		if cat == "prob":
+			if self.kind == "conversas":
+				c = self._col(_("Estado"))
+				return lambda r: str(r[c]) != _("sem problema")
+			if self.kind == "dns":
+				ct, cr = self._col(_("Tempo")), self._col(_("Resposta"))
+				if key == "lento":
+					def lento(r):
+						m = _RX_NUMERO.match(str(r[ct]).strip())
+						return bool(m) and float(m.group(1).replace(",", ".")) >= self._LENTO_MS
+					return lento
+				return lambda r: str(r[ct]).strip() == "-" or str(r[cr]).startswith(_("erro {erro}").split("{")[0].strip())
+			if self.kind == "pings":
+				c = self._col(_("Resultado"))
+				return lambda r: str(r[c]) != _("respondeu")
+		return lambda r: True
+
+	def quick_rows(self, rows, active):
+		if not active:
+			return list(rows)
+		preds = [self._pred(c, k) for c, k in active.items()]
+		return [r for r in rows if all(p(r) for p in preds)]
+
+	def quick_text(self, active):
+		"""Frase com os filtros rapidos ligados (para falar)."""
+		rot = {(c, k): t for c, k, t in self.quick_options()}
+		partes = []
+		for c, k in active.items():
+			if c == "hora":
+				partes.append(_("Só de {ini} até {fim}").format(ini=k[0][:8], fim=k[1][:8]))
+			elif (c, k) in rot:
+				partes.append(rot[(c, k)])
+		return "; ".join(partes)
+
 
 	def as_text(self, rows=None):
 		linhas = ["\t".join(self.columns)]
@@ -904,11 +1191,31 @@ def _resp_dns(rest, answers, rcode):
 	return txt or str(answers)
 
 
-def build_tables(a, secs, hide_monitor=True):
+def _com_nome(celula, nomes):
+	"""'142.250.1.1:443' -> '142.250.1.1:443 (www.google.com)' quando o IP tem nome conhecido."""
+	if not nomes:
+		return celula
+	m = _RX_IP_PORTA.match(str(celula))
+	if not m or m.end() != len(str(celula)):
+		return celula
+	nome = nomes.get(m.group(1) or m.group(3))
+	return "%s (%s)" % (celula, nome) if nome else celula
+
+
+def build_tables(a, secs, hide_monitor=True, owners=None):
 	"""Devolve (texto_do_resumo, [Table...]) na ordem: Problemas, Conversas,
-	DNS, Pings, Pacotes. hide_monitor esconde os pings de 16 bytes do Monitor."""
+	DNS, Pings, Pacotes. hide_monitor esconde os pings de 16 bytes do Monitor.
+	owners (de OwnerSampler) acrescenta a coluna Programa na tabela Conversas.
+	Os IPs ganham o nome aprendido nas respostas DNS da propria captura."""
 	def monitor(plen):
 		return hide_monitor and plen == MONITOR_PLEN
+	nomes = a.names()
+
+	def nm(linha, *cols):
+		linha = list(linha)
+		for c in cols:
+			linha[c] = _com_nome(linha[c], nomes)
+		return linha
 
 	# --- Problemas ---
 	P = []
@@ -937,7 +1244,7 @@ def build_tables(a, secs, hide_monitor=True):
 		P.append((e[0], [_("Erro ICMP"), e[1], e[2], fmt_time(e[0]), e[3][:100]]))
 	P.sort(key=lambda x: x[0])
 	t_prob = Table(_("Problemas"), [_("Tipo"), _("Origem"), _("Destino"), _("Hora"), _("Detalhe")],
-		[r for _t, r in P], _("Nenhum problema detectado."), kind="problemas")
+		[nm(r, 1, 2) for _t, r in P], _("Nenhum problema detectado."), kind="problemas")
 
 	# --- Conversas ---
 	sem_resp = set()
@@ -960,9 +1267,13 @@ def build_tables(a, secs, hide_monitor=True):
 			est = _("com retransmissões")
 		else:
 			est = _("sem problema")
-		C.append([fmt_ep(*c["a"]), fmt_ep(*c["b"]), c["proto"], str(c["out"]), str(c["in"]), str(c["bytes"]), est])
-	t_conv = Table(_("Conversas"), [_("Local"), _("Remoto"), _("Protocolo"), _("Enviados"), _("Recebidos"),
-		_("Bytes de dados"), _("Estado")], C, _("Nenhuma conversa."), kind="conversas")
+		linha = [fmt_ep(*c["a"]), _com_nome(fmt_ep(*c["b"]), nomes), service_name(c["b"][1], c["a"][1]) or "-"]
+		if owners is not None:
+			linha.append(owner_of(owners, c["proto"], c["a"][1]) or "-")
+		C.append(linha + [c["proto"], str(c["out"]), str(c["in"]), str(c["bytes"]), est])
+	cols_c = [_("Local"), _("Remoto"), _("Serviço")] + ([_("Programa")] if owners is not None else []) + [
+		_("Protocolo"), _("Enviados"), _("Recebidos"), _("Bytes de dados"), _("Estado")]
+	t_conv = Table(_("Conversas"), cols_c, C, _("Nenhuma conversa."), kind="conversas")
 
 	# --- DNS ---
 	D = []
@@ -1000,7 +1311,7 @@ def build_tables(a, secs, hide_monitor=True):
 	G.sort(key=lambda x: x[0])
 	nota_g = _("{n} pings do Monitor de Conexão ocultos.").format(n=oculto) if oculto else ""
 	t_ping = Table(_("Pings"), [_("Hora"), _("Origem"), _("Destino"), _("Sequência"), _("Resultado"), _("Tempo")],
-		[r for _t, r in G], _("Nenhum ping."), nota_g, kind="pings")
+		[nm(r, 1, 2) for _t, r in G], _("Nenhum ping."), nota_g, kind="pings")
 
 	# --- Pacotes ---
 	K = sorted((x for x in a.prows if not (hide_monitor and x[2])), key=lambda x: x[0])
@@ -1008,7 +1319,7 @@ def build_tables(a, secs, hide_monitor=True):
 	if a.unlisted:
 		nota_k = _("Mostrando só os primeiros {m}; o restante foi contado no resumo. Salve a captura para ver tudo no Wireshark.").format(m=len(a.listed) - len(a.drops))
 	t_pkt = Table(_("Pacotes"), [_("Hora"), _("Sentido"), _("Origem"), _("Destino"), _("Protocolo"), _("Detalhe")],
-		[r for _t, r, _m in K], _("Nenhum pacote."), nota_k, kind="pacotes")
+		[nm(r, 2, 3) for _t, r, _m in K], _("Nenhum pacote."), nota_k, kind="pacotes")
 
 	return _tab_resumo(a, secs, hide_monitor), [t_prob, t_conv, t_dns, t_ping, t_pkt]
 
@@ -1038,6 +1349,7 @@ class CaptureResult:
 		self.params = None
 		self.cancelled = False
 		self.traceback = ""
+		self.owners = None      # {(proto, porta): [programas]} do OwnerSampler, ou None
 
 	def path(self, nome):
 		return os.path.join(self.workdir, nome) if self.workdir else None

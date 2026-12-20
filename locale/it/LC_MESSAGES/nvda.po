@@ -3600,9 +3600,6 @@ msgstr "Preparazione della cattura."
 msgid "Problemas encontrados:"
 msgstr "Problemi trovati:"
 
-msgid "Protocolo: TCP, UDP ou ICMP (vazio = todos)"
-msgstr "Protocollo: TCP, UDP o ICMP (vuoto = tutti)"
-
 msgid ""
 "Protocolos: TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, outros {outros}."
 msgstr ""
@@ -3937,3 +3934,63 @@ msgstr "senza indirizzo IP"
 
 msgid "Pacote descartado às {hora}: {tipo}, motivo: {motivo}."
 msgstr "Pacchetto scartato alle {hora}: {tipo}, motivo: {motivo}."
+
+msgid "Filtros rápidos limpos."
+msgstr "Filtri rapidi cancellati."
+
+msgid "Fim (HH:MM:SS; vazio = até o final)"
+msgstr "Fine (HH:MM:SS; vuoto = fino alla fine)"
+
+msgid "Intervalo de &horário…"
+msgstr "&Intervallo di orario…"
+
+msgid "Intervalo de horário"
+msgstr "Intervallo di orario"
+
+msgid "Início (HH:MM:SS; vazio = desde o começo)"
+msgstr "Inizio (HH:MM:SS; vuoto = dall'inizio)"
+
+msgid "Mostrando só: {filtros}."
+msgstr "Mostro solo: {filtros}."
+
+msgid "Mostrar &só"
+msgstr "Mostra &solo"
+
+msgid "Mostrar &tudo (limpar estes filtros)"
+msgstr "Mostra &tutto (cancella questi filtri)"
+
+msgid "Serviço"
+msgstr "Servizio"
+
+msgid "Só IPv4"
+msgstr "Solo IPv4"
+
+msgid "Só IPv6"
+msgstr "Solo IPv6"
+
+msgid "Só consultas DNS lentas (100 ms ou mais)"
+msgstr "Solo query DNS lente (100 ms o più)"
+
+msgid "Só consultas DNS sem resposta ou com erro"
+msgstr "Solo query DNS senza risposta o con errore"
+
+msgid "Só conversas com problema"
+msgstr "Solo conversazioni con problemi"
+
+msgid "Só de {ini} até {fim}"
+msgstr "Solo da {ini} a {fim}"
+
+msgid "Só o horário desta linha (1 segundo para cada lado)"
+msgstr "Solo l'orario di questa riga (1 secondo per lato)"
+
+msgid "Só o protocolo {p}"
+msgstr "Solo il protocollo {p}"
+
+msgid "Só o tipo: {t}"
+msgstr "Solo il tipo: {t}"
+
+msgid "Só pacotes descartados"
+msgstr "Solo pacchetti scartati"
+
+msgid "Só pings sem resposta"
+msgstr "Solo ping senza risposta"

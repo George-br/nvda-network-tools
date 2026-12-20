@@ -726,7 +726,8 @@ class TabelasTests(unittest.TestCase):
 		tipos = [r[0] for r in tabs[0].rows]
 		self.assertIn("DNS sem resposta", tipos)
 		self.assertIn("Conexão sem resposta", tipos)
-		estados = {r[1]: r[6] for r in tabs[1].rows}
+		ie = tabs[1].columns.index("Estado")
+		estados = {r[1].split(" (")[0]: r[ie] for r in tabs[1].rows}
 		self.assertEqual(estados["192.0.2.1:81"], "sem resposta ao pedido de conexão")
 		self.assertEqual(estados["9.9.9.9:443"], "sem problema")
 		pk = tabs[4].rows[1]
@@ -827,6 +828,249 @@ class TabelaMenuLogicaTests(unittest.TestCase):
 		self.assertIn("Pacote descartado às 13:18:28.080: ARP, motivo: ARP: not locally destined.", resumo)
 		pac = tabs[4].rows[0]
 		self.assertEqual(pac[2:4], ["-", "ARP"])
+
+
+class NomesEServicosTests(unittest.TestCase):
+	def _dns(self):
+		ev = [evento(0, eth("10.0.0.57.5000 > 9.9.9.9.53: 7+ A? www.exemplo.test. (30)")),
+			evento(20, eth("9.9.9.9.53 > 10.0.0.57.5000: 7 2/0/0 CNAME x.exemplo.test., A 203.0.113.7 (80)"), "Rx"),
+			evento(30, eth("10.0.0.57.5001 > 9.9.9.9.53: 8+ AAAA? v6.exemplo.test. (30)")),
+			evento(50, eth("9.9.9.9.53 > 10.0.0.57.5001: 8 1/0/0 AAAA 2001:db8::5 (80)"), "Rx"),
+			evento(60, eth("10.0.0.57.5002 > 9.9.9.9.53: 9+ PTR? 7.113.0.203.in-addr.arpa. (40)")),
+			evento(70, eth("9.9.9.9.53 > 10.0.0.57.5002: 9 1/0/0 PTR reverso.exemplo.test. (80)"), "Rx"),
+			evento(80, eth("10.0.0.57.5003 > 9.9.9.9.53: 10+ PTR? 1.1.1.1.in-addr.arpa. (40)")),
+			evento(90, eth("9.9.9.9.53 > 10.0.0.57.5003: 10 1/0/0 PTR one.one.one.one. (80)"), "Rx")]
+		return analisa(ev)
+
+	def test_nomes_vem_das_respostas_dns_da_captura(self):
+		n = self._dns().names()
+		self.assertEqual(n["203.0.113.7"], "www.exemplo.test")        # o nome perguntado vence o reverso
+		self.assertEqual(n["2001:db8::5"], "v6.exemplo.test")
+		self.assertEqual(n["1.1.1.1"], "one.one.one.one")            # PTR preenche o que faltava
+
+	def test_ip_do_ptr(self):
+		self.assertEqual(pc._ip_do_ptr("1.1.1.1.in-addr.arpa."), "1.1.1.1")
+		self.assertEqual(pc._ip_do_ptr("7.113.0.203.in-addr.arpa"), "203.0.113.7")
+		self.assertEqual(pc._ip_do_ptr("5.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa."), "2001:db8::5")
+		self.assertIsNone(pc._ip_do_ptr("exemplo.test."))
+		self.assertIsNone(pc._ip_do_ptr("1.2.in-addr.arpa."))
+
+	def test_tabelas_mostram_o_nome_depois_do_ip(self):
+		ev = [evento(0, eth("10.0.0.57.5000 > 9.9.9.9.53: 7+ A? www.exemplo.test. (30)")),
+			evento(20, eth("9.9.9.9.53 > 10.0.0.57.5000: 7 1/0/0 A 203.0.113.7 (80)"), "Rx"),
+			evento(100, eth("10.0.0.57.5100 > 203.0.113.7.443: Flags [S], seq 1, win 65535, length 0"))]
+		_r, tabs = pc.build_tables(analisa(ev), 10)
+		conv = {r[0]: r for r in tabs[1].rows}
+		self.assertEqual(conv["10.0.0.57:5100"][1], "203.0.113.7:443 (www.exemplo.test)")
+		self.assertEqual(conv["10.0.0.57:5100"][0], "10.0.0.57:5100")          # o IP local nao ganha nome
+		self.assertTrue(any(r[3] == "203.0.113.7:443 (www.exemplo.test)" for r in tabs[4].rows))
+		# as acoes por IP continuam achando o IP e a porta
+		self.assertEqual(tabs[1].endpoints(conv["10.0.0.57:5100"], 1)[0], ("203.0.113.7", 443))
+
+	def test_com_nome_so_em_celula_que_e_um_endereco(self):
+		nomes = {"1.2.3.4": "a.test"}
+		self.assertEqual(pc._com_nome("1.2.3.4", nomes), "1.2.3.4 (a.test)")
+		self.assertEqual(pc._com_nome("[2001:db8::1]:80", {"2001:db8::1": "b.test"}), "[2001:db8::1]:80 (b.test)")
+		self.assertEqual(pc._com_nome("-", nomes), "-")
+		self.assertEqual(pc._com_nome("ARP", nomes), "ARP")
+		self.assertEqual(pc._com_nome("1.2.3.4 enviou 5", nomes), "1.2.3.4 enviou 5")
+		self.assertEqual(pc._com_nome("9.9.9.9", nomes), "9.9.9.9")
+		self.assertEqual(pc._com_nome("1.2.3.4", {}), "1.2.3.4")
+
+	def test_servico_por_porta(self):
+		self.assertEqual(pc.service_name(443, 50000), "HTTPS")
+		self.assertEqual(pc.service_name(50000, 3389), "RDP")
+		self.assertEqual(pc.service_name(50000, 50001), "")
+		self.assertEqual(pc.service_name(None, 53), "DNS")
+		_r, tabs = pc.build_tables(analisa([evento(0, eth("10.0.0.57.5100 > 9.9.9.9.443: Flags [S], seq 1, win 65535, length 0"))]), 10)
+		self.assertEqual(tabs[1].columns[:3], ["Local", "Remoto", "Serviço"])
+		self.assertEqual(tabs[1].rows[0][2], "HTTPS")
+
+
+NETSTAT = """
+Conexões ativas
+
+  Proto  Endereço local         Endereço externo       Estado           PID
+  TCP    0.0.0.0:135            0.0.0.0:0              LISTENING       1100
+  TCP    192.168.1.5:50233      142.250.1.1:443        ESTABLISHED     4321
+  TCP    [::1]:5000             [::]:0                 LISTENING       4
+  TCP    [fe80::1%12]:445       [::]:0                 ESCUCHANDO      4
+  UDP    0.0.0.0:5353           *:*                                    4321
+  UDP    [::]:61203             *:*                                    9999
+  lixo sem formato
+"""
+TASKLIST = '"chrome.exe","4321","Console","1","123,456 K"\r\n"System","4","Services","0","20 K"\r\n"svchost.exe","1100","Services","0","9 K"\r\n'
+
+
+class DonoDaPortaTests(unittest.TestCase):
+	def test_netstat_e_tasklist(self):
+		self.assertEqual(pc.parse_netstat(NETSTAT), [
+			("TCP", 135, 1100), ("TCP", 50233, 4321), ("TCP", 5000, 4), ("TCP", 445, 4), ("UDP", 5353, 4321), ("UDP", 61203, 9999)])
+		self.assertEqual(pc.parse_tasklist(TASKLIST), {4321: "chrome.exe", 4: "System", 1100: "svchost.exe"})
+		self.assertEqual(pc.parse_netstat(""), [])
+		self.assertEqual(pc.parse_netstat(None), [])
+
+	def test_amostrador_junta_as_fotos_e_ignora_pid_desconhecido(self):
+		respostas = {"netstat": NETSTAT, "tasklist": TASKLIST}
+		s = pc.OwnerSampler(lambda args: respostas[args[0]])
+		s.snapshot()
+		self.assertEqual(s.snapshots, 1)
+		self.assertEqual(s.owners[("TCP", 50233)], ["chrome.exe"])
+		self.assertEqual(s.owners[("UDP", 5353)], ["chrome.exe"])
+		self.assertNotIn(("UDP", 61203), s.owners)             # pid 9999 nao esta na lista de processos
+		respostas["netstat"] = "  TCP    1.1.1.1:50233      2.2.2.2:443        ESTABLISHED     1100\n"
+		s.snapshot()
+		self.assertEqual(s.owners[("TCP", 50233)], ["chrome.exe", "svchost.exe"])
+
+	def test_amostrador_sem_resposta_nao_conta_foto(self):
+		s = pc.OwnerSampler(lambda args: None)
+		s.snapshot()
+		self.assertEqual(s.snapshots, 0)
+		def quebra(args):
+			raise OSError("x")
+		s2 = pc.OwnerSampler(quebra)
+		s2.snapshot()                                          # nao levanta
+		self.assertEqual(s2.snapshots, 0)
+
+	def test_amostrador_roda_em_segundo_plano_e_para(self):
+		respostas = {"netstat": NETSTAT, "tasklist": TASKLIST}
+		s = pc.OwnerSampler(lambda args: respostas[args[0]], intervalo=0.05)
+		self.assertFalse(s.started)
+		s.start()
+		self.assertTrue(s.started)
+		time.sleep(0.2)
+		dono = s.stop()
+		self.assertGreaterEqual(s.snapshots, 2)
+		self.assertIn(("TCP", 50233), dono)
+
+	def test_owner_of(self):
+		o = {("TCP", 50233): ["chrome.exe"], ("UDP", 5353): ["a.exe", "b.exe"]}
+		self.assertEqual(pc.owner_of(o, "TCP", 50233), "chrome.exe")
+		self.assertEqual(pc.owner_of(o, "UDP", 5353), "a.exe, b.exe")
+		self.assertEqual(pc.owner_of(o, "DNS", 5353), "a.exe, b.exe")     # DNS conta como UDP
+		self.assertEqual(pc.owner_of(o, "TCP", 1), "")
+		self.assertEqual(pc.owner_of(None, "TCP", 50233), "")
+		self.assertEqual(pc.owner_of(o, "TCP", None), "")
+
+	def test_coluna_programa_so_com_fotos(self):
+		ev = [evento(0, eth("10.0.0.57.50233 > 9.9.9.9.443: Flags [S], seq 1, win 65535, length 0"))]
+		a = analisa(ev)
+		_r, sem = pc.build_tables(a, 10)
+		self.assertNotIn("Programa", sem[1].columns)
+		_r, com = pc.build_tables(a, 10, owners={("TCP", 50233): ["chrome.exe"]})
+		ip = com[1].columns.index("Programa")
+		self.assertEqual(com[1].rows[0][ip], "chrome.exe")
+		_r, desconhecido = pc.build_tables(a, 10, owners={})
+		self.assertEqual(desconhecido[1].rows[0][desconhecido[1].columns.index("Programa")], "-")
+		for t in com:
+			for r in t.rows:
+				self.assertEqual(len(r), len(t.columns))
+
+
+class FiltrosRapidosTests(unittest.TestCase):
+	def _tabs(self):
+		ev = [evento(0, eth("10.0.0.57.5000 > 192.0.2.1.53: 7+ A? exemplo.test. (30)")),
+			evento(100, eth("10.0.0.57.5001 > 192.0.2.1.81: Flags [S], seq 1, win 65535, length 0")),
+			evento(10000, eth("10.0.0.57.5002 > 9.9.9.9.443: Flags [S], seq 5, win 65535, length 0")),
+			evento(10020, eth("9.9.9.9.443 > 10.0.0.57.5002: Flags [S.], seq 9, ack 6, win 100, length 0"), "Rx"),
+			evento(12000, eth("10.0.0.57 > 1.1.1.1: ICMP echo request, id 1, seq 1, length 40")),
+			evento(12009, eth("1.1.1.1 > 10.0.0.57: ICMP echo reply, id 1, seq 1, length 40"), "Rx"),
+			evento(13000, eth("2001:db8::2.5000 > 2001:db8::1.443: Flags [S], seq 1, win 100, length 0", "IPv6"))]
+		return pc.build_tables(analisa(ev), 15)[1]
+
+	def test_hora_aceita_formatos_e_completa(self):
+		p = pc.Table.parse_hora
+		self.assertEqual(p("14:03"), "14:03:00.000")
+		self.assertEqual(p("14:03", True), "14:03:59.999")
+		self.assertEqual(p("9:05:07"), "09:05:07.000")
+		self.assertEqual(p("9:05:07", True), "09:05:07.999")
+		self.assertEqual(p("14:03:05.25"), "14:03:05.250")
+		self.assertEqual(p(""), "")
+		for ruim in ("25:00", "10:61", "10:00:99", "abc", "10", "10:00:00.1234"):
+			with self.assertRaises(ValueError, msg=ruim):
+				p(ruim)
+
+	def test_around(self):
+		self.assertEqual(pc.Table.around("10:00:05.500", 1), ("10:00:04.500", "10:00:06.500"))
+		self.assertEqual(pc.Table.around("00:00:00.200", 1), ("00:00:00.000", "00:00:01.200"))
+		self.assertEqual(pc.Table.around("23:59:59.900", 1)[1], "23:59:59.999")
+
+	def test_opcoes_so_do_que_existe(self):
+		tabs = self._tabs()
+		pacotes = {k: r for c, k, r in tabs[4].quick_options() if c == "proto"}
+		self.assertEqual(sorted(pacotes), ["DNS", "ICMP", "TCP"])
+		self.assertEqual(pacotes["TCP"], "Só o protocolo TCP")
+		self.assertEqual([k for c, k, _r in tabs[4].quick_options() if c == "ipv"], ["4", "6"])
+		self.assertEqual([k for c, k, _r in tabs[3].quick_options() if c == "ipv"], ["4"])   # pings: so IPv4
+		tipos = [k for c, k, _r in tabs[0].quick_options() if c == "tipo"]
+		self.assertIn("DNS sem resposta", tipos)
+		self.assertEqual(tipos, sorted(tipos))
+		self.assertEqual([k for c, k, _r in tabs[2].quick_options() if c == "prob"], ["sim", "lento"])
+		self.assertEqual([k for c, k, _r in tabs[1].quick_options() if c == "prob"], ["sim"])
+		self.assertEqual([k for c, k, _r in tabs[3].quick_options() if c == "prob"], ["sim"])
+
+	def test_descartado_tem_rotulo_proprio(self):
+		pk = pc.Table("P", ["Hora", "Protocolo"], [["10:00:00.000", "Descartado"], ["10:00:01.000", "TCP"]], "", kind="pacotes")
+		rot = {k: r for c, k, r in pk.quick_options() if c == "proto"}
+		self.assertEqual(rot["Descartado"], "Só pacotes descartados")
+		self.assertEqual(rot["TCP"], "Só o protocolo TCP")
+
+	def test_protocolo_e_versao_do_ip(self):
+		tabs = self._tabs()
+		pk = tabs[4]
+		so_tcp = pk.quick_rows(pk.rows, {"proto": "TCP"})
+		self.assertTrue(so_tcp and all(r[4] == "TCP" for r in so_tcp))
+		v6 = pk.quick_rows(pk.rows, {"ipv": "6"})
+		self.assertEqual(len(v6), 1)
+		self.assertIn("2001:db8::2", v6[0][2])
+		v4 = pk.quick_rows(pk.rows, {"ipv": "4"})
+		self.assertEqual(len(v4) + len(v6), len(pk.rows))
+		self.assertEqual(pk.quick_rows(pk.rows, {"proto": "TCP", "ipv": "6"}), v6)       # categorias se somam (E)
+		self.assertEqual(pk.quick_rows(pk.rows, {}), pk.rows)
+
+	def test_so_problemas(self):
+		tabs = self._tabs()
+		conv = tabs[1]
+		ie = conv.columns.index("Estado")
+		prob = conv.quick_rows(conv.rows, {"prob": "sim"})
+		self.assertTrue(prob and all(r[ie] != "sem problema" for r in prob))
+		self.assertLess(len(prob), len(conv.rows))
+		dns = tabs[2]
+		self.assertEqual(len(dns.quick_rows(dns.rows, {"prob": "sim"})), 1)               # a consulta sem resposta
+		tp = tabs[0]
+		so_dns = tp.quick_rows(tp.rows, {"tipo": "DNS sem resposta"})
+		self.assertTrue(so_dns and all(r[0] == "DNS sem resposta" for r in so_dns))
+
+	def test_dns_lento_usa_o_tempo(self):
+		d = pc.Table("DNS", ["Hora", "Nome", "Tipo", "Servidor", "Resposta", "Tempo"], [
+			["10:00:00.000", "a", "A", "s", "ok", "250 ms"], ["10:00:01.000", "b", "A", "s", "ok", "12 ms"],
+			["10:00:02.000", "c", "A", "s", "erro NXDomain", "30 ms"], ["10:00:03.000", "d", "A", "s", "sem resposta", "-"]], "", kind="dns")
+		self.assertEqual([r[1] for r in d.quick_rows(d.rows, {"prob": "lento"})], ["a"])
+		self.assertEqual([r[1] for r in d.quick_rows(d.rows, {"prob": "sim"})], ["c", "d"])
+
+	def test_horario(self):
+		tabs = self._tabs()
+		pk = tabs[4]
+		lo, hi = pc.Table.around("10:00:10.000", 1)
+		linhas = pk.quick_rows(pk.rows, {"hora": (lo, hi)})
+		self.assertEqual(len(linhas), 2)
+		self.assertTrue(all(lo <= r[0] <= hi for r in linhas))
+		self.assertEqual(pk.quick_rows(pk.rows, {"hora": ("11:00:00.000", "11:59:59.999")}), [])
+
+	def test_filtered_combina_texto_e_rapidos(self):
+		pk = self._tabs()[4]
+		tudo = pk.filtered("")
+		self.assertEqual(len(tudo), len(pk.rows))
+		so_tcp = pk.filtered("", {"proto": "TCP"})
+		so_tcp_443 = pk.filtered("443", {"proto": "TCP"})
+		self.assertTrue(0 < len(so_tcp_443) < len(so_tcp) <= len(pk.rows))
+		self.assertEqual(pk.filtered("SYN", None), pk.filtered("SYN"))
+
+	def test_texto_dos_filtros_ligados(self):
+		pk = self._tabs()[4]
+		self.assertEqual(pk.quick_text({"proto": "TCP", "ipv": "6"}), "Só o protocolo TCP; Só IPv6")
+		self.assertEqual(pk.quick_text({"hora": ("10:00:04.000", "10:00:06.999")}), "Só de 10:00:04 até 10:00:06")
+		self.assertEqual(pk.quick_text({}), "")
 
 
 if __name__ == "__main__":

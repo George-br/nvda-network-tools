@@ -60,5 +60,30 @@ class TabelaDesenhoTest(unittest.TestCase):
 		self.assertIn("wx.CallLater(500, self._reescreve", fonte)
 
 
+	def test_filtros_rapidos_ligados_ao_menu_e_ao_estado(self):
+		fonte, classe = _classe()
+		texto = ast.get_source_segment(fonte, classe)
+		self.assertIn('"rapido": {}', texto)
+		self.assertIn("tb.filtered(pg[\"filtro\"].GetValue(), pg[\"rapido\"])", texto)
+		self.assertIn("self._menu_rapido(menu, pg, r, item, acoes)", texto)
+		self.assertIn('"rapido": dict(p["rapido"])', texto)           # o estado volta igual depois de uma acao
+		self.assertIn("AppendCheckItem", texto)                       # os ligados aparecem marcados
+		self.assertIn('alvo["rapido"] = {}', texto)                   # "Ir ao pacote" nao pode ficar escondido por um filtro
+
+	def test_lista_suspensa_do_dialogo_de_campos(self):
+		fonte = _fonte()
+		a = fonte.index("class FieldsDialog")
+		trecho = fonte[a:fonte.index("class ", a + 10)]
+		self.assertIn("wx.Choice(", trecho)
+		self.assertIn("if len(campo) > 3:", trecho)
+
+
+class ProtocoloListaTest(unittest.TestCase):
+	def test_protocolo_da_captura_e_lista_e_nao_texto(self):
+		src = open(os.path.join(RAIZ, "globalPlugins", "networkTools.py"), encoding="utf-8").read()
+		self.assertIn('("proto", _("Protocolo") + ":", proto0, [("", _("Todos")), ("TCP", "TCP"), ("UDP", "UDP"), ("ICMP", "ICMP")])', src)
+		self.assertNotIn("vazio = todos)\") + \":\", proto0)", src)
+
+
 if __name__ == "__main__":
 	unittest.main()
