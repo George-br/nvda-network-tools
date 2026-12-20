@@ -25,13 +25,11 @@
 #  * Os dados NAO sao criptografados (e um teste de velocidade em rede local);
 #    nao use pela internet.
 
-import argparse
 import hashlib
-import hmac
 import ipaddress
 import json
 import os
-import secrets
+import random
 import socket
 import struct
 import sys
@@ -66,9 +64,31 @@ class LanSpeedError(Exception):
 # Codigo de pareamento
 # ---------------------------------------------------------------------------
 
+# O NVDA vem congelado (library.zip) e nao traz todos os modulos da biblioteca padrao:
+# "secrets" nao existe no NVDA 2024.3 e derrubava o carregamento do complemento inteiro
+# (confirmado no log); "hmac" e "argparse" tambem podem faltar. Aqui so se usa o que o NVDA traz.
 def make_token():
-	"""Codigo de 8 digitos, aleatorio (secrets), facil de ouvir e digitar."""
-	return "%08d" % secrets.randbelow(10 ** 8)
+	"""Codigo de 8 digitos, aleatorio (fonte do sistema operacional), facil de ouvir e digitar."""
+	return "%08d" % random.SystemRandom().randrange(10 ** 8)
+
+
+def _hmac_sha256_hex(chave, msg):
+	"""HMAC-SHA256 (RFC 2104) so com hashlib: o modulo hmac nao existe em todo NVDA."""
+	if len(chave) > 64:
+		chave = hashlib.sha256(chave).digest()
+	chave = chave.ljust(64, b"\0")
+	interno = hashlib.sha256(bytes(b ^ 0x36 for b in chave) + msg).digest()
+	return hashlib.sha256(bytes(b ^ 0x5C for b in chave) + interno).hexdigest()
+
+
+def _iguais(a, b):
+	"""Comparacao em tempo constante de dois bytes."""
+	if len(a) != len(b):
+		return False
+	r = 0
+	for x, y in zip(a, b):
+		r |= x ^ y
+	return r == 0
 
 
 def format_token(token):
@@ -90,7 +110,7 @@ def normalize_token(texto):
 
 def _mac(token, nonce, mode, secs, count):
 	msg = ("%s|%s|%d|%d" % (nonce, mode, secs, count)).encode("ascii")
-	return hmac.new(token.encode("ascii"), msg, hashlib.sha256).hexdigest()
+	return _hmac_sha256_hex(token.encode("ascii"), msg)
 
 
 # ---------------------------------------------------------------------------
@@ -268,7 +288,7 @@ class LanSpeedServer:
 			except OSError:
 				pass
 			self._emit("connection", ip=ip)
-			nonce = secrets.token_hex(16)
+			nonce = os.urandom(16).hex()
 			_send_msg(conn, {"v": PROTOCOL_VERSION, "nonce": nonce})
 			msg = _recv_msg(conn)
 			mode = msg.get("mode")
@@ -279,7 +299,7 @@ class LanSpeedServer:
 					or not isinstance(mac, str) or len(mac) > 128:
 				raise LanSpeedError("protocol", "pedido invalido")
 			esperado = _mac(self.token, nonce, mode, secs, count)
-			if not hmac.compare_digest(mac.encode("ascii", "replace"), esperado.encode("ascii")):
+			if not _iguais(mac.encode("ascii", "replace"), esperado.encode("ascii")):
 				self._emit("auth_fail", ip=ip)
 				with self._lock:
 					self._falhas += 1
@@ -680,6 +700,7 @@ def _cmd_test(args):
 
 
 def main(argv=None):
+	import argparse   # so na linha de comando (o NVDA nao traz argparse em todas as versoes)
 	p = argparse.ArgumentParser(description="Teste de velocidade entre dois computadores da rede local.")
 	sub = p.add_subparsers(dest="cmd")
 	s = sub.add_parser("serve", help="liga o servidor neste computador")

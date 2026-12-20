@@ -396,5 +396,57 @@ class StandaloneScriptTests(unittest.TestCase):
 					self.assertIn(a.name.split(".")[0], permitidos, a.name)
 
 
+class CompatibilidadeComONVDATests(unittest.TestCase):
+	"""O NVDA vem congelado e nao traz toda a biblioteca padrao (o NVDA 2024.3 nao tem "secrets":
+	o complemento nem carregava). Importes no topo dos modulos so da lista abaixo, que e a usada
+	nas versoes que funcionaram e a confirmada pelos logs. Para incluir um modulo novo, primeiro
+	confirme que o NVDA minimo suportado o traz (ou importe dentro da funcao, com try/except)."""
+
+	PERMITIDOS = {
+		"base64", "collections", "concurrent.futures", "contextlib", "csv", "ctypes", "ctypes.wintypes", "datetime",
+		"hashlib", "http.client", "io", "ipaddress", "json", "math", "ntpath", "os", "random", "re", "shutil", "socket",
+		"ssl", "statistics", "struct", "subprocess", "sys", "tempfile", "threading", "time", "urllib.error",
+		"urllib.parse", "urllib.request", "webbrowser",
+	}
+
+	def test_modulos_do_topo_existem_no_nvda_minimo(self):
+		import ast
+		achados = {}
+		arquivos = [os.path.join(ROOT, "globalPlugins", "networkTools.py")] + [
+			os.path.join(ROOT, "networkToolsLib", f) for f in os.listdir(os.path.join(ROOT, "networkToolsLib")) if f.endswith(".py")]
+		for caminho in arquivos:
+			with open(caminho, encoding="utf-8") as f:
+				for n in ast.parse(f.read()).body:
+					nomes = []
+					if isinstance(n, ast.Import):
+						nomes = [a.name for a in n.names]
+					elif isinstance(n, ast.ImportFrom) and n.level == 0 and n.module:
+						nomes = [n.module]
+					for nome in nomes:
+						if nome.split(".")[0] in sys.stdlib_module_names and nome not in self.PERMITIDOS:
+							achados.setdefault(nome, []).append(os.path.basename(caminho))
+		self.assertEqual(achados, {}, "modulo da biblioteca padrao fora da lista permitida (ver o texto da classe)")
+
+	def test_hmac_proprio_igual_ao_da_biblioteca_padrao(self):
+		import hmac
+		import hashlib
+		for chave in (b"12345678", b"", b"x" * 64, b"y" * 100):
+			for msg in (b"", b"abc", b"n|down|8|0", bytes(range(200))):
+				esperado = hmac.new(chave, msg, hashlib.sha256).hexdigest()
+				self.assertEqual(L._hmac_sha256_hex(chave, msg), esperado)
+
+	def test_comparacao_em_tempo_constante(self):
+		self.assertTrue(L._iguais(b"abc", b"abc"))
+		self.assertFalse(L._iguais(b"abc", b"abd"))
+		self.assertFalse(L._iguais(b"abc", b"ab"))
+
+	def test_token_e_nonce_sem_secrets(self):
+		for _i in range(50):
+			t = L.make_token()
+			self.assertEqual(len(t), 8)
+			self.assertTrue(t.isdigit())
+		self.assertEqual(len({L.make_token() for _i in range(200)}) > 150, True)
+
+
 if __name__ == "__main__":
 	unittest.main()
