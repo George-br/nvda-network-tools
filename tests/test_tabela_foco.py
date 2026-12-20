@@ -1,0 +1,64 @@
+# -*- coding: utf-8 -*-
+"""Desenho da tabela do resultado da captura (lido do codigo, o wx nao roda aqui).
+
+Historico real, visto no NVDA: um campo de texto (uma ou varias linhas) NAO
+serve. O NVDA fala a letra ou a linha sob o cursor depois de QUALQUER seta num
+campo editavel, mesmo que o cursor nao tenha andado, e a celula saia lida duas
+vezes ou virava letras. Um campo de uma linha somente leitura nem recebia o Tab
+no Windows. O desenho que funciona (o mesmo do Market Tools) e:
+- wx.ListCtrl em modo relatorio, UMA coluna, sem cabecalho;
+- Cima/Baixo nativos; Esquerda/Direita tratadas no EVT_CHAR_HOOK do dialogo;
+- a linha em foco nao e reescrita na hora (o NVDA leria de novo)."""
+import ast
+import os
+import unittest
+
+RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+
+
+def _fonte():
+	return open(os.path.join(RAIZ, "networkToolsLib", "dialogs.py"), encoding="utf-8").read()
+
+
+def _classe():
+	fonte = _fonte()
+	return fonte, next(n for n in ast.parse(fonte).body if isinstance(n, ast.ClassDef) and n.name == "TableResultDialog")
+
+
+class TabelaDesenhoTest(unittest.TestCase):
+	def test_tabela_e_lista_de_uma_coluna_sem_cabecalho(self):
+		fonte, classe = _classe()
+		texto = ast.get_source_segment(fonte, classe)
+		self.assertIn("wx.ListCtrl(painel, style=wx.LC_REPORT | wx.LC_NO_HEADER | wx.LC_SINGLE_SEL)", texto)
+		self.assertIn("lb.InsertColumn(0,", texto)
+
+	def test_nenhum_campo_de_texto_para_a_celula(self):
+		fonte, classe = _classe()
+		for n in ast.walk(classe):
+			if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call):
+				alvo = ast.get_source_segment(fonte, n.value)
+				if alvo.startswith("wx.TextCtrl(") and "TE_MULTILINE" not in alvo:
+					# so o filtro (editavel) pode ser um TextCtrl de uma linha
+					self.assertTrue(any(isinstance(t, ast.Name) and t.id == "filtro" for t in n.targets), alvo)
+
+	def test_esquerda_e_direita_tratadas_no_dialogo_e_sem_setas_nativas_roubadas(self):
+		fonte, classe = _classe()
+		a = fonte.index("\tdef _key(self, e):", fonte.index("class TableResultDialog"))
+		b = fonte.index("\ndef _falar(texto):")
+		trecho = fonte[a:b]
+		self.assertIn("WXK_LEFT", trecho)
+		self.assertIn("WXK_RIGHT", trecho)
+		for tecla in ("WXK_UP", "WXK_DOWN", "WXK_HOME", "WXK_END", "WXK_PAGEUP", "WXK_PAGEDOWN"):
+			self.assertNotIn(tecla, trecho, "%s deve continuar nativa (o NVDA le a linha que ganhou o foco)" % tecla)
+
+	def test_linha_em_foco_nao_e_reescrita_na_hora(self):
+		fonte, classe = _classe()
+		muda = next(n for n in classe.body if isinstance(n, ast.FunctionDef) and n.name == "_muda_coluna")
+		texto = ast.get_source_segment(fonte, muda)
+		self.assertIn("if i != foco:", texto)
+		self.assertIn('pg["velha"] = foco', texto)
+		self.assertIn("wx.CallLater(500, self._reescreve", fonte)
+
+
+if __name__ == "__main__":
+	unittest.main()

@@ -3326,3 +3326,562 @@ msgstr "{j} ms"
 
 msgid "{s} segundos"
 msgstr "{s} seconds"
+
+msgid ""
+"A captura era grande demais: só os primeiros {n} eventos foram analisados."
+msgstr "The capture was too large: only the first {n} events were analyzed."
+
+msgid ""
+"A captura pode registrar dados sensíveis de quem usa a rede, como senhas e "
+"cookies de conexões sem criptografia. Nada é gravado em disco sem você "
+"escolher uma pasta. Ela usa o pktmon do Windows por até {s} segundos e pede "
+"permissão de Administrador. Continuar?"
+msgstr ""
+"The capture can record sensitive data from people using the network, such as"
+" passwords and cookies from unencrypted connections. Nothing is written to "
+"disk unless you choose a folder. It uses Windows pktmon for up to {s} "
+"seconds and asks for Administrator permission. Continue?"
+
+msgid ""
+"A captura terminou, mas o pktmon não gerou o resultado esperado. Os detalhes"
+" estão no Registro de Comandos."
+msgstr ""
+"The capture finished, but pktmon did not produce the expected result. "
+"Details are in the Command Log."
+
+msgid "A porta só vale para TCP e UDP."
+msgstr "The port only applies to TCP and UDP."
+
+msgid "Alguns arquivos não puderam ser salvos."
+msgstr "Some files could not be saved."
+
+msgid "Arquivos salvos em {pasta}: {nomes}."
+msgstr "Files saved in {pasta}: {nomes}."
+
+msgid "Captura de Pacotes"
+msgstr "Packet Capture"
+
+msgid "Captura de Pacotes (submenu)"
+msgstr "Packet Capture (submenu)"
+
+msgid ""
+"Captura de {s} segundos: {n} pacotes distintos ({tx} enviados e {rx} "
+"recebidos). Descartados: {d}."
+msgstr ""
+"Capture of {s} seconds: {n} distinct packets ({tx} sent and {rx} received). "
+"Dropped: {d}."
+
+msgid "Captura interrompida antes do tempo."
+msgstr "Capture stopped early."
+
+msgid "Capturando. Pressione Escape para parar antes do tempo."
+msgstr "Capturing. Press Escape to stop early."
+
+msgid ""
+"Capturar o pacote com&pleto por padrão (arquivos maiores e mais dados "
+"sensíveis)"
+msgstr ""
+"Capture the &full packet by default (larger files and more sensitive data)"
+
+msgid "Capturar o pacote completo? (1 = sim, 0 = não)"
+msgstr "Capture the full packet? (1 = yes, 0 = no)"
+
+msgid "Capturar tráfego (guiada)"
+msgstr "Capture traffic (guided)"
+
+msgid "Conexão encerrada à força (RST) às {hora}: {origem} para {destino}."
+msgstr "Connection forcibly closed (RST) at {hora}: {origem} to {destino}."
+
+msgid "Conexões paralelas do teste na rede &local:"
+msgstr "Parallel connections for the &local network test:"
+
+msgid "Consultas DNS:"
+msgstr "DNS queries:"
+
+msgid "Conversas"
+msgstr "Conversations"
+
+msgid "DNS consulta {tipo} {nome}"
+msgstr "DNS query {tipo} {nome}"
+
+msgid "DNS e pings"
+msgstr "DNS and pings"
+
+msgid "DNS lento: {nome} ({tipo}) levou {ms} ms no servidor {servidor}."
+msgstr "Slow DNS: {nome} ({tipo}) took {ms} ms on server {servidor}."
+
+msgid "DNS resposta {id}"
+msgstr "DNS response {id}"
+
+msgid "DNS sem resposta: {nome} ({tipo}) ao servidor {servidor}."
+msgstr "DNS unanswered: {nome} ({tipo}) to server {servidor}."
+
+msgid "Dados transportados: {n} bytes."
+msgstr "Data carried: {n} bytes."
+
+msgid "Duração de cada direção do teste na rede local (&segundos):"
+msgstr "Duration of each direction of the local network test (&seconds):"
+
+msgid "Duração em segundos"
+msgstr "Duration in seconds"
+
+msgid "Duração em segundos (máximo {m})"
+msgstr "Duration in seconds (maximum {m})"
+
+msgid "Duração padrão da &captura (segundos):"
+msgstr "Default &capture duration (seconds):"
+
+msgid "Escolha a pasta onde salvar a captura"
+msgstr "Choose the folder where to save the capture"
+
+msgid "ICMP de erro às {hora}: {origem} para {destino}, {texto}."
+msgstr "ICMP error at {hora}: {origem} to {destino}, {texto}."
+
+msgid "ICMP echo pedido, id {id}, seq {seq}"
+msgstr "ICMP echo request, id {id}, seq {seq}"
+
+msgid "ICMP echo resposta, id {id}, seq {seq}"
+msgstr "ICMP echo reply, id {id}, seq {seq}"
+
+msgid "ICMP: {texto}"
+msgstr "ICMP: {texto}"
+
+msgid "IP ou sub-rede"
+msgstr "IP or subnet"
+
+msgid "IP ou sub-rede para filtrar (vazio = todos)"
+msgstr "IP or subnet to filter (empty = all)"
+
+msgid "Já há uma captura em andamento."
+msgstr "A capture is already in progress."
+
+msgid ""
+"Mostrando só os primeiros {m}; o restante foi contado no resumo. Salve a "
+"captura para ver tudo no Wireshark."
+msgstr ""
+"Showing only the first {m}; the rest was counted in the summary. Save the "
+"capture to see everything in Wireshark."
+
+msgid "Máximo de linhas na aba Pacotes (&linhas):"
+msgstr "Maximum lines in the Packets tab (&lines):"
+
+msgid ""
+"Nenhum pacote foi capturado. Confira o filtro (IP, porta e protocolo) e se "
+"havia tráfego durante a captura."
+msgstr ""
+"No packets were captured. Check the filter (IP, port and protocol) and "
+"whether there was traffic during the capture."
+
+msgid "Nenhum pacote."
+msgstr "No packets."
+
+msgid "Nenhum ping."
+msgstr "No pings."
+
+msgid "Nenhum problema detectado."
+msgstr "No problems detected."
+
+msgid "Nenhuma captura foi feita nesta sessão."
+msgstr "No capture was made in this session."
+
+msgid "Nenhuma consulta DNS."
+msgstr "No DNS queries."
+
+msgid "Nenhuma conversa."
+msgstr "No conversations."
+
+msgid "Não foi possível fazer a captura."
+msgstr "The capture could not be made."
+
+msgid "Não foi possível obter a permissão de Administrador: {motivo}"
+msgstr "Could not get Administrator permission: {motivo}"
+
+msgid "Não foi possível salvar os arquivos da captura."
+msgstr "The capture files could not be saved."
+
+msgid ""
+"O pktmon não conseguiu iniciar a captura. Pode haver outra captura do pktmon"
+" em andamento: rode pktmon stop num Prompt de Comando como Administrador. Os"
+" detalhes estão no Registro de Comandos."
+msgstr ""
+"pktmon could not start the capture. Another pktmon capture may be running: "
+"run pktmon stop in a Command Prompt as Administrator. Details are in the "
+"Command Log."
+
+msgid ""
+"O pktmon não foi encontrado neste Windows. Ele existe a partir do Windows 10"
+" versão 1809 e no Windows 11."
+msgstr ""
+"pktmon was not found on this Windows. It exists from Windows 10 version 1809"
+" and on Windows 11."
+
+msgid "O pktmon recusou o filtro. Confira o IP, a porta e o protocolo."
+msgstr "pktmon rejected the filter. Check the IP, port and protocol."
+
+msgid "Oferecer criar uma regra temporária de &firewall ao ligar o servidor"
+msgstr "Offer to create a temporary &firewall rule when starting the server"
+
+msgid "Pacote completo"
+msgstr "Full packet"
+
+msgid ""
+"Pacote descartado às {hora}: {origem} para {destino}, motivo: {motivo}."
+msgstr "Packet dropped at {hora}: {origem} to {destino}, reason: {motivo}."
+
+msgid "Pacotes"
+msgstr "Packets"
+
+msgid "Ping sem resposta: {origem} para {destino}, seq {seq}."
+msgstr "Ping unanswered: {origem} to {destino}, seq {seq}."
+
+msgid "Pings:"
+msgstr "Pings:"
+
+msgid "Porta &padrão do servidor e do teste:"
+msgstr "Default &port of the server and the test:"
+
+msgid "Porta (vazio = todas)"
+msgstr "Port (empty = all)"
+
+msgid "Preparando a captura."
+msgstr "Preparing the capture."
+
+msgid "Problemas encontrados:"
+msgstr "Problems found:"
+
+msgid "Protocolo: TCP, UDP ou ICMP (vazio = todos)"
+msgstr "Protocol: TCP, UDP or ICMP (empty = all)"
+
+msgid ""
+"Protocolos: TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, outros {outros}."
+msgstr ""
+"Protocols: TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, others {outros}."
+
+msgid "Retransmissões TCP: {origem} para {destino}, {n} pacotes repetidos."
+msgstr "TCP retransmissions: {origem} to {destino}, {n} repeated packets."
+
+msgid "Salvando os arquivos, aguarde."
+msgstr "Saving the files, please wait."
+
+msgid "Salvar a última captura"
+msgstr "Save the last capture"
+
+msgid ""
+"Salvar os arquivos da captura (.etl e .pcapng, para abrir no Wireshark)? "
+"Eles podem conter dados sensíveis."
+msgstr ""
+"Save the capture files (.etl and .pcapng, to open in Wireshark)? They may "
+"contain sensitive data."
+
+msgid ""
+"Sem resposta ao pedido de conexão: {origem} para {destino} ({n} SYN "
+"enviados)."
+msgstr ""
+"No answer to the connection request: {origem} to {destino} ({n} SYN sent)."
+
+msgid "TCP {flags}, {n} bytes"
+msgstr "TCP {flags}, {n} bytes"
+
+msgid "UDP, {n} bytes"
+msgstr "UDP, {n} bytes"
+
+msgid "Ver o resumo da última captura"
+msgstr "View the summary of the last capture"
+
+msgid "chegou"
+msgstr "arrived"
+
+msgid "e mais {n}."
+msgstr "and {n} more."
+
+msgid "não informado"
+msgstr "not reported"
+
+msgid "outro protocolo: {texto}"
+msgstr "other protocol: {texto}"
+
+msgid "respondeu em {ms} ms com erro {erro}"
+msgstr "answered in {ms} ms with error {erro}"
+
+msgid "respondeu em {ms} ms, sem registros"
+msgstr "answered in {ms} ms, no records"
+
+msgid "respondeu em {ms} ms: {resposta}"
+msgstr "answered in {ms} ms: {resposta}"
+
+msgid "saiu"
+msgstr "sent"
+
+msgid ""
+"{a} e {b} ({proto}): {out} enviados, {inn} recebidos, {bytes} bytes de dados"
+msgstr ""
+"{a} and {b} ({proto}): {out} sent, {inn} received, {bytes} bytes of data"
+
+msgid "{hora} DESCARTADO ({motivo}): {resumo}"
+msgstr "{hora} DROPPED ({motivo}): {resumo}"
+
+msgid "{hora} {nome} ({tipo}) ao servidor {servidor}: {resultado}"
+msgstr "{hora} {nome} ({tipo}) to server {servidor}: {resultado}"
+
+msgid "{hora} {origem} para {destino}, seq {seq}: {resultado}"
+msgstr "{hora} {origem} to {destino}, seq {seq}: {resultado}"
+
+msgid "{hora} {sentido} {origem} para {destino}, {detalhe}"
+msgstr "{hora} {sentido} {origem} to {destino}, {detalhe}"
+
+msgid "{n} conversas, das mais ativas para as menos ativas:"
+msgstr "{n} conversations, from most active to least active:"
+
+msgid "{n} pacotes distintos, em ordem de horário."
+msgstr "{n} distinct packets, in time order."
+
+msgid "{n} eventos não puderam ser interpretados e foram ignorados."
+msgstr "{n} events could not be interpreted and were ignored."
+
+msgid ""
+"A captura foi feita, mas houve um erro ao analisar o resultado: {erro}. Os "
+"arquivos ainda podem ser salvos em Salvar a última captura."
+msgstr ""
+"The capture was made, but there was an error analyzing the result: {erro}. "
+"The files can still be saved with Save the last capture."
+
+msgid "&Filtrar (digite parte do texto):"
+msgstr "&Filter (type part of the text):"
+
+msgid "&Ocultar nas tabelas os pings do próprio Monitor de Conexão"
+msgstr "&Hide the Connection Monitor's own pings in the tables"
+
+msgid "(pedido não registrado)"
+msgstr "(request not recorded)"
+
+msgid "(resposta truncada)"
+msgstr "(truncated response)"
+
+msgid ""
+"Atenção: o pktmon registrou {n} respostas sem o pedido correspondente "
+"(pings: {p}, DNS: {d}). Ele perdeu parte dos pacotes enviados; elas aparecem"
+" marcadas nas abas."
+msgstr ""
+"Warning: pktmon recorded {n} responses without the matching request (pings: "
+"{p}, DNS: {d}). It missed part of the sent packets; they appear marked in "
+"the tabs."
+
+msgid "Bytes de dados"
+msgstr "Data bytes"
+
+msgid "Conexão encerrada à força (RST)"
+msgstr "Connection forcibly closed (RST)"
+
+msgid "Conexão sem resposta"
+msgstr "Connection without response"
+
+msgid "DNS lento"
+msgstr "Slow DNS"
+
+msgid "DNS sem resposta"
+msgstr "DNS unanswered"
+
+msgid "Descartado"
+msgstr "Dropped"
+
+msgid "Detalhe"
+msgstr "Detail"
+
+msgid "Enviados"
+msgstr "Sent"
+
+msgid "Erro ICMP"
+msgstr "ICMP error"
+
+msgid "Local"
+msgstr "Local"
+
+msgid "Origem"
+msgstr "Source"
+
+msgid "Pacote descartado"
+msgstr "Dropped packet"
+
+msgid "Ping sem resposta"
+msgstr "Ping unanswered"
+
+msgid "Pings"
+msgstr "Pings"
+
+msgid "Problemas"
+msgstr "Problems"
+
+msgid "Recebidos"
+msgstr "Received"
+
+msgid "Remoto"
+msgstr "Remote"
+
+msgid "Retransmissões TCP"
+msgstr "TCP retransmissions"
+
+msgid "Sentido"
+msgstr "Direction"
+
+msgid "Sequência"
+msgstr "Sequence"
+
+msgid "Tabela copiada."
+msgstr "Table copied."
+
+msgid "Tempo"
+msgstr "Time"
+
+msgid "com retransmissões"
+msgstr "with retransmissions"
+
+msgid "consulta {tipo} {nome}"
+msgstr "query {tipo} {nome}"
+
+msgid "encerrada à força (RST)"
+msgstr "forcibly closed (RST)"
+
+msgid "encerramento (FIN)"
+msgstr "closing (FIN)"
+
+msgid "erro {erro}"
+msgstr "error {erro}"
+
+msgid "pedido de conexão (SYN)"
+msgstr "connection request (SYN)"
+
+msgid "ping, pedido, sequência {seq}"
+msgstr "ping, request, sequence {seq}"
+
+msgid "ping, resposta, sequência {seq}"
+msgstr "ping, reply, sequence {seq}"
+
+msgid "reinício forçado (RST)"
+msgstr "forced reset (RST)"
+
+msgid "respondeu"
+msgstr "answered"
+
+msgid "resposta (pedido não registrado)"
+msgstr "reply (request not recorded)"
+
+msgid "resposta DNS {id}"
+msgstr "DNS response {id}"
+
+msgid "resposta de conexão (SYN+ACK)"
+msgstr "connection reply (SYN+ACK)"
+
+msgid "sem problema"
+msgstr "no problem"
+
+msgid "sem registros"
+msgstr "no records"
+
+msgid "sem resposta ao pedido de conexão"
+msgstr "no response to the connection request"
+
+msgid "sequência {seq}"
+msgstr "sequence {seq}"
+
+msgid "{flags}, {n} bytes de dados"
+msgstr "{flags}, {n} bytes of data"
+
+msgid "{nome} (tipo {tipo})"
+msgstr "{nome} (type {tipo})"
+
+msgid "{nome} (tipo {tipo}): {ms} ms"
+msgstr "{nome} (type {tipo}): {ms} ms"
+
+msgid "{n} bytes de dados"
+msgstr "{n} bytes of data"
+
+msgid "{n} de {m} linhas."
+msgstr "{n} of {m} rows."
+
+msgid "{n} pacotes repetidos"
+msgstr "{n} repeated packets"
+
+msgid "{n} pedidos de conexão enviados"
+msgstr "{n} connection requests sent"
+
+msgid "{n} pings do Monitor de Conexão ocultos."
+msgstr "{n} Connection Monitor pings hidden."
+
+msgid ""
+"Setas para cima e para baixo mudam de linha, para os lados mudam de coluna, "
+"Ctrl+C copia a linha, tecla Aplicação abre o menu:"
+msgstr ""
+"Up and Down arrows change row, Left and Right change column, Ctrl+C copies "
+"the row, the Applications key opens the menu:"
+
+msgid "Célula copiada."
+msgstr "Cell copied."
+
+msgid "Copiar a &linha"
+msgstr "Copy the &row"
+
+msgid "Copiar a &célula"
+msgstr "Copy the &cell"
+
+msgid "Copiar a &tabela (linhas mostradas)"
+msgstr "Copy the &table (shown rows)"
+
+msgid "&Ler a linha inteira"
+msgstr "&Read the whole row"
+
+msgid "&Filtrar por este valor"
+msgstr "&Filter by this value"
+
+msgid "Limpar o &filtro"
+msgstr "Clear the &filter"
+
+msgid "&Pingar {ip}"
+msgstr "&Ping {ip}"
+
+msgid "&Whois de {ip}"
+msgstr "&Whois of {ip}"
+
+msgid "&Rastrear a rota até {ip}"
+msgstr "Trace &route to {ip}"
+
+msgid "&Testar a porta {porta} de {ip}"
+msgstr "&Test port {porta} on {ip}"
+
+msgid "Ações do IP {ip}"
+msgstr "IP actions for {ip}"
+
+msgid "Ir ao &pacote desta linha"
+msgstr "Go to the &packet of this row"
+
+msgid "Ordenar por esta coluna, &crescente"
+msgstr "Sort by this column, &ascending"
+
+msgid "Ordenar por esta coluna, &decrescente"
+msgstr "Sort by this column, &descending"
+
+msgid "Voltar à ordem &original"
+msgstr "Back to the &original order"
+
+msgid "&Salvar os arquivos da captura…"
+msgstr "&Save the capture files…"
+
+msgid "Filtro limpo."
+msgstr "Filter cleared."
+
+msgid "Ordenado por {coluna}, decrescente."
+msgstr "Sorted by {coluna}, descending."
+
+msgid "Ordenado por {coluna}, crescente."
+msgstr "Sorted by {coluna}, ascending."
+
+msgid "Ordem original."
+msgstr "Original order."
+
+msgid "Nenhum pacote nesse horário."
+msgstr "No packet at that time."
+
+msgid "sem endereço IP"
+msgstr "no IP address"
+
+msgid "Pacote descartado às {hora}: {tipo}, motivo: {motivo}."
+msgstr "Packet dropped at {hora}: {tipo}, reason: {motivo}."

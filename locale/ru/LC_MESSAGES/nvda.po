@@ -3351,3 +3351,566 @@ msgstr "{j} мс"
 
 msgid "{s} segundos"
 msgstr "{s} секунд"
+
+msgid ""
+"A captura era grande demais: só os primeiros {n} eventos foram analisados."
+msgstr "Захват слишком большой: проанализированы только первые {n} событий."
+
+msgid ""
+"A captura pode registrar dados sensíveis de quem usa a rede, como senhas e "
+"cookies de conexões sem criptografia. Nada é gravado em disco sem você "
+"escolher uma pasta. Ela usa o pktmon do Windows por até {s} segundos e pede "
+"permissão de Administrador. Continuar?"
+msgstr ""
+"Захват может записать конфиденциальные данные пользователей сети, например "
+"пароли и cookie из незашифрованных соединений. Ничего не записывается на "
+"диск, пока вы не выберете папку. Используется pktmon из Windows до {s} "
+"секунд, требуется разрешение администратора. Продолжить?"
+
+msgid ""
+"A captura terminou, mas o pktmon não gerou o resultado esperado. Os detalhes"
+" estão no Registro de Comandos."
+msgstr ""
+"Захват завершён, но pktmon не создал ожидаемый результат. Подробности в "
+"журнале команд."
+
+msgid "A porta só vale para TCP e UDP."
+msgstr "Порт применим только к TCP и UDP."
+
+msgid "Alguns arquivos não puderam ser salvos."
+msgstr "Некоторые файлы не удалось сохранить."
+
+msgid "Arquivos salvos em {pasta}: {nomes}."
+msgstr "Файлы сохранены в {pasta}: {nomes}."
+
+msgid "Captura de Pacotes"
+msgstr "Захват пакетов"
+
+msgid "Captura de Pacotes (submenu)"
+msgstr "Захват пакетов (подменю)"
+
+msgid ""
+"Captura de {s} segundos: {n} pacotes distintos ({tx} enviados e {rx} "
+"recebidos). Descartados: {d}."
+msgstr ""
+"Захват за {s} с: {n} разных пакетов ({tx} отправлено и {rx} получено). "
+"Отброшено: {d}."
+
+msgid "Captura interrompida antes do tempo."
+msgstr "Захват остановлен досрочно."
+
+msgid "Capturando. Pressione Escape para parar antes do tempo."
+msgstr "Идёт захват. Нажмите Escape, чтобы остановить досрочно."
+
+msgid ""
+"Capturar o pacote com&pleto por padrão (arquivos maiores e mais dados "
+"sensíveis)"
+msgstr ""
+"По умолчанию захватывать &пакет целиком (файлы больше, больше "
+"конфиденциальных данных)"
+
+msgid "Capturar o pacote completo? (1 = sim, 0 = não)"
+msgstr "Захватывать пакет целиком? (1 = да, 0 = нет)"
+
+msgid "Capturar tráfego (guiada)"
+msgstr "Захват трафика (пошагово)"
+
+msgid "Conexão encerrada à força (RST) às {hora}: {origem} para {destino}."
+msgstr ""
+"Соединение принудительно закрыто (RST) в {hora}: {origem} к {destino}."
+
+msgid "Conexões paralelas do teste na rede &local:"
+msgstr "Параллельные соединения теста в &локальной сети:"
+
+msgid "Consultas DNS:"
+msgstr "DNS-запросы:"
+
+msgid "Conversas"
+msgstr "Соединения"
+
+msgid "DNS consulta {tipo} {nome}"
+msgstr "DNS-запрос {tipo} {nome}"
+
+msgid "DNS e pings"
+msgstr "DNS и пинги"
+
+msgid "DNS lento: {nome} ({tipo}) levou {ms} ms no servidor {servidor}."
+msgstr "Медленный DNS: {nome} ({tipo}) занял {ms} мс на сервере {servidor}."
+
+msgid "DNS resposta {id}"
+msgstr "DNS-ответ {id}"
+
+msgid "DNS sem resposta: {nome} ({tipo}) ao servidor {servidor}."
+msgstr "DNS без ответа: {nome} ({tipo}) к серверу {servidor}."
+
+msgid "Dados transportados: {n} bytes."
+msgstr "Передано данных: {n} байт."
+
+msgid "Duração de cada direção do teste na rede local (&segundos):"
+msgstr "Длительность каждого направления теста в локальной сети (&секунды):"
+
+msgid "Duração em segundos"
+msgstr "Длительность в секундах"
+
+msgid "Duração em segundos (máximo {m})"
+msgstr "Длительность в секундах (максимум {m})"
+
+msgid "Duração padrão da &captura (segundos):"
+msgstr "Длительность &захвата по умолчанию (секунды):"
+
+msgid "Escolha a pasta onde salvar a captura"
+msgstr "Выберите папку для сохранения захвата"
+
+msgid "ICMP de erro às {hora}: {origem} para {destino}, {texto}."
+msgstr "Ошибка ICMP в {hora}: {origem} к {destino}, {texto}."
+
+msgid "ICMP echo pedido, id {id}, seq {seq}"
+msgstr "Эхо-запрос ICMP, id {id}, seq {seq}"
+
+msgid "ICMP echo resposta, id {id}, seq {seq}"
+msgstr "Эхо-ответ ICMP, id {id}, seq {seq}"
+
+msgid "ICMP: {texto}"
+msgstr "ICMP: {texto}"
+
+msgid "IP ou sub-rede"
+msgstr "IP или подсеть"
+
+msgid "IP ou sub-rede para filtrar (vazio = todos)"
+msgstr "IP или подсеть для фильтра (пусто = все)"
+
+msgid "Já há uma captura em andamento."
+msgstr "Захват уже выполняется."
+
+msgid ""
+"Mostrando só os primeiros {m}; o restante foi contado no resumo. Salve a "
+"captura para ver tudo no Wireshark."
+msgstr ""
+"Показаны только первые {m}; остальные учтены в сводке. Сохраните захват, "
+"чтобы увидеть всё в Wireshark."
+
+msgid "Máximo de linhas na aba Pacotes (&linhas):"
+msgstr "Максимум строк на вкладке «Пакеты» (&строки):"
+
+msgid ""
+"Nenhum pacote foi capturado. Confira o filtro (IP, porta e protocolo) e se "
+"havia tráfego durante a captura."
+msgstr ""
+"Пакеты не захвачены. Проверьте фильтр (IP, порт и протокол) и был ли трафик "
+"во время захвата."
+
+msgid "Nenhum pacote."
+msgstr "Нет пакетов."
+
+msgid "Nenhum ping."
+msgstr "Нет пингов."
+
+msgid "Nenhum problema detectado."
+msgstr "Проблем не обнаружено."
+
+msgid "Nenhuma captura foi feita nesta sessão."
+msgstr "В этом сеансе захват не выполнялся."
+
+msgid "Nenhuma consulta DNS."
+msgstr "Нет DNS-запросов."
+
+msgid "Nenhuma conversa."
+msgstr "Нет соединений."
+
+msgid "Não foi possível fazer a captura."
+msgstr "Не удалось выполнить захват."
+
+msgid "Não foi possível obter a permissão de Administrador: {motivo}"
+msgstr "Не удалось получить права администратора: {motivo}"
+
+msgid "Não foi possível salvar os arquivos da captura."
+msgstr "Не удалось сохранить файлы захвата."
+
+msgid ""
+"O pktmon não conseguiu iniciar a captura. Pode haver outra captura do pktmon"
+" em andamento: rode pktmon stop num Prompt de Comando como Administrador. Os"
+" detalhes estão no Registro de Comandos."
+msgstr ""
+"pktmon не смог начать захват. Возможно, уже идёт другой захват pktmon: "
+"выполните pktmon stop в командной строке от имени администратора. "
+"Подробности в журнале команд."
+
+msgid ""
+"O pktmon não foi encontrado neste Windows. Ele existe a partir do Windows 10"
+" versão 1809 e no Windows 11."
+msgstr ""
+"pktmon не найден в этой версии Windows. Он есть начиная с Windows 10 версии "
+"1809 и в Windows 11."
+
+msgid "O pktmon recusou o filtro. Confira o IP, a porta e o protocolo."
+msgstr "pktmon отклонил фильтр. Проверьте IP, порт и протокол."
+
+msgid "Oferecer criar uma regra temporária de &firewall ao ligar o servidor"
+msgstr ""
+"Предлагать создать временное правило &брандмауэра при включении сервера"
+
+msgid "Pacote completo"
+msgstr "Пакет целиком"
+
+msgid ""
+"Pacote descartado às {hora}: {origem} para {destino}, motivo: {motivo}."
+msgstr "Пакет отброшен в {hora}: {origem} к {destino}, причина: {motivo}."
+
+msgid "Pacotes"
+msgstr "Пакеты"
+
+msgid "Ping sem resposta: {origem} para {destino}, seq {seq}."
+msgstr "Пинг без ответа: {origem} к {destino}, seq {seq}."
+
+msgid "Pings:"
+msgstr "Пинги:"
+
+msgid "Porta &padrão do servidor e do teste:"
+msgstr "&Порт сервера и теста по умолчанию:"
+
+msgid "Porta (vazio = todas)"
+msgstr "Порт (пусто = все)"
+
+msgid "Preparando a captura."
+msgstr "Подготовка захвата."
+
+msgid "Problemas encontrados:"
+msgstr "Обнаруженные проблемы:"
+
+msgid "Protocolo: TCP, UDP ou ICMP (vazio = todos)"
+msgstr "Протокол: TCP, UDP или ICMP (пусто = все)"
+
+msgid ""
+"Protocolos: TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, outros {outros}."
+msgstr ""
+"Протоколы: TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, другие {outros}."
+
+msgid "Retransmissões TCP: {origem} para {destino}, {n} pacotes repetidos."
+msgstr ""
+"Повторные передачи TCP: {origem} к {destino}, {n} повторённых пакетов."
+
+msgid "Salvando os arquivos, aguarde."
+msgstr "Сохранение файлов, подождите."
+
+msgid "Salvar a última captura"
+msgstr "Сохранить последний захват"
+
+msgid ""
+"Salvar os arquivos da captura (.etl e .pcapng, para abrir no Wireshark)? "
+"Eles podem conter dados sensíveis."
+msgstr ""
+"Сохранить файлы захвата (.etl и .pcapng, для открытия в Wireshark)? Они "
+"могут содержать конфиденциальные данные."
+
+msgid ""
+"Sem resposta ao pedido de conexão: {origem} para {destino} ({n} SYN "
+"enviados)."
+msgstr ""
+"Нет ответа на запрос соединения: {origem} к {destino} (отправлено SYN: {n})."
+
+msgid "TCP {flags}, {n} bytes"
+msgstr "TCP {flags}, {n} байт"
+
+msgid "UDP, {n} bytes"
+msgstr "UDP, {n} байт"
+
+msgid "Ver o resumo da última captura"
+msgstr "Показать сводку последнего захвата"
+
+msgid "chegou"
+msgstr "получен"
+
+msgid "e mais {n}."
+msgstr "и ещё {n}."
+
+msgid "não informado"
+msgstr "не указано"
+
+msgid "outro protocolo: {texto}"
+msgstr "другой протокол: {texto}"
+
+msgid "respondeu em {ms} ms com erro {erro}"
+msgstr "ответил за {ms} мс с ошибкой {erro}"
+
+msgid "respondeu em {ms} ms, sem registros"
+msgstr "ответил за {ms} мс, записей нет"
+
+msgid "respondeu em {ms} ms: {resposta}"
+msgstr "ответил за {ms} мс: {resposta}"
+
+msgid "saiu"
+msgstr "отправлен"
+
+msgid ""
+"{a} e {b} ({proto}): {out} enviados, {inn} recebidos, {bytes} bytes de dados"
+msgstr ""
+"{a} и {b} ({proto}): отправлено {out}, получено {inn}, данных {bytes} байт"
+
+msgid "{hora} DESCARTADO ({motivo}): {resumo}"
+msgstr "{hora} ОТБРОШЕН ({motivo}): {resumo}"
+
+msgid "{hora} {nome} ({tipo}) ao servidor {servidor}: {resultado}"
+msgstr "{hora} {nome} ({tipo}) к серверу {servidor}: {resultado}"
+
+msgid "{hora} {origem} para {destino}, seq {seq}: {resultado}"
+msgstr "{hora} {origem} к {destino}, seq {seq}: {resultado}"
+
+msgid "{hora} {sentido} {origem} para {destino}, {detalhe}"
+msgstr "{hora} {sentido} {origem} к {destino}, {detalhe}"
+
+msgid "{n} conversas, das mais ativas para as menos ativas:"
+msgstr "Соединений: {n}, от самых активных к наименее активным:"
+
+msgid "{n} pacotes distintos, em ordem de horário."
+msgstr "{n} разных пакетов, по порядку времени."
+
+msgid "{n} eventos não puderam ser interpretados e foram ignorados."
+msgstr "{n} событий не удалось интерпретировать, они пропущены."
+
+msgid ""
+"A captura foi feita, mas houve um erro ao analisar o resultado: {erro}. Os "
+"arquivos ainda podem ser salvos em Salvar a última captura."
+msgstr ""
+"Захват выполнен, но при анализе результата произошла ошибка: {erro}. Файлы "
+"всё ещё можно сохранить через «Сохранить последний захват»."
+
+msgid "&Filtrar (digite parte do texto):"
+msgstr "&Фильтр (введите часть текста):"
+
+msgid "&Ocultar nas tabelas os pings do próprio Monitor de Conexão"
+msgstr "&Скрывать в таблицах пинги самого монитора соединения"
+
+msgid "(pedido não registrado)"
+msgstr "(запрос не записан)"
+
+msgid "(resposta truncada)"
+msgstr "(ответ усечён)"
+
+msgid ""
+"Atenção: o pktmon registrou {n} respostas sem o pedido correspondente "
+"(pings: {p}, DNS: {d}). Ele perdeu parte dos pacotes enviados; elas aparecem"
+" marcadas nas abas."
+msgstr ""
+"Внимание: pktmon записал {n} ответов без соответствующего запроса (пинги: "
+"{p}, DNS: {d}). Часть отправленных пакетов потеряна; они помечены на "
+"вкладках."
+
+msgid "Bytes de dados"
+msgstr "Байт данных"
+
+msgid "Conexão encerrada à força (RST)"
+msgstr "Соединение принудительно закрыто (RST)"
+
+msgid "Conexão sem resposta"
+msgstr "Соединение без ответа"
+
+msgid "DNS lento"
+msgstr "Медленный DNS"
+
+msgid "DNS sem resposta"
+msgstr "DNS без ответа"
+
+msgid "Descartado"
+msgstr "Отброшен"
+
+msgid "Detalhe"
+msgstr "Подробности"
+
+msgid "Enviados"
+msgstr "Отправлено"
+
+msgid "Erro ICMP"
+msgstr "Ошибка ICMP"
+
+msgid "Local"
+msgstr "Локальный"
+
+msgid "Origem"
+msgstr "Источник"
+
+msgid "Pacote descartado"
+msgstr "Отброшенный пакет"
+
+msgid "Ping sem resposta"
+msgstr "Пинг без ответа"
+
+msgid "Pings"
+msgstr "Пинги"
+
+msgid "Problemas"
+msgstr "Проблемы"
+
+msgid "Recebidos"
+msgstr "Получено"
+
+msgid "Remoto"
+msgstr "Удалённый"
+
+msgid "Retransmissões TCP"
+msgstr "Повторные передачи TCP"
+
+msgid "Sentido"
+msgstr "Направление"
+
+msgid "Sequência"
+msgstr "Последовательность"
+
+msgid "Tabela copiada."
+msgstr "Таблица скопирована."
+
+msgid "Tempo"
+msgstr "Время"
+
+msgid "com retransmissões"
+msgstr "с повторными передачами"
+
+msgid "consulta {tipo} {nome}"
+msgstr "запрос {tipo} {nome}"
+
+msgid "encerrada à força (RST)"
+msgstr "принудительно закрыто (RST)"
+
+msgid "encerramento (FIN)"
+msgstr "завершение (FIN)"
+
+msgid "erro {erro}"
+msgstr "ошибка {erro}"
+
+msgid "pedido de conexão (SYN)"
+msgstr "запрос соединения (SYN)"
+
+msgid "ping, pedido, sequência {seq}"
+msgstr "пинг, запрос, последовательность {seq}"
+
+msgid "ping, resposta, sequência {seq}"
+msgstr "пинг, ответ, последовательность {seq}"
+
+msgid "reinício forçado (RST)"
+msgstr "принудительный сброс (RST)"
+
+msgid "respondeu"
+msgstr "ответил"
+
+msgid "resposta (pedido não registrado)"
+msgstr "ответ (запрос не записан)"
+
+msgid "resposta DNS {id}"
+msgstr "DNS-ответ {id}"
+
+msgid "resposta de conexão (SYN+ACK)"
+msgstr "ответ на соединение (SYN+ACK)"
+
+msgid "sem problema"
+msgstr "без проблем"
+
+msgid "sem registros"
+msgstr "записей нет"
+
+msgid "sem resposta ao pedido de conexão"
+msgstr "нет ответа на запрос соединения"
+
+msgid "sequência {seq}"
+msgstr "последовательность {seq}"
+
+msgid "{flags}, {n} bytes de dados"
+msgstr "{flags}, данных {n} байт"
+
+msgid "{nome} (tipo {tipo})"
+msgstr "{nome} (тип {tipo})"
+
+msgid "{nome} (tipo {tipo}): {ms} ms"
+msgstr "{nome} (тип {tipo}): {ms} мс"
+
+msgid "{n} bytes de dados"
+msgstr "данных {n} байт"
+
+msgid "{n} de {m} linhas."
+msgstr "{n} из {m} строк."
+
+msgid "{n} pacotes repetidos"
+msgstr "{n} повторённых пакетов"
+
+msgid "{n} pedidos de conexão enviados"
+msgstr "отправлено запросов соединения: {n}"
+
+msgid "{n} pings do Monitor de Conexão ocultos."
+msgstr "Скрыто пингов монитора соединения: {n}."
+
+msgid ""
+"Setas para cima e para baixo mudam de linha, para os lados mudam de coluna, "
+"Ctrl+C copia a linha, tecla Aplicação abre o menu:"
+msgstr ""
+"Стрелки вверх и вниз меняют строку, влево и вправо — столбец, Ctrl+C "
+"копирует строку, клавиша Приложения открывает меню:"
+
+msgid "Célula copiada."
+msgstr "Ячейка скопирована."
+
+msgid "Copiar a &linha"
+msgstr "Копировать &строку"
+
+msgid "Copiar a &célula"
+msgstr "Копировать &ячейку"
+
+msgid "Copiar a &tabela (linhas mostradas)"
+msgstr "Копировать &таблицу (показанные строки)"
+
+msgid "&Ler a linha inteira"
+msgstr "&Прочитать всю строку"
+
+msgid "&Filtrar por este valor"
+msgstr "&Фильтровать по этому значению"
+
+msgid "Limpar o &filtro"
+msgstr "&Очистить фильтр"
+
+msgid "&Pingar {ip}"
+msgstr "&Пинг {ip}"
+
+msgid "&Whois de {ip}"
+msgstr "&Whois для {ip}"
+
+msgid "&Rastrear a rota até {ip}"
+msgstr "Трассировка &маршрута до {ip}"
+
+msgid "&Testar a porta {porta} de {ip}"
+msgstr "Проверить &порт {porta} на {ip}"
+
+msgid "Ações do IP {ip}"
+msgstr "Действия с IP {ip}"
+
+msgid "Ir ao &pacote desta linha"
+msgstr "Перейти к па&кету этой строки"
+
+msgid "Ordenar por esta coluna, &crescente"
+msgstr "Сортировать по этому столбцу по &возрастанию"
+
+msgid "Ordenar por esta coluna, &decrescente"
+msgstr "Сортировать по этому столбцу по &убыванию"
+
+msgid "Voltar à ordem &original"
+msgstr "Вернуть &исходный порядок"
+
+msgid "&Salvar os arquivos da captura…"
+msgstr "Со&хранить файлы захвата…"
+
+msgid "Filtro limpo."
+msgstr "Фильтр очищен."
+
+msgid "Ordenado por {coluna}, decrescente."
+msgstr "Отсортировано по столбцу {coluna}, по убыванию."
+
+msgid "Ordenado por {coluna}, crescente."
+msgstr "Отсортировано по столбцу {coluna}, по возрастанию."
+
+msgid "Ordem original."
+msgstr "Исходный порядок."
+
+msgid "Nenhum pacote nesse horário."
+msgstr "В это время пакетов нет."
+
+msgid "sem endereço IP"
+msgstr "без IP-адреса"
+
+msgid "Pacote descartado às {hora}: {tipo}, motivo: {motivo}."
+msgstr "Пакет отброшен в {hora}: {tipo}, причина: {motivo}."

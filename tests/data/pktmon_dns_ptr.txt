@@ -1,0 +1,40 @@
+[00]4BF0.46E4::2026-12-20 02:06:15.069313900 [Microsoft-Windows-PktMon] PktGroupId: 245, PktNumber: 1, Apariencia: 0, Dirección: Tx , Tipo: Ethernet , Componente: 73, Servidor perimetral: 1, Filtro: 1, OriginalSize: 80, LoggedSize: 80
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 80: 10.0.0.57.61203 > 1.1.1.1.53: 1+ PTR? 1.1.1.1.in-addr.arpa. (38)
+[00]4BF0.46E4::2026-12-20 02:06:15.069338300 [Microsoft-Windows-PktMon] PktGroupId: 246, PktNumber: 1, Apariencia: 0, Dirección: Tx , Tipo: Ethernet , Componente: 28, Servidor perimetral: 1, Filtro: 1, OriginalSize: 80, LoggedSize: 80
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 80: 10.0.0.57.61203 > 1.1.1.1.53: 1+ PTR? 1.1.1.1.in-addr.arpa. (38)
+[00]4BF0.46E4::2026-12-20 02:06:15.069342900 [Microsoft-Windows-PktMon] PktGroupId: 247, PktNumber: 1, Apariencia: 0, Dirección: Tx , Tipo: WiFi , Componente: 28, Servidor perimetral: 2, Filtro: 1, OriginalSize: 80, LoggedSize: 80
+	BSSID:02-00-00-00-00-0B DA:02-00-00-00-00-04 SA:02-00-00-00-00-05 Probe Response IV:acd106 Pad 14 KeyID 0
+[00]4BF0.46E4::2026-12-20 02:06:15.069344900 [Microsoft-Windows-PktMon] PktGroupId: 248, PktNumber: 1, Apariencia: 0, Dirección: Tx , Tipo: Ethernet , Componente: 29, Servidor perimetral: 1, Filtro: 1, OriginalSize: 80, LoggedSize: 80
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 80: 10.0.0.57.61203 > 1.1.1.1.53: 1+ PTR? 1.1.1.1.in-addr.arpa. (38)
+[00]4BF0.46E4::2026-12-20 02:06:15.069348000 [Microsoft-Windows-PktMon] PktGroupId: 249, PktNumber: 1, Apariencia: 0, Dirección: Tx , Tipo: WiFi , Componente: 29, Servidor perimetral: 2, Filtro: 1, OriginalSize: 80, LoggedSize: 80
+	BSSID:02-00-00-00-00-0B DA:02-00-00-00-00-04 SA:02-00-00-00-00-05 Probe Response IV:acd106 Pad 14 KeyID 0
+[00]4BF0.46E4::2026-12-20 02:06:15.069351100 [Microsoft-Windows-PktMon] PktGroupId: 250, PktNumber: 1, Apariencia: 0, Dirección: Tx , Tipo: Ethernet , Componente: 30, Servidor perimetral: 1, Filtro: 1, OriginalSize: 80, LoggedSize: 80
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 80: 10.0.0.57.61203 > 1.1.1.1.53: 1+ PTR? 1.1.1.1.in-addr.arpa. (38)
+[00]4BF0.46E4::2026-12-20 02:06:15.069386800 [Microsoft-Windows-PktMon] PktGroupId: 251, PktNumber: 1, Apariencia: 0, Dirección: Tx , Tipo: WiFi , Componente: 30, Servidor perimetral: 2, Filtro: 1, OriginalSize: 98, LoggedSize: 98
+	BSSID:02-00-00-00-00-06 SA:02-00-00-00-00-01 DA:02-00-00-00-00-02 LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03: oui Ethernet (0x000000), ethertype IPv4 (0x0800), length 66: 10.0.0.57.61203 > 1.1.1.1.53: 1+ PTR? 1.1.1.1.in-addr.arpa. (38)
+[00]4BF0.46E4::2026-12-20 02:06:15.069389100 [Microsoft-Windows-PktMon] PktGroupId: 252, PktNumber: 1, Apariencia: 0, Dirección: Tx , Tipo: WiFi , Componente: 31, Servidor perimetral: 1, Filtro: 1, OriginalSize: 98, LoggedSize: 98
+	BSSID:02-00-00-00-00-06 SA:02-00-00-00-00-01 DA:02-00-00-00-00-02 LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03: oui Ethernet (0x000000), ethertype IPv4 (0x0800), length 66: 10.0.0.57.61203 > 1.1.1.1.53: 1+ PTR? 1.1.1.1.in-addr.arpa. (38)
+[00]4BF0.46E4::2026-12-20 02:06:15.069393300 [Microsoft-Windows-PktMon] PktGroupId: 253, PktNumber: 1, Apariencia: 0, Dirección: Tx , Tipo: WiFi , Componente: 31, Servidor perimetral: 2, Filtro: 1, OriginalSize: 98, LoggedSize: 98
+	BSSID:02-00-00-00-00-06 SA:02-00-00-00-00-01 DA:02-00-00-00-00-02 LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03: oui Ethernet (0x000000), ethertype IPv4 (0x0800), length 66: 10.0.0.57.61203 > 1.1.1.1.53: 1+ PTR? 1.1.1.1.in-addr.arpa. (38)
+[00]4BF0.46E4::2026-12-20 02:06:15.069395800 [Microsoft-Windows-PktMon] PktGroupId: 254, PktNumber: 1, Apariencia: 0, Dirección: Tx , Tipo: WiFi , Componente: 32, Servidor perimetral: 1, Filtro: 1, OriginalSize: 98, LoggedSize: 98
+	BSSID:02-00-00-00-00-06 SA:02-00-00-00-00-01 DA:02-00-00-00-00-02 LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03: oui Ethernet (0x000000), ethertype IPv4 (0x0800), length 66: 10.0.0.57.61203 > 1.1.1.1.53: 1+ PTR? 1.1.1.1.in-addr.arpa. (38)
+[00]4BF0.46E4::2026-12-20 02:06:15.069407000 [Microsoft-Windows-PktMon] PktGroupId: 255, PktNumber: 1, Apariencia: 0, Dirección: Tx , Tipo: WiFi , Componente: 32, Servidor perimetral: 2, Filtro: 1, OriginalSize: 98, LoggedSize: 98
+	BSSID:02-00-00-00-00-06 SA:02-00-00-00-00-01 DA:02-00-00-00-00-02 LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03: oui Ethernet (0x000000), ethertype IPv4 (0x0800), length 66: 10.0.0.57.61203 > 1.1.1.1.53: 1+ PTR? 1.1.1.1.in-addr.arpa. (38)
+[00]4BF0.46E4::2026-12-20 02:06:15.069410000 [Microsoft-Windows-PktMon] PktGroupId: 256, PktNumber: 1, Apariencia: 0, Dirección: Tx , Tipo: WiFi , Componente: 4, Servidor perimetral: 1, Filtro: 1, OriginalSize: 98, LoggedSize: 98
+	BSSID:02-00-00-00-00-06 SA:02-00-00-00-00-01 DA:02-00-00-00-00-02 LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03: oui Ethernet (0x000000), ethertype IPv4 (0x0800), length 66: 10.0.0.57.61203 > 1.1.1.1.53: 1+ PTR? 1.1.1.1.in-addr.arpa. (38)
+[00]0004.01D4::2026-12-20 02:06:15.082452800 [Microsoft-Windows-PktMon] PktGroupId: 257, PktNumber: 1, Apariencia: 0, Dirección: Rx , Tipo: WiFi , Componente: 4, Servidor perimetral: 1, Filtro: 1, OriginalSize: 127, LoggedSize: 127
+	DA:02-00-00-00-00-01 BSSID:02-00-00-00-00-06 SA:02-00-00-00-00-02 Data IV:3aaaa Pad 0 KeyID 0
+[00]0004.01D4::2026-12-20 02:06:15.082457200 [Microsoft-Windows-PktMon] PktGroupId: 258, PktNumber: 1, Apariencia: 0, Dirección: Rx , Tipo: WiFi , Componente: 32, Servidor perimetral: 2, Filtro: 1, OriginalSize: 127, LoggedSize: 127
+	DA:02-00-00-00-00-01 BSSID:02-00-00-00-00-06 SA:02-00-00-00-00-02 Data IV:3aaaa Pad 0 KeyID 0
+[00]0004.01D4::2026-12-20 02:06:15.082475800 [Microsoft-Windows-PktMon] PktGroupId: 259, PktNumber: 1, Apariencia: 0, Dirección: Rx , Tipo: WiFi , Componente: 32, Servidor perimetral: 1, Filtro: 1, OriginalSize: 127, LoggedSize: 127
+	DA:02-00-00-00-00-01 BSSID:02-00-00-00-00-06 SA:02-00-00-00-00-02 Data IV:3aaaa Pad 0 KeyID 0
+[00]0004.01D4::2026-12-20 02:06:15.082478500 [Microsoft-Windows-PktMon] PktGroupId: 260, PktNumber: 1, Apariencia: 0, Dirección: Rx , Tipo: WiFi , Componente: 31, Servidor perimetral: 2, Filtro: 1, OriginalSize: 127, LoggedSize: 127
+	DA:02-00-00-00-00-01 BSSID:02-00-00-00-00-06 SA:02-00-00-00-00-02 Data IV:3aaaa Pad 0 KeyID 0
+[00]0004.01D4::2026-12-20 02:06:15.082482100 [Microsoft-Windows-PktMon] PktGroupId: 261, PktNumber: 1, Apariencia: 0, Dirección: Rx , Tipo: WiFi , Componente: 31, Servidor perimetral: 1, Filtro: 1, OriginalSize: 127, LoggedSize: 127
+	DA:02-00-00-00-00-01 BSSID:02-00-00-00-00-06 SA:02-00-00-00-00-02 Data IV:3aaaa Pad 0 KeyID 0
+[00]0004.01D4::2026-12-20 02:06:15.082484600 [Microsoft-Windows-PktMon] PktGroupId: 262, PktNumber: 1, Apariencia: 0, Dirección: Rx , Tipo: WiFi , Componente: 30, Servidor perimetral: 2, Filtro: 1, OriginalSize: 127, LoggedSize: 127
+	DA:02-00-00-00-00-01 BSSID:02-00-00-00-00-06 SA:02-00-00-00-00-02 Data IV:3aaaa Pad 0 KeyID 0
+[00]0004.01D4::2026-12-20 02:06:15.082505100 [Microsoft-Windows-PktMon] PktGroupId: 263, PktNumber: 1, Apariencia: 0, Dirección: Rx , Tipo: Ethernet , Componente: 30, Servidor perimetral: 1, Filtro: 1, OriginalSize: 109, LoggedSize: 109
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 109: 1.1.1.1.53 > 10.0.0.57.61203: 1 1/0/0 PTR one.one.one.one. (67)
+[00]0004.01D4::2026-12-20 02:06:15.082507200 [Microsoft-Windows-PktMon] PktGroupId: 264, PktNumber: 1, Apariencia: 0, Dirección: Rx , Tipo: WiFi , Componente: 29, Servidor perimetral: 2, Filtro: 1, OriginalSize: 109, LoggedSize: 109
+	BSSID:02-00-00-00-00-07 TA:02-00-00-00-00-08 Power Save-Poll AID(65a1)

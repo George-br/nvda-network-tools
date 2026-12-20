@@ -222,6 +222,52 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 			wx.CheckBox(box, label=_("Bip a cada salto (&hop) do Rastreio de Rota")))
 		self._soundTracertBeep.SetValue(conf["soundTracertBeep"])
 
+		# ---- Captura de Pacotes ----
+		# translators: titulo do grupo de opcoes da Captura de Pacotes no painel de configuracoes
+		h, box = self._group(root, _("Captura de Pacotes"))
+		self._capSecs = h.addLabeledControl(
+			# translators: rotulo do campo de duracao padrao da captura de pacotes, em segundos
+			_("Duração padrão da &captura (segundos):"),
+			nvdaControls.SelectOnFocusSpinCtrl,
+			min=3, max=60, initial=conf["capDefaultSecs"])
+		# translators: opcao para a captura de pacotes registrar o pacote inteiro por padrao (gera arquivos maiores e guarda mais dados sensiveis)
+		self._capFull = h.addItem(
+			wx.CheckBox(box, label=_("Capturar o pacote com&pleto por padrão (arquivos maiores e mais dados sensíveis)")))
+		self._capFull.SetValue(conf["capFullPacket"])
+		self._capLines = h.addLabeledControl(
+			# translators: rotulo do campo do maximo de linhas da aba Pacotes do resultado da captura
+			_("Máximo de linhas na aba Pacotes (&linhas):"),
+			nvdaControls.SelectOnFocusSpinCtrl,
+			min=500, max=50000, initial=conf["capMaxPacketLines"])
+
+		# translators: opcao para esconder nas tabelas da captura de pacotes os pings que o proprio Monitor de Conexao faz
+		self._capHideMon = h.addItem(
+			wx.CheckBox(box, label=_("&Ocultar nas tabelas os pings do próprio Monitor de Conexão")))
+		self._capHideMon.SetValue(conf["capHideMonitor"])
+
+		# ---- Velocidade na Rede Local ----
+		# translators: titulo do grupo de opcoes da Velocidade na Rede Local no painel de configuracoes
+		h, box = self._group(root, _("Velocidade na Rede Local"))
+		self._lanPort = h.addLabeledControl(
+			# translators: rotulo do campo da porta padrao do servidor e do teste de velocidade na rede local
+			_("Porta &padrão do servidor e do teste:"),
+			nvdaControls.SelectOnFocusSpinCtrl,
+			min=1024, max=65535, initial=conf["lanPort"])
+		self._lanSecs = h.addLabeledControl(
+			# translators: rotulo do campo da duracao de cada direcao (download e upload) do teste de velocidade na rede local, em segundos
+			_("Duração de cada direção do teste na rede local (&segundos):"),
+			nvdaControls.SelectOnFocusSpinCtrl,
+			min=3, max=30, initial=conf["lanSecs"])
+		self._lanStreams = h.addLabeledControl(
+			# translators: rotulo do campo da quantidade de conexoes paralelas do teste de velocidade na rede local
+			_("Conexões paralelas do teste na rede &local:"),
+			nvdaControls.SelectOnFocusSpinCtrl,
+			min=1, max=4, initial=conf["lanStreams"])
+		# translators: opcao para oferecer a criacao de uma regra temporaria no firewall ao ligar o servidor de velocidade da rede local
+		self._lanFw = h.addItem(
+			wx.CheckBox(box, label=_("Oferecer criar uma regra temporária de &firewall ao ligar o servidor")))
+		self._lanFw.SetValue(conf["lanFirewallOffer"])
+
 		# ---- Registro de Comandos ----
 		# translators: titulo do grupo da opcao do Registro de Comandos no painel de configuracoes
 		h, box = self._group(root, _("Registro de Comandos"))
@@ -281,6 +327,14 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 		self._dnsFinalists.SetValue(d["dnsBestFinalists"])
 		self._dnsTestOneSamples.SetValue(d["dnsTestOneSamples"])
 		self._dnsTestOneTimeout.SetValue(d["dnsTestOneTimeout"])
+		self._capSecs.SetValue(d["capDefaultSecs"])
+		self._capFull.SetValue(d["capFullPacket"])
+		self._capLines.SetValue(d["capMaxPacketLines"])
+		self._capHideMon.SetValue(d["capHideMonitor"])
+		self._lanPort.SetValue(d["lanPort"])
+		self._lanSecs.SetValue(d["lanSecs"])
+		self._lanStreams.SetValue(d["lanStreams"])
+		self._lanFw.SetValue(d["lanFirewallOffer"])
 
 	def _onRestoreDefaults(self, evt):
 		# translators: titulo da confirmacao do botao Restaurar padroes
@@ -344,3 +398,11 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 		conf["dnsBestFinalists"] = self._dnsFinalists.GetValue()
 		conf["dnsTestOneSamples"] = self._dnsTestOneSamples.GetValue()
 		conf["dnsTestOneTimeout"] = self._dnsTestOneTimeout.GetValue()
+		conf["capDefaultSecs"] = self._capSecs.GetValue()
+		conf["capFullPacket"] = self._capFull.GetValue()
+		conf["capMaxPacketLines"] = self._capLines.GetValue()
+		conf["capHideMonitor"] = self._capHideMon.GetValue()
+		conf["lanPort"] = self._lanPort.GetValue()
+		conf["lanSecs"] = self._lanSecs.GetValue()
+		conf["lanStreams"] = self._lanStreams.GetValue()
+		conf["lanFirewallOffer"] = self._lanFw.GetValue()

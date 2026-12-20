@@ -3385,3 +3385,571 @@ msgstr "{j} ms"
 
 msgid "{s} segundos"
 msgstr "{s} secondes"
+
+msgid ""
+"A captura era grande demais: só os primeiros {n} eventos foram analisados."
+msgstr ""
+"La capture était trop volumineuse : seuls les {n} premiers événements ont "
+"été analysés."
+
+msgid ""
+"A captura pode registrar dados sensíveis de quem usa a rede, como senhas e "
+"cookies de conexões sem criptografia. Nada é gravado em disco sem você "
+"escolher uma pasta. Ela usa o pktmon do Windows por até {s} segundos e pede "
+"permissão de Administrador. Continuar?"
+msgstr ""
+"La capture peut enregistrer des données sensibles de ceux qui utilisent le "
+"réseau, comme des mots de passe et des cookies de connexions non chiffrées. "
+"Rien n'est écrit sur le disque sans que vous choisissiez un dossier. Elle "
+"utilise pktmon de Windows pendant {s} secondes au maximum et demande "
+"l'autorisation Administrateur. Continuer ?"
+
+msgid ""
+"A captura terminou, mas o pktmon não gerou o resultado esperado. Os detalhes"
+" estão no Registro de Comandos."
+msgstr ""
+"La capture est terminée, mais pktmon n'a pas produit le résultat attendu. "
+"Les détails sont dans le Journal des commandes."
+
+msgid "A porta só vale para TCP e UDP."
+msgstr "Le port ne s'applique qu'à TCP et UDP."
+
+msgid "Alguns arquivos não puderam ser salvos."
+msgstr "Certains fichiers n'ont pas pu être enregistrés."
+
+msgid "Arquivos salvos em {pasta}: {nomes}."
+msgstr "Fichiers enregistrés dans {pasta} : {nomes}."
+
+msgid "Captura de Pacotes"
+msgstr "Capture de paquets"
+
+msgid "Captura de Pacotes (submenu)"
+msgstr "Capture de paquets (sous-menu)"
+
+msgid ""
+"Captura de {s} segundos: {n} pacotes distintos ({tx} enviados e {rx} "
+"recebidos). Descartados: {d}."
+msgstr ""
+"Capture de {s} secondes : {n} paquets distincts ({tx} envoyés et {rx} "
+"reçus). Abandonnés : {d}."
+
+msgid "Captura interrompida antes do tempo."
+msgstr "Capture arrêtée avant la fin."
+
+msgid "Capturando. Pressione Escape para parar antes do tempo."
+msgstr "Capture en cours. Appuyez sur Échap pour arrêter avant la fin."
+
+msgid ""
+"Capturar o pacote com&pleto por padrão (arquivos maiores e mais dados "
+"sensíveis)"
+msgstr ""
+"Capturer le paquet com&plet par défaut (fichiers plus gros et plus de "
+"données sensibles)"
+
+msgid "Capturar o pacote completo? (1 = sim, 0 = não)"
+msgstr "Capturer le paquet complet ? (1 = oui, 0 = non)"
+
+msgid "Capturar tráfego (guiada)"
+msgstr "Capturer le trafic (guidée)"
+
+msgid "Conexão encerrada à força (RST) às {hora}: {origem} para {destino}."
+msgstr "Connexion fermée de force (RST) à {hora} : {origem} vers {destino}."
+
+msgid "Conexões paralelas do teste na rede &local:"
+msgstr "Connexions parallèles du test sur le réseau &local :"
+
+msgid "Consultas DNS:"
+msgstr "Requêtes DNS :"
+
+msgid "Conversas"
+msgstr "Conversations"
+
+msgid "DNS consulta {tipo} {nome}"
+msgstr "Requête DNS {tipo} {nome}"
+
+msgid "DNS e pings"
+msgstr "DNS et pings"
+
+msgid "DNS lento: {nome} ({tipo}) levou {ms} ms no servidor {servidor}."
+msgstr "DNS lent : {nome} ({tipo}) a pris {ms} ms sur le serveur {servidor}."
+
+msgid "DNS resposta {id}"
+msgstr "Réponse DNS {id}"
+
+msgid "DNS sem resposta: {nome} ({tipo}) ao servidor {servidor}."
+msgstr "DNS sans réponse : {nome} ({tipo}) vers le serveur {servidor}."
+
+msgid "Dados transportados: {n} bytes."
+msgstr "Données transportées : {n} octets."
+
+msgid "Duração de cada direção do teste na rede local (&segundos):"
+msgstr "Durée de chaque sens du test sur le réseau local (&secondes) :"
+
+msgid "Duração em segundos"
+msgstr "Durée en secondes"
+
+msgid "Duração em segundos (máximo {m})"
+msgstr "Durée en secondes (maximum {m})"
+
+msgid "Duração padrão da &captura (segundos):"
+msgstr "Durée par défaut de la &capture (secondes) :"
+
+msgid "Escolha a pasta onde salvar a captura"
+msgstr "Choisissez le dossier où enregistrer la capture"
+
+msgid "ICMP de erro às {hora}: {origem} para {destino}, {texto}."
+msgstr "Erreur ICMP à {hora} : {origem} vers {destino}, {texto}."
+
+msgid "ICMP echo pedido, id {id}, seq {seq}"
+msgstr "Requête d'écho ICMP, id {id}, seq {seq}"
+
+msgid "ICMP echo resposta, id {id}, seq {seq}"
+msgstr "Réponse d'écho ICMP, id {id}, seq {seq}"
+
+msgid "ICMP: {texto}"
+msgstr "ICMP : {texto}"
+
+msgid "IP ou sub-rede"
+msgstr "IP ou sous-réseau"
+
+msgid "IP ou sub-rede para filtrar (vazio = todos)"
+msgstr "IP ou sous-réseau à filtrer (vide = tous)"
+
+msgid "Já há uma captura em andamento."
+msgstr "Une capture est déjà en cours."
+
+msgid ""
+"Mostrando só os primeiros {m}; o restante foi contado no resumo. Salve a "
+"captura para ver tudo no Wireshark."
+msgstr ""
+"Seuls les {m} premiers sont affichés ; le reste est compté dans le résumé. "
+"Enregistrez la capture pour tout voir dans Wireshark."
+
+msgid "Máximo de linhas na aba Pacotes (&linhas):"
+msgstr "Nombre maximal de lignes dans l'onglet Paquets (&lignes) :"
+
+msgid ""
+"Nenhum pacote foi capturado. Confira o filtro (IP, porta e protocolo) e se "
+"havia tráfego durante a captura."
+msgstr ""
+"Aucun paquet n'a été capturé. Vérifiez le filtre (IP, port et protocole) et "
+"s'il y avait du trafic pendant la capture."
+
+msgid "Nenhum pacote."
+msgstr "Aucun paquet."
+
+msgid "Nenhum ping."
+msgstr "Aucun ping."
+
+msgid "Nenhum problema detectado."
+msgstr "Aucun problème détecté."
+
+msgid "Nenhuma captura foi feita nesta sessão."
+msgstr "Aucune capture n'a été faite pendant cette session."
+
+msgid "Nenhuma consulta DNS."
+msgstr "Aucune requête DNS."
+
+msgid "Nenhuma conversa."
+msgstr "Aucune conversation."
+
+msgid "Não foi possível fazer a captura."
+msgstr "La capture n'a pas pu être effectuée."
+
+msgid "Não foi possível obter a permissão de Administrador: {motivo}"
+msgstr "Impossible d'obtenir l'autorisation Administrateur : {motivo}"
+
+msgid "Não foi possível salvar os arquivos da captura."
+msgstr "Les fichiers de la capture n'ont pas pu être enregistrés."
+
+msgid ""
+"O pktmon não conseguiu iniciar a captura. Pode haver outra captura do pktmon"
+" em andamento: rode pktmon stop num Prompt de Comando como Administrador. Os"
+" detalhes estão no Registro de Comandos."
+msgstr ""
+"pktmon n'a pas pu démarrer la capture. Une autre capture pktmon est peut-"
+"être en cours : exécutez pktmon stop dans une invite de commandes en tant "
+"qu'administrateur. Les détails sont dans le Journal des commandes."
+
+msgid ""
+"O pktmon não foi encontrado neste Windows. Ele existe a partir do Windows 10"
+" versão 1809 e no Windows 11."
+msgstr ""
+"pktmon est introuvable sur ce Windows. Il existe à partir de Windows 10 "
+"version 1809 et dans Windows 11."
+
+msgid "O pktmon recusou o filtro. Confira o IP, a porta e o protocolo."
+msgstr "pktmon a refusé le filtre. Vérifiez l'IP, le port et le protocole."
+
+msgid "Oferecer criar uma regra temporária de &firewall ao ligar o servidor"
+msgstr ""
+"Proposer de créer une règle de &pare-feu temporaire au démarrage du serveur"
+
+msgid "Pacote completo"
+msgstr "Paquet complet"
+
+msgid ""
+"Pacote descartado às {hora}: {origem} para {destino}, motivo: {motivo}."
+msgstr ""
+"Paquet abandonné à {hora} : {origem} vers {destino}, motif : {motivo}."
+
+msgid "Pacotes"
+msgstr "Paquets"
+
+msgid "Ping sem resposta: {origem} para {destino}, seq {seq}."
+msgstr "Ping sans réponse : {origem} vers {destino}, seq {seq}."
+
+msgid "Pings:"
+msgstr "Pings :"
+
+msgid "Porta &padrão do servidor e do teste:"
+msgstr "&Port par défaut du serveur et du test :"
+
+msgid "Porta (vazio = todas)"
+msgstr "Port (vide = tous)"
+
+msgid "Preparando a captura."
+msgstr "Préparation de la capture."
+
+msgid "Problemas encontrados:"
+msgstr "Problèmes trouvés :"
+
+msgid "Protocolo: TCP, UDP ou ICMP (vazio = todos)"
+msgstr "Protocole : TCP, UDP ou ICMP (vide = tous)"
+
+msgid ""
+"Protocolos: TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, outros {outros}."
+msgstr ""
+"Protocoles : TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, autres {outros}."
+
+msgid "Retransmissões TCP: {origem} para {destino}, {n} pacotes repetidos."
+msgstr "Retransmissions TCP : {origem} vers {destino}, {n} paquets répétés."
+
+msgid "Salvando os arquivos, aguarde."
+msgstr "Enregistrement des fichiers, patientez."
+
+msgid "Salvar a última captura"
+msgstr "Enregistrer la dernière capture"
+
+msgid ""
+"Salvar os arquivos da captura (.etl e .pcapng, para abrir no Wireshark)? "
+"Eles podem conter dados sensíveis."
+msgstr ""
+"Enregistrer les fichiers de la capture (.etl et .pcapng, à ouvrir dans "
+"Wireshark) ? Ils peuvent contenir des données sensibles."
+
+msgid ""
+"Sem resposta ao pedido de conexão: {origem} para {destino} ({n} SYN "
+"enviados)."
+msgstr ""
+"Pas de réponse à la demande de connexion : {origem} vers {destino} ({n} SYN "
+"envoyés)."
+
+msgid "TCP {flags}, {n} bytes"
+msgstr "TCP {flags}, {n} octets"
+
+msgid "UDP, {n} bytes"
+msgstr "UDP, {n} octets"
+
+msgid "Ver o resumo da última captura"
+msgstr "Voir le résumé de la dernière capture"
+
+msgid "chegou"
+msgstr "reçu"
+
+msgid "e mais {n}."
+msgstr "et {n} de plus."
+
+msgid "não informado"
+msgstr "non indiqué"
+
+msgid "outro protocolo: {texto}"
+msgstr "autre protocole : {texto}"
+
+msgid "respondeu em {ms} ms com erro {erro}"
+msgstr "a répondu en {ms} ms avec l'erreur {erro}"
+
+msgid "respondeu em {ms} ms, sem registros"
+msgstr "a répondu en {ms} ms, sans enregistrements"
+
+msgid "respondeu em {ms} ms: {resposta}"
+msgstr "a répondu en {ms} ms : {resposta}"
+
+msgid "saiu"
+msgstr "envoyé"
+
+msgid ""
+"{a} e {b} ({proto}): {out} enviados, {inn} recebidos, {bytes} bytes de dados"
+msgstr ""
+"{a} et {b} ({proto}) : {out} envoyés, {inn} reçus, {bytes} octets de données"
+
+msgid "{hora} DESCARTADO ({motivo}): {resumo}"
+msgstr "{hora} ABANDONNÉ ({motivo}) : {resumo}"
+
+msgid "{hora} {nome} ({tipo}) ao servidor {servidor}: {resultado}"
+msgstr "{hora} {nome} ({tipo}) vers le serveur {servidor} : {resultado}"
+
+msgid "{hora} {origem} para {destino}, seq {seq}: {resultado}"
+msgstr "{hora} {origem} vers {destino}, seq {seq} : {resultado}"
+
+msgid "{hora} {sentido} {origem} para {destino}, {detalhe}"
+msgstr "{hora} {sentido} {origem} vers {destino}, {detalhe}"
+
+msgid "{n} conversas, das mais ativas para as menos ativas:"
+msgstr "{n} conversations, des plus actives aux moins actives :"
+
+msgid "{n} pacotes distintos, em ordem de horário."
+msgstr "{n} paquets distincts, par ordre chronologique."
+
+msgid "{n} eventos não puderam ser interpretados e foram ignorados."
+msgstr "{n} événements n'ont pas pu être interprétés et ont été ignorés."
+
+msgid ""
+"A captura foi feita, mas houve um erro ao analisar o resultado: {erro}. Os "
+"arquivos ainda podem ser salvos em Salvar a última captura."
+msgstr ""
+"La capture a été faite, mais une erreur s'est produite lors de l'analyse du "
+"résultat : {erro}. Les fichiers peuvent encore être enregistrés avec "
+"Enregistrer la dernière capture."
+
+msgid "&Filtrar (digite parte do texto):"
+msgstr "&Filtrer (saisissez une partie du texte) :"
+
+msgid "&Ocultar nas tabelas os pings do próprio Monitor de Conexão"
+msgstr ""
+"&Masquer dans les tableaux les pings du Moniteur de connexion lui-même"
+
+msgid "(pedido não registrado)"
+msgstr "(requête non enregistrée)"
+
+msgid "(resposta truncada)"
+msgstr "(réponse tronquée)"
+
+msgid ""
+"Atenção: o pktmon registrou {n} respostas sem o pedido correspondente "
+"(pings: {p}, DNS: {d}). Ele perdeu parte dos pacotes enviados; elas aparecem"
+" marcadas nas abas."
+msgstr ""
+"Attention : pktmon a enregistré {n} réponses sans la requête correspondante "
+"(pings : {p}, DNS : {d}). Il a manqué une partie des paquets envoyés ; elles"
+" apparaissent marquées dans les onglets."
+
+msgid "Bytes de dados"
+msgstr "Octets de données"
+
+msgid "Conexão encerrada à força (RST)"
+msgstr "Connexion fermée de force (RST)"
+
+msgid "Conexão sem resposta"
+msgstr "Connexion sans réponse"
+
+msgid "DNS lento"
+msgstr "DNS lent"
+
+msgid "DNS sem resposta"
+msgstr "DNS sans réponse"
+
+msgid "Descartado"
+msgstr "Abandonné"
+
+msgid "Detalhe"
+msgstr "Détail"
+
+msgid "Enviados"
+msgstr "Envoyés"
+
+msgid "Erro ICMP"
+msgstr "Erreur ICMP"
+
+msgid "Local"
+msgstr "Local"
+
+msgid "Origem"
+msgstr "Source"
+
+msgid "Pacote descartado"
+msgstr "Paquet abandonné"
+
+msgid "Ping sem resposta"
+msgstr "Ping sans réponse"
+
+msgid "Pings"
+msgstr "Pings"
+
+msgid "Problemas"
+msgstr "Problèmes"
+
+msgid "Recebidos"
+msgstr "Reçus"
+
+msgid "Remoto"
+msgstr "Distant"
+
+msgid "Retransmissões TCP"
+msgstr "Retransmissions TCP"
+
+msgid "Sentido"
+msgstr "Sens"
+
+msgid "Sequência"
+msgstr "Séquence"
+
+msgid "Tabela copiada."
+msgstr "Tableau copié."
+
+msgid "Tempo"
+msgstr "Durée"
+
+msgid "com retransmissões"
+msgstr "avec retransmissions"
+
+msgid "consulta {tipo} {nome}"
+msgstr "requête {tipo} {nome}"
+
+msgid "encerrada à força (RST)"
+msgstr "fermée de force (RST)"
+
+msgid "encerramento (FIN)"
+msgstr "fermeture (FIN)"
+
+msgid "erro {erro}"
+msgstr "erreur {erro}"
+
+msgid "pedido de conexão (SYN)"
+msgstr "demande de connexion (SYN)"
+
+msgid "ping, pedido, sequência {seq}"
+msgstr "ping, requête, séquence {seq}"
+
+msgid "ping, resposta, sequência {seq}"
+msgstr "ping, réponse, séquence {seq}"
+
+msgid "reinício forçado (RST)"
+msgstr "réinitialisation forcée (RST)"
+
+msgid "respondeu"
+msgstr "a répondu"
+
+msgid "resposta (pedido não registrado)"
+msgstr "réponse (requête non enregistrée)"
+
+msgid "resposta DNS {id}"
+msgstr "réponse DNS {id}"
+
+msgid "resposta de conexão (SYN+ACK)"
+msgstr "réponse de connexion (SYN+ACK)"
+
+msgid "sem problema"
+msgstr "sans problème"
+
+msgid "sem registros"
+msgstr "sans enregistrements"
+
+msgid "sem resposta ao pedido de conexão"
+msgstr "pas de réponse à la demande de connexion"
+
+msgid "sequência {seq}"
+msgstr "séquence {seq}"
+
+msgid "{flags}, {n} bytes de dados"
+msgstr "{flags}, {n} octets de données"
+
+msgid "{nome} (tipo {tipo})"
+msgstr "{nome} (type {tipo})"
+
+msgid "{nome} (tipo {tipo}): {ms} ms"
+msgstr "{nome} (type {tipo}) : {ms} ms"
+
+msgid "{n} bytes de dados"
+msgstr "{n} octets de données"
+
+msgid "{n} de {m} linhas."
+msgstr "{n} sur {m} lignes."
+
+msgid "{n} pacotes repetidos"
+msgstr "{n} paquets répétés"
+
+msgid "{n} pedidos de conexão enviados"
+msgstr "{n} demandes de connexion envoyées"
+
+msgid "{n} pings do Monitor de Conexão ocultos."
+msgstr "{n} pings du Moniteur de connexion masqués."
+
+msgid ""
+"Setas para cima e para baixo mudam de linha, para os lados mudam de coluna, "
+"Ctrl+C copia a linha, tecla Aplicação abre o menu:"
+msgstr ""
+"Flèches haut et bas : changer de ligne ; gauche et droite : changer de "
+"colonne ; Ctrl+C copie la ligne ; la touche Applications ouvre le menu :"
+
+msgid "Célula copiada."
+msgstr "Cellule copiée."
+
+msgid "Copiar a &linha"
+msgstr "Copier la &ligne"
+
+msgid "Copiar a &célula"
+msgstr "Copier la &cellule"
+
+msgid "Copiar a &tabela (linhas mostradas)"
+msgstr "Copier le &tableau (lignes affichées)"
+
+msgid "&Ler a linha inteira"
+msgstr "&Lire toute la ligne"
+
+msgid "&Filtrar por este valor"
+msgstr "&Filtrer par cette valeur"
+
+msgid "Limpar o &filtro"
+msgstr "&Effacer le filtre"
+
+msgid "&Pingar {ip}"
+msgstr "&Pinguer {ip}"
+
+msgid "&Whois de {ip}"
+msgstr "&Whois de {ip}"
+
+msgid "&Rastrear a rota até {ip}"
+msgstr "Tracer la &route vers {ip}"
+
+msgid "&Testar a porta {porta} de {ip}"
+msgstr "&Tester le port {porta} de {ip}"
+
+msgid "Ações do IP {ip}"
+msgstr "Actions sur l'IP {ip}"
+
+msgid "Ir ao &pacote desta linha"
+msgstr "Aller au &paquet de cette ligne"
+
+msgid "Ordenar por esta coluna, &crescente"
+msgstr "Trier par cette colonne, &croissant"
+
+msgid "Ordenar por esta coluna, &decrescente"
+msgstr "Trier par cette colonne, &décroissant"
+
+msgid "Voltar à ordem &original"
+msgstr "Revenir à l'ordre d'&origine"
+
+msgid "&Salvar os arquivos da captura…"
+msgstr "&Enregistrer les fichiers de la capture…"
+
+msgid "Filtro limpo."
+msgstr "Filtre effacé."
+
+msgid "Ordenado por {coluna}, decrescente."
+msgstr "Trié par {coluna}, décroissant."
+
+msgid "Ordenado por {coluna}, crescente."
+msgstr "Trié par {coluna}, croissant."
+
+msgid "Ordem original."
+msgstr "Ordre d'origine."
+
+msgid "Nenhum pacote nesse horário."
+msgstr "Aucun paquet à cette heure."
+
+msgid "sem endereço IP"
+msgstr "sans adresse IP"
+
+msgid "Pacote descartado às {hora}: {tipo}, motivo: {motivo}."
+msgstr "Paquet abandonné à {hora} : {tipo}, motif : {motivo}."

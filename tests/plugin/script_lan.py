@@ -65,9 +65,8 @@ srv = p._lan_srv
 check(srv is not None and srv.running, "servidor ligou")
 check(any("Código" in t or lan_code for t, lan_code in [(infos[-1][1], srv.token[:4] + " " + srv.token[4:])] if lan_code in infos[-1][1] or "Código" in t), "codigo aparece no resultado")
 FakeDlg.values = {"host": "127.0.0.1", "port": str(srv.port), "code": srv.token[:4] + " " + srv.token[4:]}
-NT.lan.DEFAULT_SECS = 1
+NT.config.conf["networkTools"]["lanSecs"] = 1
 infos.clear(); evt.clear()
-secs_orig = NT.lan.DEFAULT_SECS
 p._lan_test()
 check(evt.wait(60), "teste terminou")
 txt = infos[-1][1] if infos else ""

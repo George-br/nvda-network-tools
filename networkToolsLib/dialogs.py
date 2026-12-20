@@ -237,6 +237,403 @@ def copiar_texto(texto):
 		return False
 
 
+class TableResultDialog(wx.Dialog):
+	"""Resultado com uma aba de TEXTO (o resumo) e abas de TABELA.
+
+	Cada tabela e um wx.ListCtrl (modo relatorio, UMA coluna, sem cabecalho) com
+	uma linha por item, igual ao desenho que o NVDA le bem: Cima/Baixo/Home/End/
+	Page Up/Page Down sao nativos (o NVDA le a linha que ganhou o foco); Esquerda
+	e Direita sao tratadas aqui e mudam a COLUNA mostrada, falada por ui.message
+	("Coluna: valor"). A linha em foco nunca e reescrita na hora (o NVDA leria de
+	novo): as outras linhas trocam de coluna logo, e a que estava em foco so e
+	reescrita meio segundo depois de perder o foco. Enter fala a linha inteira;
+	Ctrl+C copia a linha; a tecla Aplicacao (ou Shift+F10) abre o menu; o campo
+	"Filtrar" mostra so as linhas com o texto.
+
+	(Por que nao um campo de texto: o NVDA fala a letra/linha sob o cursor depois
+	de QUALQUER seta num campo editavel, mesmo que o cursor nao tenha andado.)
+
+	`tables` sao objetos com: name, kind, columns, rows, empty, note, time_col
+	e os metodos line(row, col), cell(row, col), full(row), filtered(texto),
+	endpoints(row, col), sorted_rows(rows, col, desc), first_at_or_after(hora)
+	e as_text(rows) (ver pktcapture.Table). `actions` diz quais acoes do
+	plugin o menu pode oferecer: "ping", "whois", "tracert", "port" (sobre
+	um IP da linha) e "save"; a escolhida fica em self.chosen como
+	(acao, ip, porta) e o dialogo fecha. Este dialogo nao interpreta nada
+	de rede: so mostra e devolve a escolha. `state` (de get_state) reabre
+	no mesmo lugar."""
+
+	def __init__(self, parent, title, summary, tables, summary_label=None, actions=(), state=None):
+		super().__init__(parent, title=title,
+			style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+		self._tables = list(tables)
+		self._actions = tuple(actions)
+		self.chosen = None
+		self._pages = []     # um dict por tabela: tb, filtro, lb, rows (visiveis), sel, col, sort, timer, velha, guarda
+		self._first = None
+		s = wx.BoxSizer(wx.VERTICAL)
+		self._nb = wx.Notebook(self)
+		painel = wx.Panel(self._nb)
+		ps = wx.BoxSizer(wx.VERTICAL)
+		t = wx.TextCtrl(painel, value=summary, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
+		t.SetMinSize((520, 260))
+		ps.Add(t, 1, wx.EXPAND | wx.ALL, 8)
+		painel.SetSizer(ps)
+		# translators: nome da aba com o resumo em texto do resultado da captura de pacotes
+		self._nb.AddPage(painel, summary_label or _("Resumo"))
+		self._first = t
+		for tb in self._tables:
+			painel = wx.Panel(self._nb)
+			ps = wx.BoxSizer(wx.VERTICAL)
+			if tb.note:
+				nota = wx.TextCtrl(painel, value=tb.note, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
+				nota.SetMinSize((520, 44))
+				ps.Add(nota, 0, wx.EXPAND | wx.ALL, 6)
+			# translators: rotulo do campo para filtrar as linhas de uma tabela por texto
+			ps.Add(wx.StaticText(painel, label=_("&Filtrar (digite parte do texto):")), 0, wx.LEFT | wx.TOP, 8)
+			filtro = wx.TextCtrl(painel)
+			ps.Add(filtro, 0, wx.EXPAND | wx.ALL, 6)
+			# translators: instrucao de uso das tabelas: setas para cima e baixo trocam de linha, para os lados de coluna, Ctrl+C copia, a tecla Aplicacao abre o menu
+			ps.Add(wx.StaticText(painel, label=_(
+				"Setas para cima e para baixo mudam de linha, para os lados mudam de coluna, Ctrl+C copia a linha, tecla Aplicação abre o menu:")),
+				0, wx.LEFT | wx.TOP, 8)
+			# MULTILINE de proposito: no Windows um campo de UMA linha somente leitura nao recebe o foco do Tab
+			# (wxTextCtrl::AcceptsFocus), e a tabela ficava inalcancavel pelo teclado. As teclas sao tratadas em _key.
+			lb = wx.ListCtrl(painel, style=wx.LC_REPORT | wx.LC_NO_HEADER | wx.LC_SINGLE_SEL)
+			lb.InsertColumn(0, "", width=640)
+			lb.SetMinSize((520, 240))
+			ps.Add(lb, 1, wx.EXPAND | wx.ALL, 8)
+			painel.SetSizer(ps)
+			self._nb.AddPage(painel, tb.name)
+			pg = {"tb": tb, "filtro": filtro, "lb": lb, "rows": [], "sel": 0, "col": 0, "sort": None, "timer": None,
+				"velha": None, "guarda": False}
+			self._pages.append(pg)
+			self._preenche(pg)
+			filtro.Bind(wx.EVT_TEXT, lambda e, pg=pg: self._filtro_mudou(pg))
+			lb.Bind(wx.EVT_CONTEXT_MENU, lambda e, pg=pg: self._menu(pg))
+			lb.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda e, pg=pg: self._item_selecionado(pg, e.GetIndex()))
+		linha = wx.BoxSizer(wx.HORIZONTAL)
+		# translators: botao que copia a tabela da aba atual (todas as linhas) para a area de transferencia
+		b_tudo = wx.Button(self, wx.ID_ANY, _("Copiar &tudo"))
+		b_fechar = wx.Button(self, wx.ID_CLOSE, _("&Fechar"))
+		b_fechar.SetDefault()
+		for b in (b_tudo, b_fechar):
+			linha.Add(b, flag=wx.ALL, border=4)
+		s.Add(self._nb, 1, wx.EXPAND | wx.ALL, 8)
+		s.Add(linha, flag=wx.ALIGN_CENTER | wx.BOTTOM, border=8)
+		self.SetSizer(s)
+		s.Fit(self)
+		b_tudo.Bind(wx.EVT_BUTTON, lambda e: self._copiar_tudo())
+		b_fechar.Bind(wx.EVT_BUTTON, lambda e: self.EndModal(wx.ID_CLOSE))
+		self.Bind(wx.EVT_CHAR_HOOK, self._key)
+		self._foco = self._first
+		if state:
+			self._aplica_estado(state)
+		self.Bind(wx.EVT_SHOW, lambda e: self._foco.SetFocus() if e.IsShown() else None)
+
+	# --- estado (para reabrir no mesmo lugar depois de uma acao) ---
+
+	def get_state(self):
+		return {"tab": self._nb.GetSelection(), "pages": [
+			{"sel": p["sel"], "col": p["col"], "filtro": p["filtro"].GetValue(), "sort": p["sort"]} for p in self._pages]}
+
+	def _aplica_estado(self, st):
+		try:
+			for p, e in zip(self._pages, st.get("pages", [])):
+				n = len(p["tb"].columns)
+				p["col"] = min(max(int(e.get("col", 0)), 0), max(n - 1, 0))
+				srt = e.get("sort")
+				p["sort"] = (int(srt[0]), bool(srt[1])) if srt and 0 <= int(srt[0]) < n else None
+				p["filtro"].ChangeValue(str(e.get("filtro", "")))
+				p["sel"] = max(int(e.get("sel", 0)), 0)
+				self._preenche(p)
+			tab = int(st.get("tab", 0))
+			if 0 <= tab <= len(self._pages):
+				self._nb.SetSelection(tab)
+				if tab > 0:
+					self._foco = self._pages[tab - 1]["lb"]
+		except Exception:
+			pass
+
+	# --- tabelas ---
+
+	def _preenche(self, pg):
+		"""Remonta a lista (filtro/ordem mudaram). Fica em silencio: quem chama fala o que for preciso."""
+		tb = pg["tb"]
+		rows = tb.filtered(pg["filtro"].GetValue())
+		if pg["sort"] is not None:
+			rows = tb.sorted_rows(rows, pg["sort"][0], pg["sort"][1])
+		pg["rows"] = rows
+		pg["sel"] = min(max(pg["sel"], 0), max(len(rows) - 1, 0))
+		pg["velha"] = None
+		lb = pg["lb"]
+		pg["guarda"] = True
+		try:
+			lb.Freeze()
+			lb.DeleteAllItems()
+			for i, r in enumerate(rows):
+				lb.InsertItem(i, tb.line(r, pg["col"]))
+			if not rows:
+				lb.InsertItem(0, tb.empty)
+			lb.Select(pg["sel"])
+			lb.Focus(pg["sel"])
+			lb.EnsureVisible(pg["sel"])
+		finally:
+			lb.Thaw()
+			pg["guarda"] = False
+
+	def _texto(self, pg):
+		r = self._linha_atual(pg)
+		return pg["tb"].line(r, pg["col"]) if r is not None else pg["tb"].empty
+
+	def _pagina(self):
+		i = self._nb.GetSelection() - 1
+		return self._pages[i] if 0 <= i < len(self._pages) else None
+
+	def _filtro_mudou(self, pg):
+		pg["sel"] = 0
+		self._preenche(pg)
+		if pg["timer"] is not None:
+			try:
+				pg["timer"].Stop()
+			except Exception:
+				pass
+		pg["timer"] = wx.CallLater(800, self._anuncia_filtro, pg)
+
+	def _anuncia_filtro(self, pg):
+		pg["timer"] = None
+		_falar(_("{n} de {m} linhas.").format(n=len(pg["rows"]), m=len(pg["tb"].rows)))
+
+	def _linha_atual(self, pg):
+		i = pg["sel"]
+		return pg["rows"][i] if 0 <= i < len(pg["rows"]) else None
+
+	def _item_selecionado(self, pg, i):
+		"""O foco mudou de linha (setas nativas). A linha que ficou para tras, se estava com o texto
+		antigo, e reescrita meio segundo depois, quando o NVDA ja terminou de falar da nova."""
+		if pg["guarda"] or not (0 <= i < len(pg["rows"])):
+			return
+		antiga = pg["sel"]
+		pg["sel"] = i
+		if pg["velha"] is not None and antiga == pg["velha"] and antiga != i:
+			pg["velha"] = None
+			wx.CallLater(500, self._reescreve, pg, antiga)
+
+	def _reescreve(self, pg, i):
+		if not (0 <= i < len(pg["rows"])):
+			return
+		if i == pg["sel"]:
+			pg["velha"] = i      # voltou para ela: continua desatualizada ate sair de novo
+			return
+		try:
+			pg["lb"].SetItemText(i, pg["tb"].line(pg["rows"][i], pg["col"]))
+		except Exception:
+			pass
+
+	def _muda_coluna(self, pg, delta):
+		n = len(pg["tb"].columns)
+		novo = min(max(pg["col"] + delta, 0), n - 1)
+		if novo == pg["col"] or not pg["rows"]:
+			_bip()
+			return
+		pg["col"] = novo
+		tb = pg["tb"]
+		foco = pg["sel"]
+		# a linha em foco NAO e reescrita agora (o NVDA leria de novo); as outras sim
+		for i, r in enumerate(pg["rows"]):
+			if i != foco:
+				pg["lb"].SetItemText(i, tb.line(r, novo))
+		pg["velha"] = foco
+		_falar(self._texto(pg))
+
+	def _copiar_linha(self, pg):
+		r = self._linha_atual(pg)
+		if r is not None and copiar_texto(pg["tb"].full(r)):
+			# translators: aviso falado depois de copiar uma linha da tabela para a area de transferencia
+			_falar(_("Linha copiada."))
+
+	def _copiar_celula(self, pg):
+		r = self._linha_atual(pg)
+		if r is not None and copiar_texto(pg["tb"].cell(r, pg["col"])):
+			# translators: aviso falado depois de copiar uma celula da tabela para a area de transferencia
+			_falar(_("Célula copiada."))
+
+	def _copiar_tudo(self):
+		pg = self._pagina()
+		texto = pg["tb"].as_text(pg["rows"]) if pg is not None else self._first.GetValue()
+		if copiar_texto(texto):
+			# translators: aviso falado depois de copiar a tabela inteira para a area de transferencia
+			_falar(_("Tabela copiada."))
+
+	# --- menu da tecla Aplicacao ---
+
+	def _menu(self, pg):
+		tb = pg["tb"]
+		r = self._linha_atual(pg)
+		menu = wx.Menu()
+		acoes = {}
+
+		def item(alvo, rotulo, fn):
+			it = alvo.Append(wx.ID_ANY, rotulo)
+			acoes[it.GetId()] = fn
+
+		if r is not None:
+			# translators: item do menu da tabela - copia a linha atual (todas as colunas)
+			item(menu, _("Copiar a &linha"), lambda: self._copiar_linha(pg))
+			# translators: item do menu da tabela - copia so o valor da celula atual
+			item(menu, _("Copiar a &célula"), lambda: self._copiar_celula(pg))
+		# translators: item do menu da tabela - copia as linhas mostradas da tabela atual
+		item(menu, _("Copiar a &tabela (linhas mostradas)"), self._copiar_tudo)
+		if r is not None:
+			# translators: item do menu da tabela - fala a linha atual inteira, com todas as colunas
+			item(menu, _("&Ler a linha inteira"), lambda: _falar(tb.full(r)))
+			valor = tb.cell(r, pg["col"]).strip()
+			if valor not in ("", "-"):
+				# translators: item do menu da tabela - filtra a tabela pelo valor da celula atual
+				item(menu, _("&Filtrar por este valor"), lambda: self._filtrar_valor(pg, valor))
+		if pg["filtro"].GetValue():
+			# translators: item do menu da tabela - apaga o texto do filtro
+			item(menu, _("Limpar o &filtro"), lambda: self._limpar_filtro(pg))
+		ips = tb.endpoints(r, pg["col"])[:4] if (r is not None and self._actions) else []
+		for ip, porta in ips:
+			sub = wx.Menu()
+			if "ping" in self._actions:
+				# translators: item do menu de um IP da tabela - ping
+				item(sub, _("&Pingar {ip}").format(ip=ip), lambda ip=ip: self._escolhe(("ping", ip, None)))
+			if "whois" in self._actions:
+				# translators: item do menu de um IP da tabela - consulta Whois
+				item(sub, _("&Whois de {ip}").format(ip=ip), lambda ip=ip: self._escolhe(("whois", ip, None)))
+			if "tracert" in self._actions:
+				# translators: item do menu de um IP da tabela - traceroute
+				item(sub, _("&Rastrear a rota até {ip}").format(ip=ip), lambda ip=ip: self._escolhe(("tracert", ip, None)))
+			if porta and "port" in self._actions:
+				# translators: item do menu de um IP da tabela - testa uma porta TCP
+				item(sub, _("&Testar a porta {porta} de {ip}").format(porta=porta, ip=ip), lambda ip=ip, porta=porta: self._escolhe(("port", ip, porta)))
+			if sub.GetMenuItemCount():
+				# translators: submenu da tabela com as acoes sobre um IP que aparece na linha
+				menu.AppendSubMenu(sub, _("Ações do IP {ip}").format(ip=ip))
+		if r is not None and tb.kind != "pacotes" and tb.time_col is not None and str(r[tb.time_col]).strip() \
+				and any(p["tb"].kind == "pacotes" for p in self._pages):
+			# translators: item do menu da tabela - vai para o pacote da aba Pacotes mais proximo do horario desta linha
+			item(menu, _("Ir ao &pacote desta linha"), lambda: self._ir_pacote(pg, str(r[tb.time_col])))
+		if r is not None:
+			# translators: item do menu da tabela - ordena as linhas pela coluna atual, do menor para o maior
+			item(menu, _("Ordenar por esta coluna, &crescente"), lambda: self._ordenar(pg, False))
+			# translators: item do menu da tabela - ordena as linhas pela coluna atual, do maior para o menor
+			item(menu, _("Ordenar por esta coluna, &decrescente"), lambda: self._ordenar(pg, True))
+		if pg["sort"] is not None:
+			# translators: item do menu da tabela - desfaz a ordenacao e volta a ordem original
+			item(menu, _("Voltar à ordem &original"), lambda: self._ordenar(pg, None))
+		if "save" in self._actions:
+			# translators: item do menu da tabela - salva os arquivos .etl e .pcapng da captura numa pasta
+			item(menu, _("&Salvar os arquivos da captura…"), lambda: self._escolhe(("save", None, None)))
+		escolha = [None]
+		cel = pg["lb"]
+		for i in acoes:
+			cel.Bind(wx.EVT_MENU, lambda e: escolha.__setitem__(0, acoes.get(e.GetId())), id=i)
+		try:
+			cel.PopupMenu(menu, 10, 10)
+		finally:
+			for i in acoes:
+				cel.Unbind(wx.EVT_MENU, id=i)
+			menu.Destroy()
+		if escolha[0] is not None:
+			escolha[0]()
+
+	def _fala_depois(self, texto):
+		"""Ao remontar a lista o NVDA anuncia a linha em foco sozinho; o aviso vem depois, para nao cortar."""
+		wx.CallLater(300, _falar, texto)
+
+	def _escolhe(self, escolha):
+		self.chosen = escolha
+		self.EndModal(wx.ID_OK)
+
+	def _filtrar_valor(self, pg, valor):
+		pg["filtro"].ChangeValue(valor)
+		pg["sel"] = 0
+		self._preenche(pg)
+		self._fala_depois(_("{n} de {m} linhas.").format(n=len(pg["rows"]), m=len(pg["tb"].rows)))
+
+	def _limpar_filtro(self, pg):
+		pg["filtro"].ChangeValue("")
+		pg["sel"] = 0
+		self._preenche(pg)
+		# translators: aviso falado depois de apagar o filtro de uma tabela
+		self._fala_depois(_("Filtro limpo."))
+
+	def _ordenar(self, pg, desc):
+		pg["sel"] = 0
+		if desc is None:
+			pg["sort"] = None
+			aviso = _("Ordem original.")
+		else:
+			pg["sort"] = (pg["col"], bool(desc))
+			nome = pg["tb"].columns[pg["col"]]
+			if desc:
+				# translators: aviso falado depois de ordenar uma tabela pela coluna {coluna}, do maior para o menor
+				aviso = _("Ordenado por {coluna}, decrescente.").format(coluna=nome)
+			else:
+				# translators: aviso falado depois de ordenar uma tabela pela coluna {coluna}, do menor para o maior
+				aviso = _("Ordenado por {coluna}, crescente.").format(coluna=nome)
+		self._preenche(pg)
+		self._fala_depois(aviso)
+
+	def _ir_pacote(self, pg, hora):
+		alvo = next((p for p in self._pages if p["tb"].kind == "pacotes"), None)
+		i = alvo["tb"].first_at_or_after(hora) if alvo is not None else None
+		if i is None:
+			# translators: aviso falado quando a aba Pacotes nao tem nenhum pacote para o horario da linha
+			_falar(_("Nenhum pacote nesse horário."))
+			return
+		alvo["filtro"].ChangeValue("")
+		alvo["sort"] = None
+		alvo["sel"] = i
+		self._preenche(alvo)
+		self._nb.SetSelection(self._pages.index(alvo) + 1)
+		# o foco na lista da nova aba faz o NVDA ler a aba e a linha; nao falamos de novo
+		alvo["lb"].SetFocus()
+
+	def _key(self, e):
+		kc = e.GetKeyCode()
+		if kc == wx.WXK_ESCAPE:
+			self.EndModal(wx.ID_CLOSE)
+			return
+		pg = self._pagina()
+		if pg is not None and self.FindFocus() is pg["lb"]:
+			if not e.HasModifiers():
+				if kc in (wx.WXK_RIGHT, wx.WXK_NUMPAD_RIGHT):
+					self._muda_coluna(pg, 1)
+					return
+				if kc in (wx.WXK_LEFT, wx.WXK_NUMPAD_LEFT):
+					self._muda_coluna(pg, -1)
+					return
+				if kc in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
+					r = self._linha_atual(pg)
+					if r is not None:
+						_falar(pg["tb"].full(r))
+					return
+			if e.ControlDown() and not e.AltDown() and not e.ShiftDown() and kc in (ord("C"), ord("c")):
+				self._copiar_linha(pg)
+				return
+		e.Skip()
+
+def _falar(texto):
+	"""Fala e mostra em braille (ui.message), se estiver no NVDA."""
+	try:
+		import ui
+		ui.message(texto)
+	except Exception:
+		pass
+
+
+def _bip():
+	try:
+		import tones
+		tones.beep(220, 40)
+	except Exception:
+		pass
+
+
 class ListResultDialog(wx.Dialog):
 	"""Resultado em LISTA, com acoes diretas sobre o item selecionado.
 

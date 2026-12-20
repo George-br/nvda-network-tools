@@ -1310,13 +1310,28 @@ def _script_elevado(comandos, parar_no_erro, caminho_saida):
 		if parar_no_erro:
 			linhas.append("if ($c -ne 0) { break }")
 	linhas.append("} while ($false)")
-	linhas.append("$j = ConvertTo-Json -InputObject @($r) -Compress -Depth 3")
-	linhas.append("$fs = [System.IO.File]::Open(%s, 'CreateNew', 'Write', 'None')" % _ps_literal(caminho_saida))
-	linhas.append("$b = [System.Text.Encoding]::UTF8.GetBytes($j); $fs.Write($b, 0, $b.Length); $fs.Close()")
-	return "\n".join(linhas)
+	return "\n".join(linhas + _cauda_elevado(caminho_saida))
 
 
-def _run_elevated_raw(comandos, timeout, parar_no_erro=False):
+def _cauda_elevado(caminho_saida):
+	"""Ultimas linhas de todo script elevado: grava o resultado ($r) em JSON
+	no arquivo de saida (CreateNew: falha se alguem o criou antes)."""
+	return [
+		"$j = ConvertTo-Json -InputObject @($r) -Compress -Depth 3",
+		"$fs = [System.IO.File]::Open(%s, 'CreateNew', 'Write', 'None')" % _ps_literal(caminho_saida),
+		"$b = [System.Text.Encoding]::UTF8.GetBytes($j); $fs.Write($b, 0, $b.Length); $fs.Close()",
+	]
+
+
+def _script_corpo_elevado(corpo, caminho_saida):
+	"""Script elevado montado a partir de um CORPO PowerShell pronto. O corpo
+	termina deixando $rc (inteiro) e $out (texto); o resultado volta como um
+	unico item (rc, texto)."""
+	return "\n".join(["$r = New-Object System.Collections.ArrayList", corpo,
+		"[void]$r.Add(@{rc=$rc; out=[string]$out})"] + _cauda_elevado(caminho_saida))
+
+
+def _run_elevated_raw(comandos, timeout, parar_no_erro=False, corpo=None):
 	"""Roda os comandos num unico processo PowerShell ELEVADO (um so pedido
 	de permissao para todos). Devolve a lista de (returncode, texto), um por
 	comando executado (menos que o total se parar_no_erro interrompeu). Se
@@ -1328,7 +1343,7 @@ def _run_elevated_raw(comandos, timeout, parar_no_erro=False):
 	import uuid
 	saida = os.path.join(tempfile.gettempdir(), "nt_" + uuid.uuid4().hex + ".json")
 	try:
-		script = _script_elevado(comandos, parar_no_erro, saida)
+		script = _script_elevado(comandos, parar_no_erro, saida) if corpo is None else _script_corpo_elevado(corpo, saida)
 		params = "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand " + \
 			base64.b64encode(script.encode("utf-16-le")).decode("ascii")
 		k32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -1420,6 +1435,33 @@ def _run_elevated(comandos, timeout, parar_no_erro=False):
 	except Exception:
 		log.debugWarning("Network Tools: could not record the elevated command", exc_info=True)
 	return res
+
+
+def run_ps_script(corpo, timeout=60, admin=False, nome="PowerShell (script)"):
+	"""Roda um script PowerShell que ja vem pronto (um unico pedido de
+	permissao com admin=True). O corpo termina deixando $rc (codigo de
+	saida, inteiro) e $out (texto). Devolve (rc, texto); rc e None se o
+	script nem chegou a rodar (pedido recusado, tempo esgotado...).
+	Com o NVDA ja elevado, roda direto. Quem chama monta o corpo so com
+	valores que ela mesma validou (aqui nada e interpretado ou filtrado)."""
+	import base64
+	t0 = time.monotonic()
+	if admin and not is_admin():
+		rc, txt = _run_elevated_raw([], timeout, corpo=corpo)[0]
+		log_command(nome, rc, txt, (time.monotonic() - t0) * 1000, elevado=True)
+		return rc, txt
+	script = corpo + "\nWrite-Output $out\nexit $rc"
+	cod = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
+	args = ["powershell", "-NoProfile", "-NonInteractive", "-EncodedCommand", cod]
+	try:
+		rc, txt = _exec_raw(args, timeout)
+	except subprocess.TimeoutExpired:
+		rc, txt = None, _("Tempo esgotado.")
+	except Exception as e:
+		log.debugWarning("Network Tools: PowerShell script failed", exc_info=True)
+		rc, txt = None, str(e)
+	log_command(nome, rc, txt, (time.monotonic() - t0) * 1000)
+	return rc, txt
 
 
 def run_rc_multi(comandos, timeout=30, admin=False, stop_on_error=False):

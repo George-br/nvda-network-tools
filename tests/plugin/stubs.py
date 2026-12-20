@@ -21,7 +21,7 @@ sys.modules["addonHandler"].initTranslation = lambda: None
 mod("globalPluginHandler", GlobalPlugin=GP)
 mod("scriptHandler", script=lambda *a, **k: (lambda f: f))
 class Conf(dict): spec = {}
-mod("config", conf=Conf({"networkTools": {"monitorInterval": 10, "monitorLatencyLimit": 0, "monitorStatsWindow": 5, "hiddenMenus": [], "ifacesOnlyActive": False, "hiddenIfaces": [], "monitorAutoStart": False, "commandLog": True, "soundProgressBeeps": True, "soundProgressSpeech": True, "soundTracertBeep": True, "selectedInterface": ""}}), post_configProfileSwitch=M(), pre_configSave=M(), post_configReset=M())
+mod("config", conf=Conf({"networkTools": {"monitorInterval": 10, "monitorLatencyLimit": 0, "monitorStatsWindow": 5, "hiddenMenus": [], "ifacesOnlyActive": False, "hiddenIfaces": [], "monitorAutoStart": False, "commandLog": True, "soundProgressBeeps": True, "soundProgressSpeech": True, "soundTracertBeep": True, "selectedInterface": "", "capDefaultSecs": 15, "capFullPacket": False, "capMaxPacketLines": 5000, "capHideMonitor": True, "pingDefaultCount": 4, "tracertDefaultHops": 30, "lanPort": 5731, "lanSecs": 8, "lanStreams": 2, "lanFirewallOffer": True}}), post_configProfileSwitch=M(), pre_configSave=M(), post_configReset=M())
 sys.modules["gui"].settingsDialogs = sys.modules["gui.settingsDialogs"]
 sys.modules["gui.settingsDialogs"].NVDASettingsDialog = M()
 import os

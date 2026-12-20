@@ -71,6 +71,7 @@ from networkToolsLib import pshell as psh
 from networkToolsLib import menuitems
 from networkToolsLib import monitor as mon
 from networkToolsLib import lanspeed as lan
+from networkToolsLib import pktcapture as cap
 from networkToolsLib.settingsPanel import NetworkToolsSettingsPanel
 from gui.settingsDialogs import NVDASettingsDialog
 
@@ -103,6 +104,14 @@ config.conf.spec["networkTools"] = {
 	"soundProgressBeeps":  "boolean(default=true)",
 	"soundProgressSpeech": "boolean(default=true)",
 	"soundTracertBeep":    "boolean(default=true)",
+	"capDefaultSecs":      "integer(default=15,min=3,max=60)",
+	"capFullPacket":       "boolean(default=false)",
+	"capMaxPacketLines":   "integer(default=5000,min=500,max=50000)",
+	"capHideMonitor":      "boolean(default=true)",
+	"lanPort":             "integer(default=5731,min=1024,max=65535)",
+	"lanSecs":             "integer(default=8,min=3,max=30)",
+	"lanStreams":          "integer(default=2,min=1,max=4)",
+	"lanFirewallOffer":    "boolean(default=true)",
 }
 
 
@@ -274,6 +283,22 @@ _LANSPEED_MENU = [
 	("lan_server", _("Modo servidor: ligar ou desligar")),
 	# translators: item do submenu de velocidade na rede local - grava o script Python do servidor para usar em outro computador
 	("lan_save",   _("Salvar o script do servidor (Python)")),
+]
+
+# ---------------------------------------------------------------------------
+# Submenu Captura de Pacotes
+# ---------------------------------------------------------------------------
+# Captura guiada com o pktmon do Windows: filtro opcional (IP, porta,
+# protocolo), duracao limitada, resumo em 4 abas e, so se a pessoa quiser,
+# os arquivos .etl/.pcapng numa pasta escolhida. Logica em
+# networkToolsLib/pktcapture.py.
+_CAPTURE_MENU = [
+	# translators: item do submenu de captura de pacotes - pede filtro e duracao e captura o trafego da rede (pktmon, precisa de Administrador)
+	("cap_run",  _("Capturar tráfego (guiada)")),
+	# translators: item do submenu de captura de pacotes - mostra de novo o resultado da ultima captura desta sessao
+	("cap_view", _("Ver o resumo da última captura")),
+	# translators: item do submenu de captura de pacotes - grava os arquivos da ultima captura numa pasta escolhida
+	("cap_save", _("Salvar a última captura")),
 ]
 
 # ---------------------------------------------------------------------------
@@ -764,6 +789,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			"scan":      self._show_scan_menu,
 			"speedtest": self._speedtest,
 			"lan_speed": self._show_lan_menu,
+			"capture":   self._show_cap_menu,
 			"cmdlog":    self._cmdlog,
 			"static_ip": self._static_ip,
 			"dhcp":      self._dhcp,
@@ -942,7 +968,10 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			detail=getattr(err, "detail", "") or getattr(err, "kind", "") or _("motivo desconhecido"))
 
 	def _lan_test(self):
+		conf = config.conf["networkTools"]
 		host0, porta0 = self._lan_ultimo
+		if not host0:
+			porta0 = conf["lanPort"]
 		def valida(v):
 			host = v["host"]
 			try:
@@ -971,8 +1000,8 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			return
 		host, porta, codigo = v["host"], int(v["port"]), lan.normalize_token(v["code"])
 		self._lan_ultimo = (host, porta)
-		secs = lan.DEFAULT_SECS
-		streams = 2
+		secs = conf["lanSecs"]
+		streams = conf["lanStreams"]
 		ui.message(_("Testando a velocidade na rede local, isso leva cerca de {s} segundos.").format(s=secs * 2 + 2))
 		prog = self._task_start((1 + 2 * secs) * 1000, beeps=True, tick_beeps=False)
 		ui.message(_("Pressione Escape para cancelar."))
@@ -1079,7 +1108,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			return None
 		campos = [
 			("allow", _("IP do computador autorizado (deixe vazio para aceitar qualquer computador da rede local)") + ":", ""),
-			("port", _("Porta") + ":", str(lan.DEFAULT_PORT)),
+			("port", _("Porta") + ":", str(config.conf["networkTools"]["lanPort"])),
 		]
 		gui.mainFrame.prePopup()
 		with dlg.FieldsDialog(gui.mainFrame, _("Modo servidor: ligar ou desligar"), campos, validate=valida) as d:
@@ -1110,7 +1139,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 				(_("Desliga sozinho"), _("depois de {m} minutos sem uso, ou com 5 códigos errados").format(m=int(lan.IDLE_TIMEOUT // 60))),
 			]
 			self._show_info(_("Modo servidor: ligar ou desligar"), su.fmt(*linhas))
-		if not self._confirm(_("Modo servidor"), _(
+		if not config.conf["networkTools"]["lanFirewallOffer"] or not self._confirm(_("Modo servidor"), _(
 			"Criar uma regra temporária no Firewall do Windows para permitir a entrada na porta {porta} "
 			"(somente {quem})? Ela é removida quando você desligar o servidor. Requer Administrador."
 		).format(porta=novo.port, quem=permitido or _("computadores da rede local")), padrao_nao=True):
@@ -1160,6 +1189,251 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			"Ele mostra a porta, o código de 8 dígitos e o IP. Depois, aqui, use Testar contra outro computador. "
 			"Também dá para testar do outro computador para este: python nt_speed_server.py test IP --code 1234 5678"
 		).format(arq=destino))
+
+	# --- Captura de Pacotes ---
+	# Captura guiada com o pktmon do Windows (sem Npcap nem driver). A logica
+	# fica em networkToolsLib/pktcapture.py (que tambem roda sozinho); aqui so
+	# ficam os menus, os dialogos e as threads: o pktmon e a analise rodam
+	# numa thread de fundo e o resultado volta pela thread principal.
+
+	_cap_res = None          # ultimo resultado (cap.CaptureResult): so em memoria e na pasta temporaria
+	_cap_prog = None         # su.Progress da captura em andamento
+	_cap_ultimo = ("", "", "")   # ultimos IP, porta e protocolo digitados
+
+	def _show_cap_menu(self):
+		gui.mainFrame.prePopup()
+		with dlg.MenuDialog(gui.mainFrame, _("Captura de Pacotes"), _CAPTURE_MENU) as d:
+			ret = d.ShowModal()
+			chosen = d.chosen
+		gui.mainFrame.postPopup()
+		if ret == wx.ID_OK and chosen:
+			wx.CallAfter(self._dispatch_cap, chosen)
+		else:
+			wx.CallAfter(self._show_menu)
+
+	def _dispatch_cap(self, choice):
+		self._return_menu = self._show_cap_menu
+		{
+			"cap_run":  self._cap_run,
+			"cap_view": self._cap_view,
+			"cap_save": self._cap_save,
+		}.get(choice, lambda: None)()
+
+	@staticmethod
+	def _cap_erro_texto(res):
+		"""Frase falada para cada tipo de falha da captura."""
+		if res.error == "elevation":
+			return _("Não foi possível obter a permissão de Administrador: {motivo}").format(motivo=res.detail or _("motivo desconhecido"))
+		if res.error == "start":
+			return _("O pktmon não conseguiu iniciar a captura. Pode haver outra captura do pktmon em andamento: rode pktmon stop num Prompt de Comando como Administrador. Os detalhes estão no Registro de Comandos.")
+		if res.error == "filter":
+			return _("O pktmon recusou o filtro. Confira o IP, a porta e o protocolo.")
+		if res.error == "internal":
+			return _("A captura foi feita, mas houve um erro ao analisar o resultado: {erro}. Os arquivos ainda podem ser salvos em Salvar a última captura.").format(erro=res.detail)
+		return _("A captura terminou, mas o pktmon não gerou o resultado esperado. Os detalhes estão no Registro de Comandos.")
+
+	def _cap_run(self):
+		if self._cap_prog is not None:
+			self._back_say(_("Já há uma captura em andamento."))
+			return
+		if not cap.pktmon_available():
+			self._back_say(_("O pktmon não foi encontrado neste Windows. Ele existe a partir do Windows 10 versão 1809 e no Windows 11."))
+			return
+		conf = config.conf["networkTools"]
+		ip0, porta0, proto0 = self._cap_ultimo
+
+		def valida(v):
+			if v["port"] and v["proto"].upper().startswith("ICMP"):
+				return _("A porta só vale para TCP e UDP."), "port"
+			params, campo = cap.validate(v["ip"], v["port"], v["proto"], v["secs"])
+			if campo:
+				nomes = {
+					"ip": _("IP ou sub-rede"), "port": _("Porta"), "proto": _("Protocolo"), "secs": _("Duração em segundos"),
+				}
+				return _("Valor inválido em {campo}: {valor}").format(campo=nomes[campo], valor=v[campo]), campo
+			if v["full"] not in ("0", "1"):
+				return _("Valor inválido em {campo}: {valor}").format(campo=_("Pacote completo"), valor=v["full"]), "full"
+			return None
+		campos = [
+			("ip", _("IP ou sub-rede para filtrar (vazio = todos)") + ":", ip0),
+			("port", _("Porta (vazio = todas)") + ":", porta0),
+			("proto", _("Protocolo: TCP, UDP ou ICMP (vazio = todos)") + ":", proto0),
+			("secs", _("Duração em segundos (máximo {m})").format(m=cap.MAX_SECS) + ":", str(conf["capDefaultSecs"])),
+			("full", _("Capturar o pacote completo? (1 = sim, 0 = não)") + ":", "1" if conf["capFullPacket"] else "0"),
+		]
+		gui.mainFrame.prePopup()
+		with dlg.FieldsDialog(gui.mainFrame, _("Capturar tráfego (guiada)"), campos, validate=valida) as d:
+			ret = d.ShowModal()
+			v = d.values
+		gui.mainFrame.postPopup()
+		if ret != wx.ID_OK:
+			self._back()
+			return
+		params, _campo = cap.validate(v["ip"], v["port"], v["proto"], v["secs"])
+		self._cap_ultimo = (v["ip"], v["port"], v["proto"])
+		if not self._confirm(_("Captura de Pacotes"), _(
+			"A captura pode registrar dados sensíveis de quem usa a rede, como senhas e cookies de conexões sem criptografia. "
+			"Nada é gravado em disco sem você escolher uma pasta. Ela usa o pktmon do Windows por até {s} segundos e pede "
+			"permissão de Administrador. Continuar?").format(s=params["secs"]), padrao_nao=True):
+			self._back()
+			return
+		full = v["full"] == "1"
+		prog = self._task_start(params["secs"] * 1000, beeps=False, tick_beeps=False)
+		self._cap_prog = prog
+		parou = threading.Event()
+
+		def contagem():
+			while not parou.wait(0.5):
+				prog.tick(500)
+
+		def iniciou():
+			wx.CallAfter(ui.message, _("Capturando. Pressione Escape para parar antes do tempo."))
+			prog.start_beeps(3.0)
+			threading.Thread(target=contagem, daemon=True).start()
+
+		def runner(corpo, tempo):
+			return su.run_ps_script(corpo, timeout=tempo, admin=True, nome="pktmon (captura)")
+
+		def worker():
+			res = None
+			try:
+				res = cap.run_capture(params, runner, cancel=prog.cancel_event, on_started=iniciou,
+					full_packet=full, max_listed=conf["capMaxPacketLines"])
+			except Exception:
+				su.log.error("Network Tools: packet capture failed", exc_info=True)
+			finally:
+				parou.set()
+				self._task_end(prog)
+				wx.CallAfter(self._cap_fim, prog)
+			wx.CallAfter(self._cap_done, res)
+		ui.message(_("Preparando a captura."))
+		su.run_bg(worker)
+
+	def _cap_fim(self, prog):
+		if self._cap_prog is prog:
+			self._cap_prog = None
+
+	def _cap_done(self, res):
+		if res is None:
+			self._back_say(_("Não foi possível fazer a captura."))
+			return
+		if res.error == "internal":
+			su.log.error("Network Tools: capture analysis failed\n" + (res.traceback or res.detail))
+			if res.has_files():
+				antigo, self._cap_res = self._cap_res, res
+				if antigo is not None:
+					antigo.cleanup()
+				self._back_say(self._cap_erro_texto(res))
+				return
+		if res.error is not None or res.analysis is None:
+			texto = self._cap_erro_texto(res)
+			res.cleanup()
+			self._back_say(texto)
+			return
+		antigo, self._cap_res = self._cap_res, res
+		if antigo is not None:
+			antigo.cleanup()
+		try:
+			self._cap_mostra(res, pergunta_salvar=True)
+		except Exception as e:
+			su.log.error("Network Tools: showing the capture result failed", exc_info=True)
+			res.error, res.detail = "internal", "%s: %s" % (type(e).__name__, e)
+			self._back_say(self._cap_erro_texto(res))
+
+	def _cap_mostra(self, res, pergunta_salvar, estado=None):
+		a = res.analysis
+		resumo, tabelas = cap.build_tables(a, res.elapsed or res.params["secs"],
+			config.conf["networkTools"]["capHideMonitor"])
+		if res.cancelled:
+			resumo = _("Captura interrompida antes do tempo.") + "\n" + resumo
+		# acoes do menu da tecla Aplicacao; item oculto nas Configuracoes nao roda por aqui tambem
+		acoes = tuple(x for x, item in (("ping", "ping"), ("port", "ping"), ("whois", "whois"), ("tracert", "tracert"))
+			if not self._oculto(item))
+		if res.has_files():
+			acoes += ("save",)
+		gui.mainFrame.prePopup()
+		with dlg.TableResultDialog(gui.mainFrame, _("Captura de Pacotes"), resumo, tabelas,
+				actions=acoes, state=estado) as d:
+			d.ShowModal()
+			escolha = d.chosen
+			estado = d.get_state()
+		gui.mainFrame.postPopup()
+		if escolha:
+			wx.CallAfter(self._cap_acao, res, escolha, estado)
+			return
+		# fechou de vez: Escape/Voltar leva ao submenu da captura (uma acao anterior pode ter trocado isto)
+		self._return_menu = self._show_cap_menu
+		if pergunta_salvar and res.has_files() and (a.total or a.drops):
+			if self._confirm(_("Captura de Pacotes"), _(
+				"Salvar os arquivos da captura (.etl e .pcapng, para abrir no Wireshark)? "
+				"Eles podem conter dados sensíveis."), padrao_nao=True):
+				self._cap_save_dialog(res)
+				return
+		self._back()
+
+	def _cap_acao(self, res, escolha, estado):
+		"""Acao escolhida no menu da tabela (ping, whois, rota, porta de um IP,
+		ou salvar). Ao terminar, _back() reabre os resultados no mesmo lugar."""
+		acao, ip, porta = escolha
+		self._return_menu = lambda: self._cap_mostra(res, False, estado)
+		if acao == "save":
+			self._cap_save_dialog(res)
+			return
+		if not ip:
+			self._back()
+			return
+		self._acao_na_lista = True
+		cfg = config.conf["networkTools"]
+		if acao == "ping" and not self._oculto("ping"):
+			self._ping_run(ip, cfg["pingDefaultCount"])
+		elif acao == "port" and porta and not self._oculto("ping"):
+			self._ping_run(ip, cfg["pingDefaultCount"], porta=porta)
+		elif acao == "whois" and not self._oculto("whois"):
+			self._whois_run(ip)
+		elif acao == "tracert" and not self._oculto("tracert"):
+			self._tracert_run(ip, cfg["tracertDefaultHops"])
+		else:
+			self._back()
+
+	def _cap_view(self):
+		res = self._cap_res
+		if res is None or res.analysis is None:
+			self._back_say(_("Nenhuma captura foi feita nesta sessão."))
+			return
+		self._cap_mostra(res, pergunta_salvar=False)
+
+	def _cap_save(self):
+		res = self._cap_res
+		if res is None or not res.has_files():
+			self._back_say(_("Nenhuma captura foi feita nesta sessão."))
+			return
+		self._cap_save_dialog(res)
+
+	def _cap_save_dialog(self, res):
+		gui.mainFrame.prePopup()
+		with wx.DirDialog(gui.mainFrame, _("Escolha a pasta onde salvar a captura")) as d:
+			ret = d.ShowModal()
+			pasta = d.GetPath()
+		gui.mainFrame.postPopup()
+		if ret != wx.ID_OK or not pasta:
+			self._back()
+			return
+		ui.message(_("Salvando os arquivos, aguarde."))
+
+		def worker():
+			try:
+				salvos, falhas = cap.save_files(res, pasta)
+			except Exception:
+				su.log.debugWarning("Network Tools: could not save the capture", exc_info=True)
+				salvos, falhas = [], ["?"]
+			if salvos:
+				txt = _("Arquivos salvos em {pasta}: {nomes}.").format(pasta=pasta, nomes=", ".join(salvos))
+			else:
+				txt = _("Não foi possível salvar os arquivos da captura.")
+			if falhas and salvos:
+				txt += " " + _("Alguns arquivos não puderam ser salvos.")
+			wx.CallAfter(self._back_say, txt)
+		su.run_bg(worker)
 
 	def _show_firewall_menu(self):
 		gui.mainFrame.prePopup()
@@ -4873,6 +5147,11 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			super().terminate()
 			return
 		self._lan_server_stop()
+		if self._cap_prog is not None:
+			self._cap_prog.cancel()
+		if self._cap_res is not None:
+			self._cap_res.cleanup()
+			self._cap_res = None
 		self._mon_stop = True
 		if self._mon_wake is not None:
 			self._mon_wake.set()

@@ -1,0 +1,60 @@
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 103: 1.1.1.1.53 > 10.0.0.57.52202: 13393 2/0/0 A 172.66.147.243, A 104.20.23.154 (61)
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 103: 1.1.1.1.53 > 10.0.0.57.52206: 16020 2/0/0 A 104.20.23.154, A 172.66.147.243 (61)
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 103: 1.1.1.1.53 > 10.0.0.57.61204: 2 2/0/0 A 172.66.147.243, A 104.20.23.154 (61)
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 109: 1.1.1.1.53 > 10.0.0.57.61203: 1 1/0/0 PTR one.one.one.one. (67)
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 109: 1.1.1.1.53 > 10.0.0.57.61206: 1 1/0/0 PTR one.one.one.one. (67)
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 127: 1.1.1.1.53 > 10.0.0.57.52201: 53279 2/0/0 AAAA 2606:4700:10::6814:179a, AAAA 2606:4700:10::ac42:93f3 (85)
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 127: 1.1.1.1.53 > 10.0.0.57.61205: 3 2/0/0 AAAA 2606:4700:10::ac42:93f3, AAAA 2606:4700:10::6814:179a (85)
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 151: 1.1.1.1.53 > 10.0.0.57.61207: 2 0/1/0 (109)
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 151: 1.1.1.1.53 > 10.0.0.57.61208: 3 0/1/0 (109)
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 151: 1.1.1.1.53 > 10.0.0.57.61209: 4 0/1/0 (109)
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 151: 1.1.1.1.53 > 10.0.0.57.61210: 5 0/1/0 (109)
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 202: 1.1.1.1.53 > 10.0.0.57.52205: 1298 3/0/0 CNAME tracker.cdn.example.net., CNAME [|domain]
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 58: 1.1.1.1 > 10.0.0.57: ICMP echo reply, id 1, seq 15089, length 24
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 58: 1.1.1.1 > 10.0.0.57: ICMP echo reply, id 1, seq 15093, length 24
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 58: 10.0.0.1 > 10.0.0.57: ICMP echo reply, id 1, seq 15088, length 24
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 58: 10.0.0.1 > 10.0.0.57: ICMP echo reply, id 1, seq 15092, length 24
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 58: 8.8.8.8 > 10.0.0.57: ICMP echo reply, id 1, seq 15090, length 24
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 58: 8.8.8.8 > 10.0.0.57: ICMP echo reply, id 1, seq 15094, length 24
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 58: 9.9.9.9 > 10.0.0.57: ICMP echo reply, id 1, seq 15091, length 24
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 58: 9.9.9.9 > 10.0.0.57: ICMP echo reply, id 1, seq 15095, length 24
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 74: 1.1.1.1 > 10.0.0.57: ICMP echo reply, id 1, seq 15086, length 40
+	02-00-00-00-00-02 > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 74: 1.1.1.1 > 10.0.0.57: ICMP echo reply, id 1, seq 15087, length 40
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 58: 10.0.0.57 > 1.1.1.1: ICMP echo request, id 1, seq 15089, length 24
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 58: 10.0.0.57 > 1.1.1.1: ICMP echo request, id 1, seq 15093, length 24
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 58: 10.0.0.57 > 10.0.0.1: ICMP echo request, id 1, seq 15088, length 24
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 58: 10.0.0.57 > 10.0.0.1: ICMP echo request, id 1, seq 15092, length 24
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 58: 10.0.0.57 > 8.8.8.8: ICMP echo request, id 1, seq 15090, length 24
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 58: 10.0.0.57 > 8.8.8.8: ICMP echo request, id 1, seq 15094, length 24
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 58: 10.0.0.57 > 9.9.9.9: ICMP echo request, id 1, seq 15091, length 24
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 58: 10.0.0.57 > 9.9.9.9: ICMP echo request, id 1, seq 15095, length 24
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 66: 10.0.0.57.63431 > 104.20.23.154.81: Flags [S], seq 812340415, win 65535, options [mss 1460,nop,wscale 8,nop,nop,sackOK], length 0
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 66: 10.0.0.57.63439 > 172.66.147.243.81: Flags [S], seq 2508889289, win 65535, options [mss 1460,nop,wscale 8,nop,nop,sackOK], length 0
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 71: 10.0.0.57.52201 > 1.1.1.1.53: 53279+ AAAA? example.com. (29)
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 71: 10.0.0.57.52202 > 1.1.1.1.53: 13393+ A? example.com. (29)
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 71: 10.0.0.57.52206 > 1.1.1.1.53: 16020+ A? example.com. (29)
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 71: 10.0.0.57.61204 > 1.1.1.1.53: 2+ A? example.com. (29)
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 71: 10.0.0.57.61205 > 1.1.1.1.53: 3+ AAAA? example.com. (29)
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 74: 10.0.0.57 > 1.1.1.1: ICMP echo request, id 1, seq 15086, length 40
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 74: 10.0.0.57 > 1.1.1.1: ICMP echo request, id 1, seq 15087, length 40
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 80: 10.0.0.57.61203 > 1.1.1.1.53: 1+ PTR? 1.1.1.1.in-addr.arpa. (38)
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 80: 10.0.0.57.61206 > 1.1.1.1.53: 1+ PTR? 1.1.1.1.in-addr.arpa. (38)
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 83: 10.0.0.57.52205 > 1.1.1.1.53: 1298+ A? tracker.example.net. (41)
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 89: 10.0.0.57.61207 > 1.1.1.1.53: 2+ A? nao-existe-xyz123.example.com. (47)
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 89: 10.0.0.57.61208 > 1.1.1.1.53: 3+ AAAA? nao-existe-xyz123.example.com. (47)
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 89: 10.0.0.57.61209 > 1.1.1.1.53: 4+ A? nao-existe-xyz123.example.com. (47)
+	02-00-00-00-00-01 > 02-00-00-00-00-02, ethertype IPv4 (0x0800), length 89: 10.0.0.57.61210 > 1.1.1.1.53: 5+ AAAA? nao-existe-xyz123.example.com. (47)
+	02-00-00-00-00-01 > 02-00-00-00-00-0C, ethertype IPv4 (0x0800), length 202: 10.0.0.57.53 > 10.0.0.16.45142: 1298 3/0/0 CNAME tracker.cdn.example.net., CNAME [|domain]
+	02-00-00-00-00-0C > 02-00-00-00-00-01, ethertype IPv4 (0x0800), length 83: 10.0.0.16.45142 > 10.0.0.57.53: 1298+ A? tracker.example.net. (41)
+	BSSID:02-00-00-00-00-0D DA:02-00-00-00-00-04 SA:02-00-00-00-00-05 Probe Response IV:acc4af Pad 14 KeyID 0
+	BSSID:02-00-00-00-00-0E DA:02-00-00-00-00-04 SA:02-00-00-00-00-05 Probe Response IV:acbfaf Pad 14 KeyID 0
+	BSSID:02-00-00-00-00-0F DA:02-00-00-00-00-04 SA:02-00-00-00-00-05 Probe Response IV:aceb87 Pad 14 KeyID 0
+	BSSID:02-00-00-00-00-10 DA:02-00-00-00-00-04 SA:02-00-00-00-00-05 Probe Response IV:acde87 Pad 14 KeyID 0
+	BSSID:02-00-00-00-00-11 DA:02-00-00-00-00-04 SA:02-00-00-00-00-05 Probe Response IV:acd440 Pad 14 KeyID 0
+	BSSID:02-00-00-00-00-12 DA:02-00-00-00-00-04 SA:02-00-00-00-00-05 Probe Response IV:accf40 Pad 14 KeyID 0
+	BSSID:02-00-00-00-00-13 DA:02-00-00-00-00-04 SA:02-00-00-00-00-05 Probe Response IV:acfd07 Pad 14 KeyID 0
+	BSSID:02-00-00-00-00-14 DA:02-00-00-00-00-04 SA:02-00-00-00-00-05 Probe Response IV:acfc07 Pad 14 KeyID 0
+	BSSID:02-00-00-00-00-15 DA:02-00-00-00-00-04 SA:02-00-00-00-00-05 Probe Response IV:acfc10 Pad 14 KeyID 0
+	BSSID:02-00-00-00-00-16 DA:02-00-00-00-00-04 SA:02-00-00-00-00-05 Probe Response IV:acfb10 Pad 14 KeyID 0
+	BSSID:02-00-00-00-00-17 DA:02-00-00-00-00-04 SA:02-00-00-00-00-05 Probe Response IV:acfa10 Pad 14 KeyID 0
+	BSSID:02-00-00-00-00-18 DA:02-00-00-00-00-04 SA:02-00-00-00-00-05 Probe Response IV:ac15e9 Pad 14 KeyID 0

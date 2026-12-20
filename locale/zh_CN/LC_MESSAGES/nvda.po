@@ -3178,3 +3178,537 @@ msgstr "{j} 毫秒"
 
 msgid "{s} segundos"
 msgstr "{s} 秒"
+
+msgid ""
+"A captura era grande demais: só os primeiros {n} eventos foram analisados."
+msgstr "捕获内容过大：只分析了前 {n} 个事件。"
+
+msgid ""
+"A captura pode registrar dados sensíveis de quem usa a rede, como senhas e "
+"cookies de conexões sem criptografia. Nada é gravado em disco sem você "
+"escolher uma pasta. Ela usa o pktmon do Windows por até {s} segundos e pede "
+"permissão de Administrador. Continuar?"
+msgstr ""
+"抓包可能记录网络使用者的敏感数据，例如未加密连接中的密码和 Cookie。在您选择文件夹之前，不会向磁盘写入任何内容。它使用 Windows 的 "
+"pktmon，最长 {s} 秒，并需要管理员权限。是否继续？"
+
+msgid ""
+"A captura terminou, mas o pktmon não gerou o resultado esperado. Os detalhes"
+" estão no Registro de Comandos."
+msgstr "抓包已结束，但 pktmon 没有生成预期的结果。详细信息请查看命令日志。"
+
+msgid "A porta só vale para TCP e UDP."
+msgstr "端口仅适用于 TCP 和 UDP。"
+
+msgid "Alguns arquivos não puderam ser salvos."
+msgstr "部分文件无法保存。"
+
+msgid "Arquivos salvos em {pasta}: {nomes}."
+msgstr "文件已保存到 {pasta}：{nomes}。"
+
+msgid "Captura de Pacotes"
+msgstr "数据包捕获"
+
+msgid "Captura de Pacotes (submenu)"
+msgstr "数据包捕获（子菜单）"
+
+msgid ""
+"Captura de {s} segundos: {n} pacotes distintos ({tx} enviados e {rx} "
+"recebidos). Descartados: {d}."
+msgstr "{s} 秒捕获：共 {n} 个不同数据包（发送 {tx} 个，接收 {rx} 个）。被丢弃：{d} 个。"
+
+msgid "Captura interrompida antes do tempo."
+msgstr "抓包提前停止。"
+
+msgid "Capturando. Pressione Escape para parar antes do tempo."
+msgstr "正在捕获。按 Esc 可提前停止。"
+
+msgid ""
+"Capturar o pacote com&pleto por padrão (arquivos maiores e mais dados "
+"sensíveis)"
+msgstr "默认捕获完整数据包(&F)（文件更大，敏感数据更多）"
+
+msgid "Capturar o pacote completo? (1 = sim, 0 = não)"
+msgstr "捕获完整数据包？（1 = 是，0 = 否）"
+
+msgid "Capturar tráfego (guiada)"
+msgstr "捕获流量（向导）"
+
+msgid "Conexão encerrada à força (RST) às {hora}: {origem} para {destino}."
+msgstr "连接在 {hora} 被强制关闭 (RST)：{origem} 到 {destino}。"
+
+msgid "Conexões paralelas do teste na rede &local:"
+msgstr "本地网络测试的并行连接数(&L)："
+
+msgid "Consultas DNS:"
+msgstr "DNS 查询："
+
+msgid "Conversas"
+msgstr "会话"
+
+msgid "DNS consulta {tipo} {nome}"
+msgstr "DNS 查询 {tipo} {nome}"
+
+msgid "DNS e pings"
+msgstr "DNS 与 ping"
+
+msgid "DNS lento: {nome} ({tipo}) levou {ms} ms no servidor {servidor}."
+msgstr "DNS 响应慢：{nome} ({tipo}) 在服务器 {servidor} 上耗时 {ms} 毫秒。"
+
+msgid "DNS resposta {id}"
+msgstr "DNS 响应 {id}"
+
+msgid "DNS sem resposta: {nome} ({tipo}) ao servidor {servidor}."
+msgstr "DNS 无响应：向服务器 {servidor} 查询 {nome} ({tipo})。"
+
+msgid "Dados transportados: {n} bytes."
+msgstr "传输数据：{n} 字节。"
+
+msgid "Duração de cada direção do teste na rede local (&segundos):"
+msgstr "本地网络测试每个方向的时长(&S)（秒）："
+
+msgid "Duração em segundos"
+msgstr "时长（秒）"
+
+msgid "Duração em segundos (máximo {m})"
+msgstr "时长（秒，最多 {m}）"
+
+msgid "Duração padrão da &captura (segundos):"
+msgstr "默认捕获时长(&C)（秒）："
+
+msgid "Escolha a pasta onde salvar a captura"
+msgstr "选择保存抓包文件的文件夹"
+
+msgid "ICMP de erro às {hora}: {origem} para {destino}, {texto}."
+msgstr "{hora} 的 ICMP 错误：{origem} 到 {destino}，{texto}。"
+
+msgid "ICMP echo pedido, id {id}, seq {seq}"
+msgstr "ICMP 回显请求，id {id}，seq {seq}"
+
+msgid "ICMP echo resposta, id {id}, seq {seq}"
+msgstr "ICMP 回显应答，id {id}，seq {seq}"
+
+msgid "ICMP: {texto}"
+msgstr "ICMP：{texto}"
+
+msgid "IP ou sub-rede"
+msgstr "IP 或子网"
+
+msgid "IP ou sub-rede para filtrar (vazio = todos)"
+msgstr "要过滤的 IP 或子网（留空 = 全部）"
+
+msgid "Já há uma captura em andamento."
+msgstr "已有抓包正在进行。"
+
+msgid ""
+"Mostrando só os primeiros {m}; o restante foi contado no resumo. Salve a "
+"captura para ver tudo no Wireshark."
+msgstr "仅显示前 {m} 个；其余已计入摘要。保存抓包文件可在 Wireshark 中查看全部。"
+
+msgid "Máximo de linhas na aba Pacotes (&linhas):"
+msgstr "“数据包”选项卡的最大行数(&L)："
+
+msgid ""
+"Nenhum pacote foi capturado. Confira o filtro (IP, porta e protocolo) e se "
+"havia tráfego durante a captura."
+msgstr "没有捕获到任何数据包。请检查过滤条件（IP、端口和协议），以及捕获期间是否有流量。"
+
+msgid "Nenhum pacote."
+msgstr "没有数据包。"
+
+msgid "Nenhum ping."
+msgstr "没有 ping。"
+
+msgid "Nenhum problema detectado."
+msgstr "未发现问题。"
+
+msgid "Nenhuma captura foi feita nesta sessão."
+msgstr "本次会话中尚未进行抓包。"
+
+msgid "Nenhuma consulta DNS."
+msgstr "没有 DNS 查询。"
+
+msgid "Nenhuma conversa."
+msgstr "没有会话。"
+
+msgid "Não foi possível fazer a captura."
+msgstr "无法进行抓包。"
+
+msgid "Não foi possível obter a permissão de Administrador: {motivo}"
+msgstr "无法获得管理员权限：{motivo}"
+
+msgid "Não foi possível salvar os arquivos da captura."
+msgstr "无法保存抓包文件。"
+
+msgid ""
+"O pktmon não conseguiu iniciar a captura. Pode haver outra captura do pktmon"
+" em andamento: rode pktmon stop num Prompt de Comando como Administrador. Os"
+" detalhes estão no Registro de Comandos."
+msgstr ""
+"pktmon 无法开始抓包。可能有另一个 pktmon 抓包正在运行：请在以管理员身份运行的命令提示符中执行 pktmon "
+"stop。详细信息请查看命令日志。"
+
+msgid ""
+"O pktmon não foi encontrado neste Windows. Ele existe a partir do Windows 10"
+" versão 1809 e no Windows 11."
+msgstr "在此 Windows 上找不到 pktmon。它存在于 Windows 10 1809 及更高版本和 Windows 11 中。"
+
+msgid "O pktmon recusou o filtro. Confira o IP, a porta e o protocolo."
+msgstr "pktmon 拒绝了该过滤条件。请检查 IP、端口和协议。"
+
+msgid "Oferecer criar uma regra temporária de &firewall ao ligar o servidor"
+msgstr "启动服务器时提示创建临时防火墙规则(&F)"
+
+msgid "Pacote completo"
+msgstr "完整数据包"
+
+msgid ""
+"Pacote descartado às {hora}: {origem} para {destino}, motivo: {motivo}."
+msgstr "数据包在 {hora} 被丢弃：{origem} 到 {destino}，原因：{motivo}。"
+
+msgid "Pacotes"
+msgstr "数据包"
+
+msgid "Ping sem resposta: {origem} para {destino}, seq {seq}."
+msgstr "Ping 无响应：{origem} 到 {destino}，seq {seq}。"
+
+msgid "Pings:"
+msgstr "Ping："
+
+msgid "Porta &padrão do servidor e do teste:"
+msgstr "服务器和测试的默认端口(&P)："
+
+msgid "Porta (vazio = todas)"
+msgstr "端口（留空 = 全部）"
+
+msgid "Preparando a captura."
+msgstr "正在准备抓包。"
+
+msgid "Problemas encontrados:"
+msgstr "发现的问题："
+
+msgid "Protocolo: TCP, UDP ou ICMP (vazio = todos)"
+msgstr "协议：TCP、UDP 或 ICMP（留空 = 全部）"
+
+msgid ""
+"Protocolos: TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, outros {outros}."
+msgstr "协议：TCP {tcp}，UDP {udp}，ICMP {icmp}，DNS {dns}，其他 {outros}。"
+
+msgid "Retransmissões TCP: {origem} para {destino}, {n} pacotes repetidos."
+msgstr "TCP 重传：{origem} 到 {destino}，重复 {n} 个数据包。"
+
+msgid "Salvando os arquivos, aguarde."
+msgstr "正在保存文件，请稍候。"
+
+msgid "Salvar a última captura"
+msgstr "保存最近一次抓包"
+
+msgid ""
+"Salvar os arquivos da captura (.etl e .pcapng, para abrir no Wireshark)? "
+"Eles podem conter dados sensíveis."
+msgstr "保存抓包文件（.etl 和 .pcapng，可在 Wireshark 中打开）？其中可能包含敏感数据。"
+
+msgid ""
+"Sem resposta ao pedido de conexão: {origem} para {destino} ({n} SYN "
+"enviados)."
+msgstr "连接请求无响应：{origem} 到 {destino}（已发送 {n} 个 SYN）。"
+
+msgid "TCP {flags}, {n} bytes"
+msgstr "TCP {flags}，{n} 字节"
+
+msgid "UDP, {n} bytes"
+msgstr "UDP，{n} 字节"
+
+msgid "Ver o resumo da última captura"
+msgstr "查看最近一次抓包的摘要"
+
+msgid "chegou"
+msgstr "接收"
+
+msgid "e mais {n}."
+msgstr "还有 {n} 个。"
+
+msgid "não informado"
+msgstr "未提供"
+
+msgid "outro protocolo: {texto}"
+msgstr "其他协议：{texto}"
+
+msgid "respondeu em {ms} ms com erro {erro}"
+msgstr "{ms} 毫秒内响应，错误 {erro}"
+
+msgid "respondeu em {ms} ms, sem registros"
+msgstr "{ms} 毫秒内响应，无记录"
+
+msgid "respondeu em {ms} ms: {resposta}"
+msgstr "{ms} 毫秒内响应：{resposta}"
+
+msgid "saiu"
+msgstr "发送"
+
+msgid ""
+"{a} e {b} ({proto}): {out} enviados, {inn} recebidos, {bytes} bytes de dados"
+msgstr "{a} 与 {b} ({proto})：发送 {out} 个，接收 {inn} 个，数据 {bytes} 字节"
+
+msgid "{hora} DESCARTADO ({motivo}): {resumo}"
+msgstr "{hora} 已丢弃（{motivo}）：{resumo}"
+
+msgid "{hora} {nome} ({tipo}) ao servidor {servidor}: {resultado}"
+msgstr "{hora} 向服务器 {servidor} 查询 {nome} ({tipo})：{resultado}"
+
+msgid "{hora} {origem} para {destino}, seq {seq}: {resultado}"
+msgstr "{hora} {origem} 到 {destino}，seq {seq}：{resultado}"
+
+msgid "{hora} {sentido} {origem} para {destino}, {detalhe}"
+msgstr "{hora} {sentido} {origem} 到 {destino}，{detalhe}"
+
+msgid "{n} conversas, das mais ativas para as menos ativas:"
+msgstr "{n} 个会话，按活跃程度从高到低："
+
+msgid "{n} pacotes distintos, em ordem de horário."
+msgstr "{n} 个不同数据包，按时间顺序排列。"
+
+msgid "{n} eventos não puderam ser interpretados e foram ignorados."
+msgstr "有 {n} 个事件无法解析，已被忽略。"
+
+msgid ""
+"A captura foi feita, mas houve um erro ao analisar o resultado: {erro}. Os "
+"arquivos ainda podem ser salvos em Salvar a última captura."
+msgstr "抓包已完成，但分析结果时出错：{erro}。仍可通过“保存最近一次抓包”保存文件。"
+
+msgid "&Filtrar (digite parte do texto):"
+msgstr "筛选(&F)（输入部分文字）："
+
+msgid "&Ocultar nas tabelas os pings do próprio Monitor de Conexão"
+msgstr "在表格中隐藏连接监视器自身的 ping(&O)"
+
+msgid "(pedido não registrado)"
+msgstr "（未记录请求）"
+
+msgid "(resposta truncada)"
+msgstr "（响应被截断）"
+
+msgid ""
+"Atenção: o pktmon registrou {n} respostas sem o pedido correspondente "
+"(pings: {p}, DNS: {d}). Ele perdeu parte dos pacotes enviados; elas aparecem"
+" marcadas nas abas."
+msgstr ""
+"注意：pktmon 记录了 {n} 个没有对应请求的响应（ping：{p}，DNS：{d}）。它漏掉了一部分发出的数据包；这些响应在各选项卡中已标记。"
+
+msgid "Bytes de dados"
+msgstr "数据字节"
+
+msgid "Conexão encerrada à força (RST)"
+msgstr "连接被强制关闭 (RST)"
+
+msgid "Conexão sem resposta"
+msgstr "连接无响应"
+
+msgid "DNS lento"
+msgstr "DNS 响应慢"
+
+msgid "DNS sem resposta"
+msgstr "DNS 无响应"
+
+msgid "Descartado"
+msgstr "已丢弃"
+
+msgid "Detalhe"
+msgstr "详情"
+
+msgid "Enviados"
+msgstr "已发送"
+
+msgid "Erro ICMP"
+msgstr "ICMP 错误"
+
+msgid "Local"
+msgstr "本地"
+
+msgid "Origem"
+msgstr "源"
+
+msgid "Pacote descartado"
+msgstr "被丢弃的数据包"
+
+msgid "Ping sem resposta"
+msgstr "Ping 无响应"
+
+msgid "Pings"
+msgstr "Ping"
+
+msgid "Problemas"
+msgstr "问题"
+
+msgid "Recebidos"
+msgstr "已接收"
+
+msgid "Remoto"
+msgstr "远程"
+
+msgid "Retransmissões TCP"
+msgstr "TCP 重传"
+
+msgid "Sentido"
+msgstr "方向"
+
+msgid "Sequência"
+msgstr "序号"
+
+msgid "Tabela copiada."
+msgstr "表格已复制。"
+
+msgid "Tempo"
+msgstr "耗时"
+
+msgid "com retransmissões"
+msgstr "有重传"
+
+msgid "consulta {tipo} {nome}"
+msgstr "查询 {tipo} {nome}"
+
+msgid "encerrada à força (RST)"
+msgstr "被强制关闭 (RST)"
+
+msgid "encerramento (FIN)"
+msgstr "关闭 (FIN)"
+
+msgid "erro {erro}"
+msgstr "错误 {erro}"
+
+msgid "pedido de conexão (SYN)"
+msgstr "连接请求 (SYN)"
+
+msgid "ping, pedido, sequência {seq}"
+msgstr "ping，请求，序号 {seq}"
+
+msgid "ping, resposta, sequência {seq}"
+msgstr "ping，应答，序号 {seq}"
+
+msgid "reinício forçado (RST)"
+msgstr "强制重置 (RST)"
+
+msgid "respondeu"
+msgstr "已响应"
+
+msgid "resposta (pedido não registrado)"
+msgstr "应答（未记录请求）"
+
+msgid "resposta DNS {id}"
+msgstr "DNS 响应 {id}"
+
+msgid "resposta de conexão (SYN+ACK)"
+msgstr "连接应答 (SYN+ACK)"
+
+msgid "sem problema"
+msgstr "无问题"
+
+msgid "sem registros"
+msgstr "无记录"
+
+msgid "sem resposta ao pedido de conexão"
+msgstr "连接请求无响应"
+
+msgid "sequência {seq}"
+msgstr "序号 {seq}"
+
+msgid "{flags}, {n} bytes de dados"
+msgstr "{flags}，数据 {n} 字节"
+
+msgid "{nome} (tipo {tipo})"
+msgstr "{nome}（类型 {tipo}）"
+
+msgid "{nome} (tipo {tipo}): {ms} ms"
+msgstr "{nome}（类型 {tipo}）：{ms} 毫秒"
+
+msgid "{n} bytes de dados"
+msgstr "数据 {n} 字节"
+
+msgid "{n} de {m} linhas."
+msgstr "{m} 行中的 {n} 行。"
+
+msgid "{n} pacotes repetidos"
+msgstr "重复 {n} 个数据包"
+
+msgid "{n} pedidos de conexão enviados"
+msgstr "已发送 {n} 个连接请求"
+
+msgid "{n} pings do Monitor de Conexão ocultos."
+msgstr "已隐藏 {n} 个连接监视器的 ping。"
+
+msgid ""
+"Setas para cima e para baixo mudam de linha, para os lados mudam de coluna, "
+"Ctrl+C copia a linha, tecla Aplicação abre o menu:"
+msgstr "上下方向键切换行，左右方向键切换列，Ctrl+C 复制整行，应用程序键打开菜单："
+
+msgid "Célula copiada."
+msgstr "该单元格已复制。"
+
+msgid "Copiar a &linha"
+msgstr "复制整行(&L)"
+
+msgid "Copiar a &célula"
+msgstr "复制单元格(&C)"
+
+msgid "Copiar a &tabela (linhas mostradas)"
+msgstr "复制表格（显示的行）(&T)"
+
+msgid "&Ler a linha inteira"
+msgstr "朗读整行(&R)"
+
+msgid "&Filtrar por este valor"
+msgstr "按此值筛选(&F)"
+
+msgid "Limpar o &filtro"
+msgstr "清除筛选(&X)"
+
+msgid "&Pingar {ip}"
+msgstr "Ping {ip}(&P)"
+
+msgid "&Whois de {ip}"
+msgstr "查询 {ip} 的 Whois(&W)"
+
+msgid "&Rastrear a rota até {ip}"
+msgstr "跟踪到 {ip} 的路由(&U)"
+
+msgid "&Testar a porta {porta} de {ip}"
+msgstr "测试 {ip} 的端口 {porta}(&E)"
+
+msgid "Ações do IP {ip}"
+msgstr "IP {ip} 的操作"
+
+msgid "Ir ao &pacote desta linha"
+msgstr "转到此行对应的数据包(&K)"
+
+msgid "Ordenar por esta coluna, &crescente"
+msgstr "按此列升序排序(&A)"
+
+msgid "Ordenar por esta coluna, &decrescente"
+msgstr "按此列降序排序(&D)"
+
+msgid "Voltar à ordem &original"
+msgstr "恢复原始顺序(&O)"
+
+msgid "&Salvar os arquivos da captura…"
+msgstr "保存捕获文件(&S)…"
+
+msgid "Filtro limpo."
+msgstr "已清除筛选。"
+
+msgid "Ordenado por {coluna}, decrescente."
+msgstr "已按 {coluna} 降序排序。"
+
+msgid "Ordenado por {coluna}, crescente."
+msgstr "已按 {coluna} 升序排序。"
+
+msgid "Ordem original."
+msgstr "原始顺序。"
+
+msgid "Nenhum pacote nesse horário."
+msgstr "该时间没有数据包。"
+
+msgid "sem endereço IP"
+msgstr "无 IP 地址"
+
+msgid "Pacote descartado às {hora}: {tipo}, motivo: {motivo}."
+msgstr "{hora} 丢弃数据包：{tipo}，原因：{motivo}。"
