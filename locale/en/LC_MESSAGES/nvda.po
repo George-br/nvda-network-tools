@@ -3125,3 +3125,9 @@ msgid ""
 msgstr ""
 "The command was accepted, but the adapter's IP could not be confirmed. Check"
 " in IP and Gateway Status."
+
+msgid "(visto antes, não confirmado agora)"
+msgstr "(seen before, not confirmed now)"
+
+msgid "Confirmados agora: {c}; vistos antes e não confirmados: {a}"
+msgstr "Confirmed now: {c}; seen before and not confirmed: {a}"

@@ -3018,6 +3018,10 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			arp.setdefault(ip_extra, mac_extra)
 		found_set = set(found)
 		antes_tabela = len(found)
+		# IPs que so apareceram na tabela ARP do sistema: ela guarda entradas
+		# de aparelhos vistos ha pouco (e que podem ja ter saido da rede),
+		# entao eles entram na lista, mas marcados como NAO confirmados agora.
+		self._scan_so_tabela = set()
 		for ip in list(arp):
 			try:
 				ip_obj = ipaddress.IPv4Address(ip)
@@ -3027,6 +3031,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 				continue
 			found.append(ip)
 			found_set.add(ip)
+			self._scan_so_tabela.add(ip)
 		por_metodo["tabela_arp"] = len(found) - antes_tabela
 		su.log.info("Network Tools: device scan of %s (active block %s, %d addresses tested) found %d device(s) in %.1f s: %s",
 			netw, alvo_txt, n_alvo, len(found), time.time() - t_inicio,
@@ -3043,7 +3048,10 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		# aqui usando getmac.exe (get_mac_address, ja usado em outro
 		# lugar do projeto), so pra esse IP especifico.
 		try:
-			iface_local = (net.get_ip_config(self._resolve_iface()) or {}).get("iface")
+			# O adaptador que TEM este IP (o selecionado pode ser outro).
+			iface_local = next((c.get("iface") for c in net.all_ip_configs() if c.get("ipv4") == lip), None)
+			if not iface_local:
+				iface_local = (net.get_ip_config(self._resolve_iface()) or {}).get("iface")
 			if iface_local and lip and lip not in arp:
 				mac_local = net.get_mac_address(iface_local)
 				if mac_local:
@@ -3247,8 +3255,15 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 						linha = f"{ip}  ({mac})"
 				else:
 					linha = ip
-				itens.append({"ip": ip, "mac": mac, "vendor": fabricante, "line": linha})
+				antigo = ip in getattr(self, "_scan_so_tabela", ())
+				if antigo:
+					linha += "  " + _("(visto antes, não confirmado agora)")
+				itens.append({"ip": ip, "mac": mac, "vendor": fabricante, "line": linha, "antigo": antigo})
 			cab = _("Total: {n}").format(n=len(found))
+			n_antigos = sum(1 for i in itens if i["antigo"])
+			if n_antigos:
+				cab += "\n" + _("Confirmados agora: {c}; vistos antes e não confirmados: {a}").format(
+					c=len(found) - n_antigos, a=n_antigos)
 			rede_info = getattr(self, "_scan_rede", None)
 			if rede_info and rede_info[2]:
 				cab += "\n" + _("Rede: {rede} (varrido: {bloco})").format(

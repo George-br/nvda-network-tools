@@ -3165,3 +3165,9 @@ msgid ""
 msgstr ""
 "El comando fue aceptado, pero no se pudo confirmar la IP del adaptador. "
 "Compruébalo en Estado de IP y puerta de enlace."
+
+msgid "(visto antes, não confirmado agora)"
+msgstr "(visto antes, no confirmado ahora)"
+
+msgid "Confirmados agora: {c}; vistos antes e não confirmados: {a}"
+msgstr "Confirmados ahora: {c}; vistos antes y no confirmados: {a}"

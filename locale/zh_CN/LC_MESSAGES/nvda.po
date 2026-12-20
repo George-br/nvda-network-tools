@@ -2991,3 +2991,9 @@ msgid ""
 "O comando foi aceito, mas não foi possível confirmar o IP do adaptador. "
 "Confira em Status de IP e Gateway."
 msgstr "命令已被接受，但无法确认适配器的 IP。请在“IP 和网关状态”中核对。"
+
+msgid "(visto antes, não confirmado agora)"
+msgstr "（之前见过，当前未确认）"
+
+msgid "Confirmados agora: {c}; vistos antes e não confirmados: {a}"
+msgstr "当前已确认：{c}；之前见过但未确认：{a}"

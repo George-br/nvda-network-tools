@@ -104,6 +104,13 @@ check([i["ip"] for i in p._scan_items] == ["192.168.1.1", "192.168.1.20"], "iten
 check(p._scan_items[0]["line"] == "192.168.1.1  (aa:bb:cc:00:11:22 - Acme)" and p._scan_items[0]["vendor"] == "Acme", "linha com MAC e fabricante igual a de antes")
 check(p._scan_items[1]["line"] == "192.168.1.20" and p._scan_items[1]["mac"] is None, "linha so com IP quando nao ha MAC")
 check(p._scan_cab.startswith("Total: 2"), "cabecalho com o total")
+# IP que so veio da tabela ARP do sistema aparece marcado como nao confirmado
+p._scan_so_tabela = {"192.168.1.20"}
+p._scan()
+check("(visto antes, não confirmado agora)" in p._scan_items[1]["line"] and "não confirmado" not in p._scan_items[0]["line"], "scan: IP so da tabela ARP marcado como nao confirmado")
+check("Confirmados agora: 1; vistos antes e não confirmados: 1" in p._scan_cab, "scan: cabecalho separa confirmados de vistos antes")
+p._scan_so_tabela = set()
+p._scan()
 del p._show_scan_list  # volta ao metodo real
 
 # acoes por item

@@ -3167,3 +3167,9 @@ msgid ""
 msgstr ""
 "Il comando è stato accettato, ma non è stato possibile confermare l'IP "
 "dell'adattatore. Controlla in Stato IP e gateway."
+
+msgid "(visto antes, não confirmado agora)"
+msgstr "(visto prima, non confermato ora)"
+
+msgid "Confirmados agora: {c}; vistos antes e não confirmados: {a}"
+msgstr "Confermati ora: {c}; visti prima e non confermati: {a}"

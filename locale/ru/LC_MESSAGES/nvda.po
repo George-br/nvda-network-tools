@@ -3151,3 +3151,9 @@ msgid ""
 msgstr ""
 "Команда принята, но IP адаптера подтвердить не удалось. Проверьте в разделе "
 "«Состояние IP и шлюза»."
+
+msgid "(visto antes, não confirmado agora)"
+msgstr "(виден ранее, сейчас не подтверждён)"
+
+msgid "Confirmados agora: {c}; vistos antes e não confirmados: {a}"
+msgstr "Подтверждено сейчас: {c}; виденных ранее и не подтверждённых: {a}"

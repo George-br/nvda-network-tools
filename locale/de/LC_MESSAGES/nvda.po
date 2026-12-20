@@ -3178,3 +3178,9 @@ msgid ""
 msgstr ""
 "Der Befehl wurde angenommen, aber die IP des Adapters konnte nicht bestätigt"
 " werden. Prüfen Sie unter IP- und Gateway-Status."
+
+msgid "(visto antes, não confirmado agora)"
+msgstr "(früher gesehen, jetzt nicht bestätigt)"
+
+msgid "Confirmados agora: {c}; vistos antes e não confirmados: {a}"
+msgstr "Jetzt bestätigt: {c}; früher gesehen und nicht bestätigt: {a}"

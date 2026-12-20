@@ -3179,3 +3179,9 @@ msgid ""
 msgstr ""
 "La commande a été acceptée, mais l'IP de la carte n'a pas pu être confirmée."
 " Vérifiez dans État de l'IP et passerelle."
+
+msgid "(visto antes, não confirmado agora)"
+msgstr "(vu auparavant, non confirmé maintenant)"
+
+msgid "Confirmados agora: {c}; vistos antes e não confirmados: {a}"
+msgstr "Confirmés maintenant : {c} ; vus auparavant et non confirmés : {a}"
