@@ -3878,3 +3878,45 @@ msgstr ""
 
 msgid "Só a organização: {o}"
 msgstr "仅组织：{o}"
+
+msgid "Endereço MAC, como AA-BB-CC-DD-EE-FF (vazio = todos)"
+msgstr "MAC 地址，如 AA-BB-CC-DD-EE-FF（留空 = 全部）"
+
+msgid "Flags TCP"
+msgstr "TCP 标志"
+
+msgid "MAC {mac}"
+msgstr "MAC {mac}"
+
+msgid "Segunda porta"
+msgstr "第二个端口"
+
+msgid "Segunda porta: só pacotes com as duas (vazio = nenhuma)"
+msgstr "第二个端口：仅包含两个端口的数据包（留空 = 无）"
+
+msgid "Segundo IP"
+msgstr "第二个 IP"
+
+msgid "Segundo IP: só pacotes entre os dois (vazio = nenhum)"
+msgstr "第二个 IP：仅两者之间的数据包（留空 = 无）"
+
+msgid "Tipo de quadro"
+msgstr "帧类型"
+
+msgid "Todas"
+msgstr "全部"
+
+msgid "VLAN"
+msgstr "VLAN"
+
+msgid "VLAN {vlan}"
+msgstr "VLAN {vlan}"
+
+msgid "VLAN, de 1 a 4094 (vazio = todas)"
+msgstr "VLAN，1 到 4094（留空 = 全部）"
+
+msgid "flags TCP {flags}"
+msgstr "TCP 标志 {flags}"
+
+msgid "tipo de quadro {tipo}"
+msgstr "帧类型 {tipo}"

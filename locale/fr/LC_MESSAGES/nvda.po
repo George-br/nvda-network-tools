@@ -4123,3 +4123,45 @@ msgstr ""
 
 msgid "Só a organização: {o}"
 msgstr "Uniquement l'organisation : {o}"
+
+msgid "Endereço MAC, como AA-BB-CC-DD-EE-FF (vazio = todos)"
+msgstr "Adresse MAC, comme AA-BB-CC-DD-EE-FF (vide = toutes)"
+
+msgid "Flags TCP"
+msgstr "Drapeaux TCP"
+
+msgid "MAC {mac}"
+msgstr "MAC {mac}"
+
+msgid "Segunda porta"
+msgstr "Second port"
+
+msgid "Segunda porta: só pacotes com as duas (vazio = nenhuma)"
+msgstr "Second port : uniquement les paquets avec les deux (vide = aucun)"
+
+msgid "Segundo IP"
+msgstr "Seconde IP"
+
+msgid "Segundo IP: só pacotes entre os dois (vazio = nenhum)"
+msgstr "Seconde IP : uniquement les paquets entre les deux (vide = aucune)"
+
+msgid "Tipo de quadro"
+msgstr "Type de trame"
+
+msgid "Todas"
+msgstr "Toutes"
+
+msgid "VLAN"
+msgstr "VLAN"
+
+msgid "VLAN {vlan}"
+msgstr "VLAN {vlan}"
+
+msgid "VLAN, de 1 a 4094 (vazio = todas)"
+msgstr "VLAN, de 1 à 4094 (vide = toutes)"
+
+msgid "flags TCP {flags}"
+msgstr "drapeaux TCP {flags}"
+
+msgid "tipo de quadro {tipo}"
+msgstr "type de trame {tipo}"

@@ -82,7 +82,21 @@ PROTOCOLS = {"TCP": "TCP", "UDP": "UDP", "ICMP": "ICMP", "ICMPV6": "ICMPv6"}
 # ---------------------------------------------------------------------------
 
 
-def validate(ip, port, proto, secs):
+TCP_FLAGS = ("", "SYN", "SYN ACK", "FIN", "RST", "PSH", "URG")
+ETHERTYPES = ("", "IPv4", "IPv6", "ARP")
+_RX_MAC = re.compile(r"^[0-9A-Fa-f]{2}([-:])(?:[0-9A-Fa-f]{2}\1){4}[0-9A-Fa-f]{2}$")
+
+
+def _ip_ok(ip):
+	if not ip or "%" in ip:
+		return None
+	try:
+		return str(ipaddress.ip_network(ip, strict=False)) if "/" in ip else str(ipaddress.ip_address(ip))
+	except ValueError:
+		return None
+
+
+def validate(ip, port, proto, secs, extra=None):
 	"""Confere os campos digitados. Devolve (parametros, None) ou (None,
 	campo_com_erro), onde campo e "ip", "port", "proto" ou "secs". IP e
 	porta vazios = sem filtro. So passam valores que viram argumentos
@@ -91,6 +105,7 @@ def validate(ip, port, proto, secs):
 	port = (port or "").strip()
 	proto = (proto or "").strip().upper()
 	secs = str(secs if secs is not None else "").strip()
+	ex = {k: str(v or "").strip() for k, v in (extra or {}).items()}
 	ipn = None
 	if ip:
 		if "%" in ip:
@@ -113,19 +128,58 @@ def validate(ip, port, proto, secs):
 		return None, "port"
 	if not (secs.isascii() and secs.isdigit() and 1 <= int(secs) <= MAX_SECS):
 		return None, "secs"
-	return {"ip": ipn, "port": portn, "proto": protn, "secs": int(secs)}, None
+	# filtros avancados (todos opcionais): 2o IP/porta, MAC, flags TCP, VLAN e tipo de quadro
+	ip2 = port2 = mac = vlan = None
+	if ex.get("ip2"):
+		ip2 = _ip_ok(ex["ip2"])
+		if ip2 is None or not ipn:
+			return None, "ip2"
+	if ex.get("port2"):
+		p2 = ex["port2"]
+		if not (p2.isascii() and p2.isdigit() and 1 <= int(p2) <= 65535) or portn is None:
+			return None, "port2"
+		port2 = int(p2)
+	if ex.get("mac"):
+		if not _RX_MAC.match(ex["mac"]):
+			return None, "mac"
+		mac = ex["mac"].replace(":", "-").upper()
+	flags = ex.get("flags", "").upper()
+	if flags:
+		if flags not in TCP_FLAGS or protn not in (None, "TCP"):
+			return None, "flags"
+		protn = "TCP"
+	if ex.get("vlan"):
+		v = ex["vlan"]
+		if not (v.isascii() and v.isdigit() and 1 <= int(v) <= 4094):
+			return None, "vlan"
+		vlan = int(v)
+	ether = ex.get("ether", "")
+	if ether:
+		ether = {"IPV4": "IPv4", "IPV6": "IPv6", "ARP": "ARP"}.get(ether.upper())
+		if ether is None:
+			return None, "ether"
+		if ether == "ARP" and (ipn or portn is not None or protn or flags):
+			return None, "ether"
+	return {"ip": ipn, "port": portn, "proto": protn, "secs": int(secs), "ip2": ip2, "port2": port2,
+		"mac": mac, "flags": flags or None, "vlan": vlan, "ether": ether or None}, None
 
 
 def filter_args(params):
 	"""Argumentos de "pktmon filter add" (lista vazia = sem filtro). Todas as
 	condicoes de um filtro valem juntas (E)."""
 	args = []
+	if params.get("mac"):
+		args += ["-m", params["mac"]]
+	if params.get("vlan"):
+		args += ["-v", str(params["vlan"])]
+	if params.get("ether"):
+		args += ["-d", params["ether"]]
 	if params.get("ip"):
-		args += ["-i", params["ip"]]
+		args += ["-i", params["ip"]] + ([params["ip2"]] if params.get("ip2") else [])
 	if params.get("proto"):
-		args += ["-t", params["proto"]]
+		args += ["-t", params["proto"]] + (params["flags"].split() if params.get("flags") else [])
 	if params.get("port"):
-		args += ["-p", str(params["port"])]
+		args += ["-p", str(params["port"])] + ([str(params["port2"])] if params.get("port2") else [])
 	return ["filter", "add", "nt_captura"] + args if args else []
 
 
@@ -1599,11 +1653,19 @@ def report_text(res, resumo, tabelas, quando=None):
 	p = res.params or {}
 	filtros = []
 	if p.get("ip"):
-		filtros.append(_("IP {ip}").format(ip=p["ip"]))
+		filtros.append(_("IP {ip}").format(ip=p["ip"] + ((" + " + p["ip2"]) if p.get("ip2") else "")))
 	if p.get("port"):
-		filtros.append(_("porta {porta}").format(porta=p["port"]))
+		filtros.append(_("porta {porta}").format(porta=str(p["port"]) + ((" + " + str(p["port2"])) if p.get("port2") else "")))
 	if p.get("proto"):
 		filtros.append(_("protocolo {proto}").format(proto=p["proto"]))
+	if p.get("flags"):
+		filtros.append(_("flags TCP {flags}").format(flags=p["flags"]))
+	if p.get("mac"):
+		filtros.append(_("MAC {mac}").format(mac=p["mac"]))
+	if p.get("vlan"):
+		filtros.append(_("VLAN {vlan}").format(vlan=p["vlan"]))
+	if p.get("ether"):
+		filtros.append(_("tipo de quadro {tipo}").format(tipo=p["ether"]))
 	L = [_("Relatório da captura de pacotes (Network Tools)"),
 		_("Data: {data}").format(data=time.strftime("%Y-%m-%d %H:%M:%S", quando or time.localtime())),
 		_("Duração da captura: {s} s").format(s=_fmt_seg(res.elapsed or p.get("secs") or 0)),

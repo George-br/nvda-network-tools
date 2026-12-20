@@ -1199,6 +1199,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 	_cap_res = None          # ultimo resultado (cap.CaptureResult): so em memoria e na pasta temporaria
 	_cap_prog = None         # su.Progress da captura em andamento
 	_cap_ultimo = ("", "", "")   # ultimos IP, porta e protocolo digitados
+	_cap_ultimo_ex = {}          # ultimos valores dos filtros avancados
 
 	def _show_cap_menu(self):
 		gui.mainFrame.prePopup()
@@ -1241,14 +1242,18 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			return
 		conf = config.conf["networkTools"]
 		ip0, porta0, proto0 = self._cap_ultimo
+		ex0 = self._cap_ultimo_ex
+		chaves_ex = ("ip2", "port2", "mac", "flags", "vlan", "ether")
 
 		def valida(v):
 			if v["port"] and v["proto"].upper().startswith("ICMP"):
 				return _("A porta só vale para TCP e UDP."), "port"
-			params, campo = cap.validate(v["ip"], v["port"], v["proto"], v["secs"])
+			params, campo = cap.validate(v["ip"], v["port"], v["proto"], v["secs"], {k: v[k] for k in chaves_ex})
 			if campo:
 				nomes = {
 					"ip": _("IP ou sub-rede"), "port": _("Porta"), "proto": _("Protocolo"), "secs": _("Duração em segundos"),
+					"ip2": _("Segundo IP"), "port2": _("Segunda porta"), "mac": _("Endereço MAC"),
+					"flags": _("Flags TCP"), "vlan": _("VLAN"), "ether": _("Tipo de quadro"),
 				}
 				return _("Valor inválido em {campo}: {valor}").format(campo=nomes[campo], valor=v[campo]), campo
 			if v["full"] not in ("0", "1"):
@@ -1256,8 +1261,14 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			return None
 		campos = [
 			("ip", _("IP ou sub-rede para filtrar (vazio = todos)") + ":", ip0),
+			("ip2", _("Segundo IP: só pacotes entre os dois (vazio = nenhum)") + ":", ex0.get("ip2", "")),
 			("port", _("Porta (vazio = todas)") + ":", porta0),
+			("port2", _("Segunda porta: só pacotes com as duas (vazio = nenhuma)") + ":", ex0.get("port2", "")),
 			("proto", _("Protocolo") + ":", proto0, [("", _("Todos")), ("TCP", "TCP"), ("UDP", "UDP"), ("ICMP", "ICMP")]),
+			("flags", _("Flags TCP") + ":", ex0.get("flags", ""), [("", _("Todas"))] + [(f, f) for f in cap.TCP_FLAGS if f]),
+			("mac", _("Endereço MAC, como AA-BB-CC-DD-EE-FF (vazio = todos)") + ":", ex0.get("mac", "")),
+			("vlan", _("VLAN, de 1 a 4094 (vazio = todas)") + ":", ex0.get("vlan", "")),
+			("ether", _("Tipo de quadro") + ":", ex0.get("ether", ""), [("", _("Todos")), ("IPv4", "IPv4"), ("IPv6", "IPv6"), ("ARP", "ARP")]),
 			("secs", _("Duração em segundos (máximo {m})").format(m=cap.MAX_SECS) + ":", str(conf["capDefaultSecs"])),
 			("full", _("Capturar o pacote completo? (1 = sim, 0 = não)") + ":", "1" if conf["capFullPacket"] else "0"),
 		]
@@ -1269,8 +1280,9 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		if ret != wx.ID_OK:
 			self._back()
 			return
-		params, _campo = cap.validate(v["ip"], v["port"], v["proto"], v["secs"])
+		params, _campo = cap.validate(v["ip"], v["port"], v["proto"], v["secs"], {k: v[k] for k in chaves_ex})
 		self._cap_ultimo = (v["ip"], v["port"], v["proto"])
+		self._cap_ultimo_ex = {k: v[k] for k in chaves_ex}
 		if not self._confirm(_("Captura de Pacotes"), _(
 			"A captura pode registrar dados sensíveis de quem usa a rede, como senhas e cookies de conexões sem criptografia. "
 			"Nada é gravado em disco sem você escolher uma pasta. Ela usa o pktmon do Windows por até {s} segundos e pede "

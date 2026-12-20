@@ -58,11 +58,68 @@ def copias(ms, tab, direcao="Tx", n=15, passo_ms=0):
 	return out
 
 
+class FiltrosAvancadosTests(unittest.TestCase):
+	def _v(self, ip="", port="", proto="", **ex):
+		return pc.validate(ip, port, proto, 5, ex)
+
+	def test_dois_ips_e_duas_portas(self):
+		p, e = self._v("10.0.0.1", "443", "tcp", ip2="10.0.0.2", port2="50000")
+		self.assertIsNone(e)
+		self.assertEqual(pc.filter_args(p), ["filter", "add", "nt_captura", "-i", "10.0.0.1", "10.0.0.2", "-t", "TCP", "-p", "443", "50000"])
+		self.assertEqual(self._v("", "", "", ip2="10.0.0.2")[1], "ip2")         # 2o sem o 1o
+		self.assertEqual(self._v("10.0.0.1", ip2="nao")[1], "ip2")
+		self.assertEqual(self._v("10.0.0.1", "", "", port2="80")[1], "port2")   # 2a sem a 1a
+		self.assertEqual(self._v("", "80", "", port2="70000")[1], "port2")
+
+	def test_mac_aceita_dois_formatos_e_normaliza(self):
+		p, e = self._v(mac="aa:bb:cc:dd:ee:0f")
+		self.assertIsNone(e)
+		self.assertEqual(p["mac"], "AA-BB-CC-DD-EE-0F")
+		self.assertEqual(pc.filter_args(p), ["filter", "add", "nt_captura", "-m", "AA-BB-CC-DD-EE-0F"])
+		for ruim in ("aabbccddeeff", "AA-BB-CC-DD-EE", "AA-BB-CC:DD-EE-FF", "-m x", "GG-BB-CC-DD-EE-FF"):
+			self.assertEqual(self._v(mac=ruim)[1], "mac", ruim)
+
+	def test_flags_tcp(self):
+		p, e = self._v(flags="syn")
+		self.assertIsNone(e)
+		self.assertEqual(p["proto"], "TCP")            # as flags so existem no TCP
+		self.assertEqual(pc.filter_args(p), ["filter", "add", "nt_captura", "-t", "TCP", "SYN"])
+		p, _e = self._v(flags="SYN ACK", port="443")
+		self.assertEqual(pc.filter_args(p), ["filter", "add", "nt_captura", "-t", "TCP", "SYN", "ACK", "-p", "443"])
+		self.assertEqual(self._v("", "", "udp", flags="SYN")[1], "flags")
+		self.assertEqual(self._v(flags="XMAS")[1], "flags")
+
+	def test_vlan_e_tipo_de_quadro(self):
+		p, e = self._v(vlan="100", ether="ipv6")
+		self.assertIsNone(e)
+		self.assertEqual(pc.filter_args(p), ["filter", "add", "nt_captura", "-v", "100", "-d", "IPv6"])
+		for ruim in ("0", "4095", "abc", "-1"):
+			self.assertEqual(self._v(vlan=ruim)[1], "vlan", ruim)
+		self.assertEqual(self._v(ether="IPX")[1], "ether")
+		self.assertEqual(self._v("10.0.0.1", ether="ARP")[1], "ether")          # ARP nao tem IP nem porta
+		self.assertIsNone(self._v(ether="ARP")[1])
+
+	def test_argumentos_so_com_valores_validados(self):
+		p, _e = self._v("10.0.0.1", "53", "udp", ip2="10.0.0.2", mac="aa-bb-cc-dd-ee-ff", vlan="5", ether="IPv4")
+		args = pc.filter_args(p)
+		self.assertTrue(all(isinstance(a, str) and not a.startswith("-") or a in ("-i", "-t", "-p", "-m", "-v", "-d") for a in args))
+
+	def test_relatorio_lista_os_filtros_avancados(self):
+		p, _e = self._v("10.0.0.1", "443", "tcp", ip2="10.0.0.2", flags="SYN", mac="aa-bb-cc-dd-ee-ff", vlan="7", ether="IPv4")
+		res = pc.CaptureResult()
+		res.params = p
+		res.elapsed = 1
+		txt = pc.report_text(res, "", [], quando=time.localtime(0))
+		for esperado in ("10.0.0.1 + 10.0.0.2", "flags TCP SYN", "MAC AA-BB-CC-DD-EE-FF", "VLAN 7", "tipo de quadro IPv4"):
+			self.assertIn(esperado, txt)
+
+
 class ParametrosTests(unittest.TestCase):
 	def test_vazio_e_valido(self):
 		p, erro = pc.validate("", "", "", 15)
 		self.assertIsNone(erro)
-		self.assertEqual(p, {"ip": None, "port": None, "proto": None, "secs": 15})
+		self.assertEqual({k: p[k] for k in ("ip", "port", "proto", "secs")}, {"ip": None, "port": None, "proto": None, "secs": 15})
+		self.assertEqual(pc.filter_args(p), [])
 
 	def test_valores_certos_sao_normalizados(self):
 		p, erro = pc.validate(" 192.168.0.10 ", "443", "tcp", "30")

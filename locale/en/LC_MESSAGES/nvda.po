@@ -4055,3 +4055,45 @@ msgstr ""
 
 msgid "Só a organização: {o}"
 msgstr "Only the organization: {o}"
+
+msgid "Endereço MAC, como AA-BB-CC-DD-EE-FF (vazio = todos)"
+msgstr "MAC address, like AA-BB-CC-DD-EE-FF (empty = all)"
+
+msgid "Flags TCP"
+msgstr "TCP flags"
+
+msgid "MAC {mac}"
+msgstr "MAC {mac}"
+
+msgid "Segunda porta"
+msgstr "Second port"
+
+msgid "Segunda porta: só pacotes com as duas (vazio = nenhuma)"
+msgstr "Second port: only packets with both (empty = none)"
+
+msgid "Segundo IP"
+msgstr "Second IP"
+
+msgid "Segundo IP: só pacotes entre os dois (vazio = nenhum)"
+msgstr "Second IP: only packets between the two (empty = none)"
+
+msgid "Tipo de quadro"
+msgstr "Frame type"
+
+msgid "Todas"
+msgstr "All"
+
+msgid "VLAN"
+msgstr "VLAN"
+
+msgid "VLAN {vlan}"
+msgstr "VLAN {vlan}"
+
+msgid "VLAN, de 1 a 4094 (vazio = todas)"
+msgstr "VLAN, from 1 to 4094 (empty = all)"
+
+msgid "flags TCP {flags}"
+msgstr "TCP flags {flags}"
+
+msgid "tipo de quadro {tipo}"
+msgstr "frame type {tipo}"

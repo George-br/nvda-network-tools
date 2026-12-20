@@ -47,6 +47,7 @@ class FakeDir:
     def GetPath(self): return tmp_dest
 NT.wx.DirDialog = FakeDir
 
+EX = {"ip2": "", "port2": "", "mac": "", "flags": "", "vlan": "", "ether": ""}   # filtros avancados vazios
 p = NT.GlobalPlugin()
 backs = []; says = []; fim = threading.Event()
 def back(): backs.append(1); fim.set()
@@ -93,7 +94,7 @@ v = FakeDlg.ultimo_validate
 FakeDlg.ret = None
 campos = {c[0]: c[2] for c in FakeDlg.ultimos_campos}
 check(campos["secs"] == "15" and campos["full"] == "0", "valores padrao vem das opcoes (15 s, pacote truncado)")
-ok = {"ip": "", "port": "", "proto": "", "secs": "15", "full": "0"}
+ok = dict(EX, ip="", port="", proto="", secs="15", full="0")
 check(v(ok) is None, "validacao: tudo vazio e valido")
 check(v(dict(ok, ip="10.0.0.5", port="443", proto="tcp", full="1")) is None, "validacao: filtro completo")
 check(v(dict(ok, ip="abc"))[1] == "ip", "validacao: IP ruim")
@@ -125,7 +126,7 @@ def fake_ps(corpo, timeout=60, admin=False, nome=""):
     return 0, ""
 NT.su.run_ps_script = fake_ps
 
-FakeDlg.values = {"ip": "10.0.0.57", "port": "443", "proto": "tcp", "secs": "6", "full": "0"}
+FakeDlg.values = {**EX, "ip": "10.0.0.57", "port": "443", "proto": "tcp", "secs": "6", "full": "0"}
 fim.clear(); backs.clear(); says.clear(); abas_mostradas.clear(); perguntas.clear()
 p._cap_run()
 check(fim.wait(20), "captura terminou")
@@ -139,6 +140,7 @@ check(any("Salvar os arquivos" in q[1] for q in perguntas), "pergunta se quer sa
 check(any("Capturando" in m for m in stubs.msgs), "falou que comecou a capturar")
 check(p._cap_res is not None and p._cap_res.has_files() and p._cap_prog is None, "guarda a captura e libera a proxima")
 check(p._cap_ultimo == ("10.0.0.57", "443", "tcp"), "lembra o ultimo filtro")
+check(p._cap_ultimo_ex == EX, "lembra os filtros avancados (vazios)")
 res1 = p._cap_res
 
 # salvar a ultima
@@ -152,8 +154,20 @@ abas_mostradas.clear(); backs.clear(); perguntas.clear()
 p._cap_view()
 check(abas_mostradas and backs and not perguntas, "ver resumo: mostra as abas sem perguntar de novo")
 
+# filtros avancados chegam ao script do pktmon
+confirma_antes = p._confirm
+p._confirm = lambda t, m, padrao_nao=False: "dados sensíveis" in m
+scripts.clear(); fim.clear(); backs.clear()
+FakeDlg.values = {"ip": "10.0.0.57", "ip2": "10.0.0.1", "port": "", "port2": "", "proto": "", "flags": "SYN", "mac": "aa:bb:cc:dd:ee:ff",
+    "vlan": "12", "ether": "IPv4", "secs": "6", "full": "0"}
+p._cap_run()
+check(fim.wait(20), "captura com filtros avancados terminou")
+check(scripts and "'-m' 'AA-BB-CC-DD-EE-FF' '-v' '12' '-d' 'IPv4' '-i' '10.0.0.57' '10.0.0.1' '-t' 'TCP' 'SYN'" in scripts[0][0], "filtros avancados entram no script")
+check(p._cap_ultimo_ex["mac"] == "aa:bb:cc:dd:ee:ff" and p._cap_ultimo_ex["flags"] == "SYN", "lembra os filtros avancados digitados")
+time.sleep(0.5); p._confirm = confirma_antes
+
 # 5) pacote completo vai no script
-FakeDlg.values = {"ip": "", "port": "", "proto": "", "secs": "5", "full": "1"}
+FakeDlg.values = {**EX, "ip": "", "port": "", "proto": "", "secs": "5", "full": "1"}
 fim.clear(); scripts.clear(); resposta_confirma[0] = False
 p._cap_run()
 check(fim.wait(5), "recusar a confirmacao volta ao menu")
@@ -187,7 +201,7 @@ NT.su.run_ps_script = fake_ps
 # 7) Escape cancela e ainda analisa
 modo["espera_stop"] = True
 modo["fixture"] = "pktmon_curl443.txt"
-FakeDlg.values = {"ip": "", "port": "", "proto": "", "secs": "30", "full": "0"}
+FakeDlg.values = {**EX, "ip": "", "port": "", "proto": "", "secs": "30", "full": "0"}
 fim.clear(); abas_mostradas.clear(); stubs.msgs.clear(); resposta_confirma[0] = True
 t0 = time.monotonic()
 threading.Thread(target=p._cap_run, daemon=True).start()
@@ -215,7 +229,7 @@ check(fim.wait(15) and says and "erro ao analisar" in says[-1] and "ValueError: 
 check(not abas_mostradas and p._cap_res is not None and p._cap_res.has_files(), "erro interno: guarda os arquivos para salvar")
 NT.cap.analyze_file = veja
 fim.clear(); abas_mostradas.clear(); perguntas.clear(); resposta_confirma[0] = False
-FakeDlg.values = {"ip": "", "port": "", "proto": "", "secs": "5", "full": "0"}
+FakeDlg.values = {**EX, "ip": "", "port": "", "proto": "", "secs": "5", "full": "0"}
 resposta_confirma[0] = True
 # confirma so a captura (a pergunta de salvar tambem usa _confirm: responde nao)
 p._confirm = lambda t, m, padrao_nao=False: "dados sensíveis" in m
